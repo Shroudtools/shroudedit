@@ -137,7 +137,7 @@ export const ProjectHeader: Story = {
 		template: `
 			<PageHeader title="Fabric API" summary="Lightweight and modular API providing common hooks and intercompatibility measures for Fabric mods.">
 				<template #leading>
-					<Avatar src="" alt="Fabric API" size="96px" tint-by="fabric-api" />
+					<Avatar src="" alt="Fabric API" size="96px" />
 				</template>
 
 				<template #badges>
@@ -187,7 +187,7 @@ export const CreatorHeader: Story = {
 		template: `
 			<PageHeader title="Prospector" summary="A ShroudEdit creator with a handful of popular projects.">
 				<template #leading>
-					<Avatar src="" alt="Prospector" size="96px" tint-by="Prospector" circle />
+					<Avatar src="" alt="Prospector" size="96px" circle />
 				</template>
 
 				<template #badges>
@@ -231,7 +231,7 @@ export const AppInstanceHeader: Story = {
 		template: `
 			<PageHeader title="Create: Astral">
 				<template #leading>
-					<Avatar src="" alt="Create: Astral" size="64px" tint-by="create-astral" />
+					<Avatar src="" alt="Create: Astral" size="64px" />
 				</template>
 
 				<template #metadata>
@@ -279,7 +279,7 @@ export const BrowseHeader: Story = {
 					<IconButton size="xl" label="Back to instance" native-type="button" @click="noop">
 						<LeftArrowIcon />
 					</IconButton>
-					<Avatar src="" alt="Survival SMP" size="48px" tint-by="survival-smp" />
+					<Avatar src="" alt="Survival SMP" size="48px" />
 				</template>
 
 				<template #metadata>
@@ -410,7 +410,7 @@ export const CustomMetadata: Story = {
 				summary="Custom metadata stays in markup so page-specific components can be composed without expanding PageHeader itself."
 			>
 				<template #leading>
-					<Avatar src="" alt="Custom Metadata Project" size="96px" tint-by="custom-metadata-project" />
+					<Avatar src="" alt="Custom Metadata Project" size="96px" />
 				</template>
 
 				<template #metadata>

@@ -509,7 +509,6 @@ defineExpose({ show, showLoading, hide, getState, restore, updateItem, setItems 
 				:src="props.sourceIconUrl"
 				:alt="props.sourceName"
 				size="3rem"
-				:tint-by="props.sourceName"
 			/>
 			<span class="text-2xl font-semibold text-contrast">
 				{{ props.header ?? formatMessage(messages.header) }}

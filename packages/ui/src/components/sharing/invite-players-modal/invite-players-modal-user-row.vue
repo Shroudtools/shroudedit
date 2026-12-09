@@ -14,7 +14,6 @@
 					<Avatar
 						:src="user.avatarUrl"
 						:alt="avatarAlt"
-						:tint-by="user.username"
 						size="1.5rem"
 						circle
 						no-shadow

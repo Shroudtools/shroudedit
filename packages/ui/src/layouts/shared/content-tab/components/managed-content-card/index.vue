@@ -75,7 +75,6 @@ const title = computed(() =>
 						:src="data.manager.iconUrl"
 						:alt="data.manager.name"
 						size="4rem"
-						:tint-by="data.manager.name"
 						no-shadow
 					/>
 				</AutoLink>

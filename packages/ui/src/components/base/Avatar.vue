@@ -22,9 +22,8 @@
 	<svg
 		v-else
 		class="avatar shrink-0"
-		:style="`--_size: ${cssSize}${tint ? `;--_tint:oklch(50% 75% ${tint})` : ''}`"
+		:style="`--_size: ${cssSize}`"
 		:class="{
-			tint: tint,
 			circle: circle,
 			'no-shadow': noShadow,
 			raised: raised,
@@ -82,7 +81,6 @@ const props = withDefaults(
 		padTransparentCorners?: boolean
 		loading?: 'eager' | 'lazy'
 		raised?: boolean
-		tintBy?: string | null
 	}>(),
 	{
 		src: null,
@@ -94,7 +92,6 @@ const props = withDefaults(
 		padTransparentCorners: false,
 		loading: 'eager',
 		raised: false,
-		tintBy: null,
 	},
 )
 
@@ -257,24 +254,6 @@ function detectTransparentCorners(image: HTMLImageElement): boolean | null {
 		return null
 	}
 }
-
-const tint = computed(() => {
-	if (props.tintBy) {
-		return hash(props.tintBy) % 360
-	} else {
-		return null
-	}
-})
-
-function hash(str: string): number {
-	let hash = 0
-	for (let i = 0, len = str.length; i < len; i++) {
-		const chr = str.charCodeAt(i)
-		hash = (hash << 5) - hash + chr
-		hash |= 0
-	}
-	return hash
-}
 </script>
 
 <style lang="scss" scoped>
@@ -318,10 +297,6 @@ function hash(str: string): number {
 
 	&.raised {
 		background-color: var(--color-raised-bg);
-	}
-
-	&.tint {
-		background-color: color-mix(in oklch, var(--color-button-bg) 100%, var(--_tint) 5%);
 	}
 }
 </style>

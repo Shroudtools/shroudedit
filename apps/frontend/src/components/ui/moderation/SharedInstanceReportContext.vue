@@ -252,7 +252,6 @@ function formattedLoader(version: SharedInstanceReportVersion) {
 							<Avatar
 								:src="row.avatarUrl"
 								:alt="`${row.username}'s avatar`"
-								:tint-by="row.id"
 								size="24px"
 								circle
 								no-shadow
@@ -365,7 +364,6 @@ function formattedLoader(version: SharedInstanceReportVersion) {
 					>
 						<Avatar
 							:src="instance.icon_url"
-							:tint-by="instance.id"
 							size="2.5rem"
 							no-shadow
 							pad-transparent-corners

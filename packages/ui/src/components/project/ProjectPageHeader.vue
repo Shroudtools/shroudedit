@@ -9,7 +9,6 @@
 				:src="project.icon_url"
 				:raw-src="project.raw_icon_url"
 				:alt="project.title"
-				:tint-by="project.id"
 				size="96px"
 			/>
 		</template>

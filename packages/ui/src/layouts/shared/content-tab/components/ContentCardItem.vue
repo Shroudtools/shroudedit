@@ -272,7 +272,6 @@ const installTooltip = computed(() => {
 								<Avatar
 									:src="source.project.icon_url"
 									:alt="source.project.title"
-									:tint-by="source.project.id"
 									size="1.25rem"
 									no-shadow
 									class="shrink-0 rounded-md"

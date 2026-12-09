@@ -122,7 +122,6 @@ const showAction = computed(
 							:alt="data.manager.name"
 							size="1.5rem"
 							:circle="data.kind === 'shared-instance'"
-							:tint-by="data.manager.name"
 							no-shadow
 							:class="data.kind === 'shared-instance' ? '' : '!rounded-[6px]'"
 						/>

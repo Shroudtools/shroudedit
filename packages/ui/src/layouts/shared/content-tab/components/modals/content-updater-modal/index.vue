@@ -7,7 +7,7 @@
 		no-padding
 	>
 		<template #title>
-			<Avatar v-if="projectIconUrl" :src="projectIconUrl" size="3rem" :tint-by="projectName" />
+			<Avatar v-if="projectIconUrl" :src="projectIconUrl" size="3rem" />
 			<span class="text-lg font-extrabold text-contrast">{{ header ?? defaultHeader }}</span>
 		</template>
 		<div

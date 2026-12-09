@@ -6,7 +6,6 @@
 				:raw-src="user.raw_avatar_url"
 				:alt="user.username"
 				:size="isShroudEditUser ? '64px' : '96px'"
-				:tint-by="user.username"
 				circle
 			/>
 		</template>

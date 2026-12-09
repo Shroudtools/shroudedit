@@ -21,7 +21,6 @@
 					<Avatar
 						:src="project.iconUrl"
 						:alt="project.name"
-						:tint-by="project.id"
 						size="100%"
 						no-shadow
 						class="selected-project-avatar"

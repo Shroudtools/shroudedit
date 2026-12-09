@@ -6,7 +6,6 @@
 			<Avatar
 				:src="inviteAvatarUrl"
 				:alt="inviteAvatarLabel"
-				:tint-by="inviteAvatarLabel"
 				size="44px"
 				:circle="inviteAvatarCircle"
 				no-shadow
@@ -39,7 +38,6 @@
 									<Avatar
 										:src="entityIconUrl"
 										:alt="entityLabel"
-										:tint-by="entityLabel"
 										size="28px"
 										no-shadow
 										raised
@@ -92,7 +90,6 @@
 				size="44px"
 				no-shadow
 				raised
-				:tint-by="entityLabel"
 				class="!rounded-xl border border-solid border-surface-5"
 			/>
 			<div class="notification-toast-main-grid min-w-0 flex-1 text-base leading-5">

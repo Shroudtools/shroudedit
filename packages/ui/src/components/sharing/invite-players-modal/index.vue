@@ -40,7 +40,6 @@
 								<Avatar
 									:src="findSearchUser(item.value)?.avatarUrl"
 									:alt="formatMessage(messages.avatarAlt, { username: item.label })"
-									:tint-by="item.label"
 									size="1.5rem"
 									circle
 									no-shadow

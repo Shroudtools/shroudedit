@@ -6,7 +6,6 @@
 				:alt="alt"
 				:size="size"
 				:loading="loading"
-				:tint-by="tintBy"
 				:no-shadow="noShadow"
 				:raised="raised"
 				:class="{ grayscale }"
@@ -35,7 +34,6 @@ const props = withDefaults(
 		grayscale?: boolean
 		loading?: 'eager' | 'lazy'
 		raised?: boolean
-		tintBy?: string | null
 		noShadow?: boolean
 	}>(),
 	{
@@ -46,7 +44,6 @@ const props = withDefaults(
 		grayscale: false,
 		loading: 'eager',
 		raised: false,
-		tintBy: null,
 		noShadow: true,
 	},
 )

@@ -124,7 +124,6 @@
 								<Avatar
 									:src="row.avatar_url"
 									:alt="formatMessage(messages.userAvatarAlt, { username: row.username })"
-									:tint-by="row.username"
 									size="32px"
 									circle
 									no-shadow

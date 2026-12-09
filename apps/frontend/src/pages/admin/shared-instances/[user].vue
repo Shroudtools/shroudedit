@@ -54,7 +54,6 @@
 					<Avatar
 						:src="user?.avatar_url"
 						:alt="user?.username ?? userId"
-						:tint-by="user?.id ?? userId"
 						size="48px"
 						circle
 					/>
@@ -125,7 +124,6 @@
 							<Avatar
 								:src="instance.iconUrl"
 								:alt="instance.name"
-								:tint-by="instance.id"
 								size="48px"
 								no-shadow
 							/>
