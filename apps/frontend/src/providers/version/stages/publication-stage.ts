@@ -9,8 +9,8 @@ import type { ManageVersionContextValue } from '../manage-version-modal'
 export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	id: 'publication',
 	stageContent: markRaw(PublicationStage),
-	title: 'Publication',
-	skip: (ctx) => ctx.editingVersion.value || !ctx.inferredVersionData.value,
+	title: 'Package check',
+	skip: (ctx) => ctx.editingVersion.value,
 	maxWidth: '744px',
 	disableClose: (ctx) => ctx.isUploading.value,
 	leftButtonConfig: (ctx) => ({

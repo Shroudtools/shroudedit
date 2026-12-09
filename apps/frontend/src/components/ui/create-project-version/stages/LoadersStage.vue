@@ -8,9 +8,11 @@
 
 		<div v-if="selectedLoaders.length" class="space-y-1">
 			<div class="flex items-center justify-between">
-				<span class="font-semibold text-contrast"> Added loaders </span>
+				<span class="font-semibold text-contrast">
+					{{ formatMessage(messages.addedLoaders) }}
+				</span>
 				<Button v-if="projectType !== 'modpack'" type="quiet" @click="onClearAll()">
-					Clear all
+					{{ formatMessage(messages.clearAll) }}
 				</Button>
 			</div>
 			<div
@@ -37,15 +39,28 @@
 				</div>
 			</div>
 		</div>
-		<Admonition v-if="selectedLoaders.includes('eml')" type="warning">
-			{{ formatMessage(messages.emlCompatibilityWarning) }}
-		</Admonition>
+		<p v-if="showNoPackageCheck" class="m-0 text-sm text-secondary">
+			{{ formatMessage(messages.noPackageCheck) }}
+		</p>
+		<ButtonLink
+			href="mailto:support@shroudedit.com?subject=Modloader%20vorschlagen"
+			type="outlined"
+		>
+			{{ formatMessage(messages.suggestLoader) }}
+		</ButtonLink>
 	</div>
 </template>
 
 <script lang="ts" setup>
 import { getLoaderIcon, XIcon } from '@shroudedit/assets'
-import { Admonition, Button, defineMessages, FormattedTag, TagItem, useVIntl } from '@shroudedit/ui'
+import {
+	Button,
+	ButtonLink,
+	defineMessages,
+	FormattedTag,
+	TagItem,
+	useVIntl,
+} from '@shroudedit/ui'
 
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
@@ -56,16 +71,27 @@ const generatedState = useGeneratedState()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-	emlCompatibilityWarning: {
-		id: 'create-project-version.create-modal.stage.loaders.eml-compatibility-warning',
-		defaultMessage:
-			'EML mods also work with Shroudforge. Select Shroudforge too if you want this version listed for Shroudforge users.',
+	addedLoaders: {
+		id: 'create-project-version.create-modal.stage.loaders.added-loaders',
+		defaultMessage: 'Added loaders',
+	},
+	clearAll: {
+		id: 'create-project-version.create-modal.stage.loaders.clear-all',
+		defaultMessage: 'Clear all',
+	},
+	noPackageCheck: {
+		id: 'create-project-version.create-modal.stage.loaders.no-package-check',
+		defaultMessage: 'Für diesen Loader gibt es keine Paketprüfung.',
+	},
+	suggestLoader: {
+		id: 'create-project-version.create-modal.stage.loaders.suggest-loader',
+		defaultMessage: 'Modloader vorschlagen',
 	},
 })
 
 const loaders = computed(() => generatedState.value.loaders)
 
-const { draftVersion, projectType } = injectManageVersionContext()
+const { draftVersion, projectType, hasPackageValidator } = injectManageVersionContext()
 
 const selectedLoaders = computed({
 	get: () => (projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders),
@@ -73,6 +99,12 @@ const selectedLoaders = computed({
 		if (projectType.value !== 'modpack') draftVersion.value.loaders = selected
 	},
 })
+
+const showNoPackageCheck = computed(
+	() =>
+		!hasPackageValidator.value &&
+		selectedLoaders.value.some((loader) => loader === 'shroudtopia' || loader === 'eml'),
+)
 
 const availableLoaders = computed(() => {
 	if (projectType.value === 'modpack') {

@@ -27,17 +27,18 @@
 				</div>
 			</template>
 
-			<IconButton v-if="onRemove" label="Remove file" type="quiet" @click="onRemove">
+			<IconButton
+				v-if="onRemove"
+				:label="formatMessage(messages.removeFile)"
+				type="quiet"
+				@click="onRemove"
+			>
 				<XIcon aria-hidden="true" />
 			</IconButton>
 			<IconButton
 				v-if="isPrimary"
-				v-tooltip="
-					editingVersion
-						? 'Primary file cannot be changed after version is uploaded'
-						: 'Replace primary file'
-				"
-				label="Change primary file"
+				v-tooltip="primaryFileTooltip"
+				:label="formatMessage(messages.changePrimaryFile)"
 				type="quiet"
 				:disabled="editingVersion"
 				@click="primaryFileInput?.click()"
@@ -47,7 +48,6 @@
 					ref="primaryFileInput"
 					class="hidden"
 					type="file"
-					:accept="acceptFileFromProjectType(projectType)"
 					:disabled="editingVersion"
 					@change="
 						(e) => {
@@ -64,16 +64,12 @@
 <script setup lang="ts">
 import type { Labrinth } from '@shroudedit/api-client'
 import { ArrowLeftRightIcon, CheckIcon, XIcon } from '@shroudedit/assets'
-import { Combobox, IconButton } from '@shroudedit/ui'
+import { Combobox, defineMessages, IconButton, useVIntl } from '@shroudedit/ui'
 import type { ComboboxOption } from '@shroudedit/ui/src/components/base/Combobox.vue'
-import { acceptFileFromProjectType } from '@shroudedit/utils'
 
-import {
-	fileTypeLabels,
-	injectManageVersionContext,
-} from '~/providers/version/manage-version-modal'
+import { fileTypeMessages } from '~/providers/version/manage-version-modal'
 
-const { projectType } = injectManageVersionContext()
+const { formatMessage } = useVIntl()
 
 const emit = defineEmits<{
 	(e: 'setPrimaryFile', file?: File): void
@@ -90,16 +86,49 @@ const { name, isPrimary, onRemove, initialFileType, editingVersion } = definePro
 
 const selectedType = ref<Labrinth.Versions.v3.FileType | 'primary'>(initialFileType || 'unknown')
 const primaryFileInput = ref<HTMLInputElement>()
+const messages = defineMessages({
+	removeFile: {
+		id: 'create-project-version.file-row.remove-file',
+		defaultMessage: 'Remove file',
+	},
+	changePrimaryFile: {
+		id: 'create-project-version.file-row.change-primary-file',
+		defaultMessage: 'Change primary file',
+	},
+	primaryFileCannotChange: {
+		id: 'create-project-version.file-row.primary-file-cannot-change',
+		defaultMessage: 'Primary file cannot be changed after version is uploaded',
+	},
+	replacePrimaryFile: {
+		id: 'create-project-version.file-row.replace-primary-file',
+		defaultMessage: 'Replace primary file',
+	},
+})
+const primaryFileTooltip = computed(() =>
+	formatMessage(editingVersion ? messages.primaryFileCannotChange : messages.replacePrimaryFile),
+)
 
 const versionTypes = computed(
 	() =>
 		[
-			!editingVersion && { class: 'text-sm', value: 'primary', label: fileTypeLabels.primary },
-			{ class: 'text-sm', value: 'unknown', label: fileTypeLabels.unknown },
-			{ class: 'text-sm', value: 'sources-jar', label: fileTypeLabels['sources-jar'] },
-			{ class: 'text-sm', value: 'dev-jar', label: fileTypeLabels['dev-jar'] },
-			{ class: 'text-sm', value: 'javadoc-jar', label: fileTypeLabels['javadoc-jar'] },
-			{ class: 'text-sm', value: 'signature', label: fileTypeLabels.signature },
+			!editingVersion && {
+				class: 'text-sm',
+				value: 'primary',
+				label: formatMessage(fileTypeMessages.primary),
+			},
+			{ class: 'text-sm', value: 'unknown', label: formatMessage(fileTypeMessages.unknown) },
+			{
+				class: 'text-sm',
+				value: 'sources-jar',
+				label: formatMessage(fileTypeMessages['sources-jar']),
+			},
+			{ class: 'text-sm', value: 'dev-jar', label: formatMessage(fileTypeMessages['dev-jar']) },
+			{
+				class: 'text-sm',
+				value: 'javadoc-jar',
+				label: formatMessage(fileTypeMessages['javadoc-jar']),
+			},
+			{ class: 'text-sm', value: 'signature', label: formatMessage(fileTypeMessages.signature) },
 		].filter(Boolean) as ComboboxOption<Labrinth.Versions.v3.FileType | 'primary'>[],
 )
 

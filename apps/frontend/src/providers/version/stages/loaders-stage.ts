@@ -22,8 +22,11 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 		label: ctx.getNextLabel(),
 		icon: RightArrowIcon,
 		iconPosition: 'after',
-		disabled: ctx.draftVersion.value.loaders.length === 0,
-		onClick: () => ctx.modal.value?.nextStage(),
+		disabled: ctx.draftVersion.value.loaders.length === 0 || ctx.isPreparingPackage.value,
+		onClick: async () => {
+			await ctx.preparePackageMetadata()
+			ctx.modal.value?.nextStage()
+		},
 	}),
 }
 

@@ -1,6 +1,5 @@
 import {
 	LeftArrowIcon,
-	PlusIcon,
 	RightArrowIcon,
 	SaveIcon,
 	SpinnerIcon,
@@ -62,28 +61,19 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			}
 		}
 
-		if (ctx.inferredVersionData.value) {
-			return {
-				label: ctx.getNextLabel(),
-				icon: RightArrowIcon,
-				iconPosition: 'after',
-				disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
-				onClick: () => ctx.modal.value?.nextStage(),
-			}
-		}
-
 		return {
-			label: ctx.isUploading.value
-				? ctx.uploadProgress.value.progress >= 1
-					? 'Creating version'
-					: `Uploading ${Math.round(ctx.uploadProgress.value.progress * 100)}%`
-				: 'Create version',
-			icon: ctx.isSubmitting.value ? SpinnerIcon : PlusIcon,
-			iconPosition: 'before',
-			iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
-			color: 'brand',
-			disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
-			onClick: () => ctx.handleCreateVersion(),
+			label: ctx.getNextLabel(),
+			icon: ctx.isPreparingPackage.value ? SpinnerIcon : RightArrowIcon,
+			iconPosition: 'after',
+			iconClass: ctx.isPreparingPackage.value ? 'animate-spin' : undefined,
+			disabled:
+				ctx.isSubmitting.value ||
+				ctx.isPreparingPackage.value ||
+				!hasValidSchematicMetadata(ctx),
+			onClick: async () => {
+				await ctx.checkPackage()
+				ctx.modal.value?.nextStage()
+			},
 		}
 	},
 	nonProgressStage: (ctx) => ctx.editingVersion.value,

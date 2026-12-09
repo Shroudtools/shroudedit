@@ -120,25 +120,30 @@ export const userCollectProject = async (collection, projectId) => {
 
 export const userFollowProject = async (project) => {
 	const user = (await useUser()).value
+	const wasFollowing = user.follows.some((x) => x.id === project.id)
 
-	if (user.follows.find((x) => x.id === project.id)) {
+	if (wasFollowing) {
 		user.follows = user.follows.filter((x) => x.id !== project.id)
 		project.followers--
-
-		setTimeout(() => {
-			useBaseFetch(`project/${project.id}/follow`, {
-				method: 'DELETE',
-			})
-		})
 	} else {
 		user.follows = user.follows.concat(project)
 		project.followers++
+	}
 
-		setTimeout(() => {
-			useBaseFetch(`project/${project.id}/follow`, {
-				method: 'POST',
-			})
+	try {
+		await useBaseFetch(`project/${project.id}/follow`, {
+			method: wasFollowing ? 'DELETE' : 'POST',
 		})
+	} catch {
+		if (wasFollowing) {
+			if (!user.follows.some((x) => x.id === project.id)) {
+				user.follows = user.follows.concat(project)
+				project.followers++
+			}
+		} else {
+			user.follows = user.follows.filter((x) => x.id !== project.id)
+			project.followers--
+		}
 	}
 }
 export const resendVerifyEmail = async () => {

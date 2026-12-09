@@ -37,7 +37,10 @@ function isBundled(
 	return 'path' in mod
 }
 
-export async function inferSfpackVersion(entries: Entry[]): Promise<InferredVersionInfo> {
+export async function inferSfpackVersion(
+	entries: Entry[],
+	validatePackage = true,
+): Promise<InferredVersionInfo> {
 	const manifestEntries = entries.filter(
 		(entry) => entry.filename === 'modpack.json' && !entry.directory,
 	)
@@ -52,7 +55,29 @@ export async function inferSfpackVersion(entries: Entry[]): Promise<InferredVers
 	try {
 		value = JSON.parse(await manifest.getData(new TextWriter()))
 	} catch {
+		if (!validatePackage) return {}
 		throw new InvalidSfpackError('modpack.json is not valid JSON.')
+	}
+	if (!validatePackage) {
+		if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+		const pack = value as Partial<SfpackManifest>
+		if (
+			typeof pack.id !== 'string' ||
+			typeof pack.name !== 'string' ||
+			typeof pack.version !== 'string' ||
+			!Array.isArray(pack.gameVersions) ||
+			!pack.gameVersions.every((version) => typeof version === 'string')
+		)
+			return {}
+		return {
+			package_fields: ['name', 'version_number', 'game_versions', 'loaders'],
+			modpack_contents: Array.isArray(pack.mods) ? pack.mods : undefined,
+			mod_id: pack.id,
+			name: pack.name,
+			version_number: pack.version,
+			game_versions: pack.gameVersions,
+			loaders: ['shroudforge'],
+		}
 	}
 	validate ??= new Ajv2020({ strict: false }).compile<SfpackManifest>(schema)
 	if (!validate(value)) {

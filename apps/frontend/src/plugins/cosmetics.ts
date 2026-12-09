@@ -16,6 +16,27 @@ export interface Cosmetics {
 	hideDevBanner: boolean
 }
 
+function createDefaultCosmetics(): Cosmetics {
+	return {
+		rightSearchLayout: false,
+		leftContentLayout: false,
+		advancedRendering: true,
+		externalLinksNewTab: true,
+		notUsingBlockers: false,
+		hideShroudEditAppPromos: false,
+		preferredDarkTheme: 'dark',
+		searchDisplayMode: {
+			mod: 'list',
+			modpack: 'list',
+			schematic: 'gallery',
+			server: 'list',
+			user: 'list',
+			collection: 'list',
+		},
+		hideDevBanner: false,
+	}
+}
+
 export default defineNuxtPlugin({
 	name: 'cosmetics',
 	setup() {
@@ -26,25 +47,11 @@ export default defineNuxtPlugin({
 			secure: config.public.cookieSecure,
 			httpOnly: false,
 			path: '/',
-			default: () => ({
-				rightSearchLayout: false,
-				leftContentLayout: false,
-				advancedRendering: true,
-				externalLinksNewTab: true,
-				notUsingBlockers: false,
-				hideShroudEditAppPromos: false,
-				preferredDarkTheme: 'dark',
-				searchDisplayMode: {
-					mod: 'list',
-					modpack: 'list',
-					schematic: 'gallery',
-					server: 'list',
-					user: 'list',
-					collection: 'list',
-				},
-				hideDevBanner: false,
-			}),
+			default: createDefaultCosmetics,
 		})
+		if (!cosmetics.value || typeof cosmetics.value !== 'object') {
+			cosmetics.value = createDefaultCosmetics()
+		}
 
 		return { provide: { cosmetics } }
 	},

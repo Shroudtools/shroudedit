@@ -9,11 +9,33 @@ interface Blueprint {
 	voxels?: { dimensions: [number, number, number]; cells: number[]; coverage: number[] }
 	props: { rotation: number[]; templateUuidHighHex: string; templateUuidLowHex: string }[]
 }
-const validate = new Ajv2020({ strict: false, ownProperties: true }).compile<Blueprint>(schema)
+let validate: ReturnType<Ajv2020['compile']> | undefined
 
-export async function inferSfbpMetadata(file: File): Promise<InferredVersionInfo> {
+export async function inferSfbpMetadata(
+	file: File,
+	validatePackage = true,
+): Promise<InferredVersionInfo> {
+	if (!validatePackage) {
+		try {
+			const value: unknown = JSON.parse(await file.text())
+			if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+			const blueprint = value as Partial<Blueprint>
+			const dimensions = blueprint.voxels?.dimensions ?? blueprint.extent?.map(Math.ceil)
+			if (!dimensions || dimensions.length !== 3 || !dimensions.every(Number.isFinite)) return {}
+			return {
+				schematic_format_version:
+					typeof blueprint.formatVersion === 'number' ? blueprint.formatVersion : undefined,
+				schematic_width: dimensions[0],
+				schematic_height: dimensions[1],
+				schematic_depth: dimensions[2],
+			}
+		} catch {
+			return {}
+		}
+	}
 	if (file.size > 95 * 1024 * 1024) throw new Error('SFBP uploads cannot exceed 95 MiB')
 	const blueprint: unknown = JSON.parse(await file.text())
+	validate ??= new Ajv2020({ strict: false, ownProperties: true }).compile<Blueprint>(schema)
 	if (!validate(blueprint))
 		throw new Error('New blueprint uploads require valid SFBP JSON format 8')
 	if (blueprint.voxels) {

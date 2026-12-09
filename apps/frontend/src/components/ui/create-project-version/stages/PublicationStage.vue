@@ -1,13 +1,44 @@
 <template>
 	<div class="flex w-full flex-col gap-5">
-		<div>
-			<h2 class="mb-1 text-lg font-semibold text-contrast">
-				{{ formatMessage(messages.reviewTitle) }}
-			</h2>
+		<div v-if="!hasPackageValidator" class="flex flex-col gap-5">
 			<p class="m-0 text-sm text-secondary">
-				{{ formatMessage(messages.reviewDescription) }}
+				{{ formatMessage(messages.noPackageCheck) }}
 			</p>
+			<Admonition v-if="packageValidationStatus === 'failed'" type="critical">
+				<ul class="m-0 list-disc space-y-1 pl-5">
+					<li v-for="(error, index) in packageValidationErrors" :key="index">
+						{{ error }}
+					</li>
+				</ul>
+			</Admonition>
 		</div>
+		<template v-else>
+			<div>
+				<h2 class="mb-1 text-lg font-semibold text-contrast">
+					{{ formatMessage(messages.reviewTitle) }}
+				</h2>
+				<p class="m-0 text-sm text-secondary">
+					{{ formatMessage(messages.reviewDescription) }}
+				</p>
+				<p class="m-0 text-sm text-secondary">
+					{{ formatMessage(validatorSource.message) }}
+					<a
+						:href="validatorSource.href"
+						target="_blank"
+						rel="noopener noreferrer"
+						class="font-semibold text-brand hover:underline"
+					>
+						{{ formatMessage(messages.schemaSource) }}
+					</a>
+				</p>
+			</div>
+			<Admonition v-if="packageValidationStatus === 'failed'" type="critical">
+				<ul class="m-0 list-disc space-y-1 pl-5">
+					<li v-for="(error, index) in packageValidationErrors" :key="index">
+						{{ error }}
+					</li>
+				</ul>
+			</Admonition>
 
 		<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
 			<div class="flex items-start gap-3">
@@ -157,7 +188,7 @@
 		</section>
 
 		<div
-			v-else
+			v-else-if="packageValidationStatus === 'passed' && !packageIdMismatch"
 			class="flex items-start gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
 		>
 			<CheckCircleIcon class="mt-0.5 size-5 shrink-0 text-green" />
@@ -190,12 +221,19 @@
 				</li>
 			</ul>
 		</section>
+		</template>
 	</div>
 </template>
 
 <script setup lang="ts">
 import { CheckCircleIcon, CheckIcon, InfoIcon } from '@shroudedit/assets'
-import { Button, defineMessages, injectProjectPageContext, useVIntl } from '@shroudedit/ui'
+import {
+	Admonition,
+	Button,
+	defineMessages,
+	injectProjectPageContext,
+	useVIntl,
+} from '@shroudedit/ui'
 
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
@@ -205,6 +243,9 @@ const {
 	packageIdStatus,
 	packageDifferences,
 	publicationDecisions,
+	packageValidationStatus,
+	packageValidationErrors,
+	hasPackageValidator,
 	primaryFile,
 	projectType,
 	usePackageValue,
@@ -212,6 +253,25 @@ const {
 } = injectManageVersionContext()
 const { projectV2 } = injectProjectPageContext()
 const { formatMessage } = useVIntl()
+
+const validatorSource = computed(() => {
+	if (projectType.value === 'modpack') {
+		return {
+			message: messages.modpackValidator,
+			href: 'https://dev.shroudforge.net/schemas/1.8.2/modpack.schema.json',
+		}
+	}
+	if (projectType.value === 'schematic') {
+		return {
+			message: messages.schematicValidator,
+			href: 'https://shroudforge.net/schemas/sfbp/8/manifest.schema.json',
+		}
+	}
+	return {
+		message: messages.modValidator,
+		href: 'https://shroudforge.net/schemas/1.8.2/manifest.schema.json',
+	}
+})
 
 const messages = defineMessages({
 	reviewTitle: {
@@ -221,7 +281,27 @@ const messages = defineMessages({
 	reviewDescription: {
 		id: 'create-project-version.publication.review-description',
 		defaultMessage:
-			'Check the values read from the uploaded package. Choose which values to use before creating the version.',
+			'Check any differences and choose which values to use before creating the version.',
+	},
+	noPackageCheck: {
+		id: 'create-project-version.publication.no-package-check',
+		defaultMessage: 'Für diesen Loader gibt es keine Paketprüfung.',
+	},
+	modValidator: {
+		id: 'create-project-version.publication.mod-validator',
+		defaultMessage: 'ShroudForge validates mod.json and extended.mod.json against schema 1.8.2.',
+	},
+	modpackValidator: {
+		id: 'create-project-version.publication.modpack-validator',
+		defaultMessage: 'ShroudForge validates modpack.json and the .sfpack archive against schema 1.8.2.',
+	},
+	schematicValidator: {
+		id: 'create-project-version.publication.schematic-validator',
+		defaultMessage: 'ShroudForge validates blueprint files against SFBP format 8.',
+	},
+	schemaSource: {
+		id: 'create-project-version.publication.schema-source',
+		defaultMessage: 'View schema',
 	},
 	projectIdentity: {
 		id: 'create-project-version.publication.project-identity',

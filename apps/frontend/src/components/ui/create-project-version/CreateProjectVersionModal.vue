@@ -9,7 +9,6 @@
 	/>
 	<DropArea
 		v-if="!modalOpen"
-		:accept="acceptFileFromProjectType(projectType)"
 		@change="handleDropArea"
 	/>
 </template>
@@ -23,7 +22,6 @@ import {
 	injectShroudEditClient,
 	MultiStageModal,
 } from '@shroudedit/ui'
-import { acceptFileFromProjectType } from '@shroudedit/utils'
 import type { ComponentExposed } from 'vue-component-type-helpers'
 
 import {
@@ -41,7 +39,7 @@ const modalOpen = ref(false)
 const ctx = createManageVersionContext(modal, () => emit('save'))
 provideManageVersionContext(ctx)
 
-const { newDraftVersion, editingVersion, handleNewFiles, projectType } = ctx
+const { newDraftVersion, editingVersion, handleNewFiles } = ctx
 
 const { projectV2 } = injectProjectPageContext()
 const { addNotification } = injectNotificationManager()

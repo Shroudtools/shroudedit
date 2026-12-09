@@ -1012,7 +1012,14 @@ pub async fn upload_file(
 			"a `.sfbp` file can only be uploaded to a schematic project".into(),
 		));
 	}
+	let schematic_primary_candidate = force_primary
+		|| total_files_len == 1
+		|| (!ignore_primary
+			&& file_type.is_none()
+			&& version_files.iter().all(|file| !file.primary));
 	if project_type == "schematic"
+		&& loaders.iter().any(|loader| loader.0 == "shroudforge")
+		&& schematic_primary_candidate
 		&& file_extension != "sfbp"
 		&& file_type != Some(FileType::Signature)
 	{
@@ -1295,10 +1302,9 @@ pub async fn upload_file(
 		);
 	}
 	if project_type == "mod"
-		&& file_extension == "zip"
 		&& loaders
 			.iter()
-			.any(|loader| matches!(loader.0.as_str(), "shroudforge" | "eml"))
+			.any(|loader| loader.0 == "shroudforge")
 	{
 		let primary_candidate = force_primary
 			|| total_files_len == 1
@@ -1306,6 +1312,11 @@ pub async fn upload_file(
 				&& file_type.is_none()
 				&& version_files.iter().all(|file| !file.primary));
 		let package = if primary_candidate {
+			if file_extension != "zip" {
+				return Err(CreateError::InvalidInput(
+					"`shroudforge` mod packages must use the `.zip` format".into(),
+				));
+			}
 			crate::validate::shroudforge::validate_package(
 				data.clone(),
 				expected_project_slug,
@@ -1372,7 +1383,10 @@ pub async fn upload_file(
 		}
 	}
 
-	let validation_result = if project_type == "modpack" {
+	let validation_result = if project_type == "modpack"
+		|| (project_type == "schematic"
+			&& !loaders.iter().any(|loader| loader.0 == "shroudforge"))
+	{
 		ValidationResult::Pass
 	} else {
 		validate_file(

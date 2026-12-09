@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import Toggle from '#ui/components/base/Toggle.vue'
 import { useVIntl } from '#ui/composables'
+import { computed } from 'vue'
 
 import AppearanceSettingsThemeSelector from './components/appearance-settings-theme-selector.vue'
 import AppearanceSettingRow from './components/AppearanceSettingRow.vue'
 import ProjectLayoutSelector from './components/ProjectLayoutSelector.vue'
 import { appearanceSettingsMessages as messages } from './messages'
 import { injectAppearanceSettings } from './providers'
+import { isProjectDisplayLocation } from './types'
 
 const appearance = injectAppearanceSettings()
 const { formatMessage } = useVIntl()
@@ -22,7 +24,11 @@ const advancedRendering = appearance.advancedRendering.value
 const nativeDecorations = appearance.nativeDecorations
 const nativeDecorationsValue = nativeDecorations?.value
 const projectLayouts = appearance.projectLayouts
-const projectLayoutValues = projectLayouts?.value
+const projectLayoutValues = computed(() =>
+	(projectLayouts?.value.value ?? []).filter((setting) =>
+		isProjectDisplayLocation(setting?.type ?? ''),
+	),
+)
 const externalLinksNewTab = appearance.externalLinksNewTab
 const externalLinksNewTabValue = externalLinksNewTab?.value
 const sidebarPreferences = appearance.sidebarPreferences

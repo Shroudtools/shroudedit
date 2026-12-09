@@ -500,7 +500,7 @@ pub async fn version_edit_helper(
 		let managed_mod_package = version_item
 			.loaders
 			.iter()
-			.any(|loader| matches!(loader.as_str(), "shroudforge" | "eml"))
+			.any(|loader| loader == "shroudforge")
 			&& version_item.files.iter().any(|file| {
 				file.primary
 					&& file.filename.to_ascii_lowercase().ends_with(".zip")

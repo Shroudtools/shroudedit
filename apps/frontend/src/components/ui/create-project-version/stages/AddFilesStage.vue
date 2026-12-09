@@ -13,7 +13,6 @@
 			<DropzoneFileInput
 				:aria-label="formatMessage(messages.uploadFileAriaLabel)"
 				:multiple="projectType !== 'modpack'"
-				:accept="acceptFileFromProjectType(projectType)"
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
@@ -44,20 +43,6 @@
 				<span>
 					{{ formatMessage(messages.primaryFileDescription) }}
 				</span>
-				<Admonition v-if="showMissingModManifestWarning" type="warning">
-					<IntlFormatted :message-id="modManifestWarningMessage">
-						<template #schema-link="{ children }">
-							<a
-								href="https://dev.shroudforge.net/schemas/"
-								target="_blank"
-								rel="noopener noreferrer"
-								class="font-semibold text-orange hover:underline"
-							>
-								<component :is="() => normalizeChildren(children)" />
-							</a>
-						</template>
-					</IntlFormatted>
-				</Admonition>
 			</div>
 
 			<div v-if="projectType !== 'modpack'" class="flex flex-col gap-2">
@@ -73,7 +58,6 @@
 					<DropzoneFileInput
 						:aria-label="formatMessage(messages.uploadAdditionalFileAriaLabel)"
 						multiple
-						:accept="acceptFileFromProjectType(projectType)"
 						:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 						size="small"
 						:primary-prompt="null"
@@ -110,6 +94,9 @@
 				</span>
 			</div>
 		</template>
+		<p class="m-0 text-sm text-secondary">
+			{{ formatMessage(messages.maxFileSize) }}
+		</p>
 	</div>
 </template>
 
@@ -118,20 +105,14 @@ import {
 	Admonition,
 	defineMessages,
 	DropzoneFileInput,
-	injectProjectPageContext,
-	IntlFormatted,
-	normalizeChildren,
 	Tabs,
 	type TabsTab,
 	useVIntl,
 } from '@shroudedit/ui'
-import { acceptFileFromProjectType } from '@shroudedit/utils'
-
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
 import VersionFileRow from '../components/VersionFileRow.vue'
 
-const { projectV2 } = injectProjectPageContext()
 const { formatMessage } = useVIntl()
 const MAX_VERSION_FILE_SIZE_BYTES = 95 * 1024 * 1024
 
@@ -147,20 +128,7 @@ const {
 	primaryFile,
 	handleNewFiles,
 	projectType,
-	inferredVersionData,
 } = injectManageVersionContext()
-
-const showMissingModManifestWarning = computed(
-	() =>
-		projectV2.actualProjectType === 'mod' &&
-		primaryFile.value?.name.toLowerCase().endsWith('.zip') &&
-		inferredVersionData.value?.hasModManifest === false,
-)
-const modManifestWarningMessage = computed(() =>
-	inferredVersionData.value?.hasExtendedModManifest
-		? messages.missingModManifestWithExtension
-		: messages.missingBothModManifests,
-)
 
 const editTabs = computed<TabsTab[]>(() => [
 	{ label: formatMessage(messages.metadataTab), value: 'metadata' },
@@ -223,7 +191,11 @@ const messages = defineMessages({
 	},
 	uploadModpackPrompt: {
 		id: 'create-project-version.create-modal.stage.add-files.upload-modpack-prompt',
-		defaultMessage: 'Upload one .sfpack archive',
+		defaultMessage: 'Upload one package file',
+	},
+	maxFileSize: {
+		id: 'create-project-version.create-modal.stage.add-files.max-file-size',
+		defaultMessage: 'Maximum upload size: 95 MiB per file.',
 	},
 	uploadSecondaryPrompt: {
 		id: 'create-project-version.create-modal.stage.add-files.upload-secondary-prompt',
@@ -237,16 +209,6 @@ const messages = defineMessages({
 		id: 'create-project-version.create-modal.stage.add-files.primary-file-description',
 		defaultMessage:
 			'The primary file is the default file a user downloads when installing the project.',
-	},
-	missingModManifestWithExtension: {
-		id: 'create-project-version.create-modal.stage.add-files.missing-mod-manifest-with-extension',
-		defaultMessage:
-			'This ZIP contains extended.mod.json but no mod.json. Some package details cannot be detected, but you can still upload it. See the <schema-link>ShroudForge schemas</schema-link>.',
-	},
-	missingBothModManifests: {
-		id: 'create-project-version.create-modal.stage.add-files.missing-both-mod-manifests',
-		defaultMessage:
-			'This ZIP contains neither mod.json nor extended.mod.json. Some package details cannot be detected, but you can still upload it. See the <schema-link>ShroudForge schemas</schema-link>.',
 	},
 	supplementaryFilesLabel: {
 		id: 'create-project-version.create-modal.stage.add-files.supplementary-files-label',

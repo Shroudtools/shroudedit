@@ -1,6 +1,8 @@
 <template>
 	<div class="flex flex-col gap-2.5">
-		<span class="font-semibold text-contrast">Compatible loaders</span>
+		<span class="font-semibold text-contrast">
+			{{ formatMessage(messages.compatibleLoaders) }}
+		</span>
 
 		<div class="flex flex-wrap gap-2">
 			<TagItem
@@ -20,14 +22,27 @@
 			</TagItem>
 		</div>
 
-		<span>Select one or more loaders this version supports.</span>
+		<span>{{ formatMessage(messages.loaderSelectionDescription) }}</span>
 	</div>
 </template>
 
 <script lang="ts" setup>
 import type { Labrinth } from '@shroudedit/api-client'
 import { getLoaderIcon } from '@shroudedit/assets'
-import { FormattedTag, TagItem } from '@shroudedit/ui'
+import { defineMessages, FormattedTag, TagItem, useVIntl } from '@shroudedit/ui'
+
+const { formatMessage } = useVIntl()
+
+const messages = defineMessages({
+	compatibleLoaders: {
+		id: 'create-project-version.create-modal.stage.loaders.compatible-loaders',
+		defaultMessage: 'Compatible loaders',
+	},
+	loaderSelectionDescription: {
+		id: 'create-project-version.create-modal.stage.loaders.selection-description',
+		defaultMessage: 'Select one or more loaders this version supports.',
+	},
+})
 
 const selectedLoaders = defineModel<string[]>({ default: [] })
 

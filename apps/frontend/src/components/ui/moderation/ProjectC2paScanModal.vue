@@ -1,17 +1,46 @@
 <script setup lang="ts">
 import { ExternalIcon } from '@shroudedit/assets'
-import { ButtonLink, NewModal } from '@shroudedit/ui'
+import { ButtonLink, defineMessages, NewModal, useVIntl } from '@shroudedit/ui'
 import { ref, useTemplateRef } from 'vue'
 
 import { fileDeclaresAi } from '~/helpers/c2pa.ts'
 
 const modalRef = useTemplateRef<InstanceType<typeof NewModal>>('modalRef')
+const { formatMessage } = useVIntl()
 const isScanning = ref(false)
+const scanFailed = ref(false)
 
 const fileUrl = ref<string | null>(null)
 const totalFiles = ref(0)
 const checkedFiles = ref(0)
 const aiFiles = ref<string[]>([])
+
+const messages = defineMessages({
+	title: {
+		id: 'project.c2pa-scan.title',
+		defaultMessage: 'C2PA Scan Info',
+	},
+	scanning: {
+		id: 'project.c2pa-scan.scanning',
+		defaultMessage: 'Scanning {checkedFiles}/{totalFiles} files.',
+	},
+	noAiFiles: {
+		id: 'project.c2pa-scan.no-ai-files',
+		defaultMessage: 'No AI-generated files found.',
+	},
+	aiFiles: {
+		id: 'project.c2pa-scan.ai-files',
+		defaultMessage: 'AI-generated files ({count})',
+	},
+	scanFailed: {
+		id: 'project.c2pa-scan.failed',
+		defaultMessage: 'Unable to scan this file right now. Please try again later.',
+	},
+	open: {
+		id: 'project.c2pa-scan.open',
+		defaultMessage: 'Open',
+	},
+})
 
 async function scanFile(url: string) {
 	if (isScanning.value) return
@@ -21,6 +50,7 @@ async function scanFile(url: string) {
 	totalFiles.value = 0
 	checkedFiles.value = 0
 	aiFiles.value = []
+	scanFailed.value = false
 
 	try {
 		const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
@@ -51,6 +81,8 @@ async function scanFile(url: string) {
 				aiFiles.value.push(entry.filename)
 			}
 		}
+	} catch {
+		scanFailed.value = true
 	} finally {
 		isScanning.value = false
 	}
@@ -78,23 +110,35 @@ defineExpose({ openC2paModal, hide })
 <template>
 	<NewModal ref="modalRef" width="40vw" :disable-close="isScanning">
 		<template #title>
-			<span class="text-2xl font-semibold text-contrast">C2PA Scan Info</span>
+			<span class="text-2xl font-semibold text-contrast">{{ formatMessage(messages.title) }}</span>
 		</template>
 
 		<div class="w-full">
 			<div v-if="isScanning" class="flex items-center justify-center">
 				<span class="rounded-xl bg-highlight-blue px-4 py-1"
-					>Scanning {{ checkedFiles }}/{{ totalFiles }} files.</span
+					>{{
+						formatMessage(messages.scanning, {
+							checkedFiles,
+							totalFiles,
+						})
+					}}</span
 				>
 			</div>
 			<div v-else>
-				<div v-if="aiFiles.length === 0" class="flex items-center justify-center">
-					<span class="rounded-xl bg-highlight-green px-4 py-1">No AI-generated files found.</span>
+				<div v-if="scanFailed" class="flex items-center justify-center">
+					<span class="rounded-xl bg-highlight-red px-4 py-1">{{
+						formatMessage(messages.scanFailed)
+					}}</span>
+				</div>
+				<div v-else-if="aiFiles.length === 0" class="flex items-center justify-center">
+					<span class="rounded-xl bg-highlight-green px-4 py-1">{{
+						formatMessage(messages.noAiFiles)
+					}}</span>
 				</div>
 
-				<div v-if="aiFiles.length > 0" class="flex flex-col gap-1">
+				<div v-else-if="aiFiles.length > 0" class="flex flex-col gap-1">
 					<span class="ml-2 text-xl font-semibold text-contrast"
-						>AI-generated files ({{ aiFiles.length }})</span
+						>{{ formatMessage(messages.aiFiles, { count: aiFiles.length }) }}</span
 					>
 					<div
 						v-for="file in aiFiles"
@@ -103,7 +147,7 @@ defineExpose({ openC2paModal, hide })
 					>
 						{{ file }}
 						<ButtonLink :href="createSlicerUrl(file)" target="_blank">
-							Open <ExternalIcon />
+							{{ formatMessage(messages.open) }} <ExternalIcon />
 						</ButtonLink>
 					</div>
 				</div>

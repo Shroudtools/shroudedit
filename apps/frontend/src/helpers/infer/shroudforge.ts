@@ -31,7 +31,10 @@ function createValidators() {
 }
 
 export class InvalidModManifestError extends Error {
-	constructor(readonly filename?: string) {
+	constructor(
+		readonly filename?: string,
+		readonly validationErrors: string[] = [],
+	) {
 		super(filename)
 	}
 }
@@ -48,17 +51,11 @@ async function readJson(entry?: FileEntry): Promise<Record<string, unknown> | un
 	}
 }
 
-export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<InferredVersionInfo> {
-	const {
-		validateManifest,
-		validateExtension,
-		validateLauncher,
-		validateTargets,
-		validateReleaseChannel,
-		validateGameVersions,
-		validateChangelog,
-		validateLocale,
-	} = (validators ??= createValidators())
+export async function inferShroudForgeVersion(
+	entries: FileEntry[],
+	validatePackage = true,
+): Promise<InferredVersionInfo> {
+	const packageValidators = validatePackage ? (validators ??= createValidators()) : undefined
 	const packagePaths = new Set<string>()
 	const manifests = new Map<string, ModManifest>()
 	let hasModManifest = false
@@ -74,10 +71,22 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 		if (isModManifest) {
 			hasModManifest = true
 			const manifest = await readJson(entry)
-			if (!validateManifest(manifest)) {
-				throw new InvalidModManifestError(entry.filename)
+			if (validatePackage && !packageValidators!.validateManifest(manifest)) {
+				throw new InvalidModManifestError(
+					entry.filename,
+					(packageValidators!.validateManifest.errors ?? []).map(
+						(error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`,
+					),
+				)
 			}
-			manifests.set(packagePath, manifest)
+			if (
+				manifest &&
+				typeof manifest.id === 'string' &&
+				typeof manifest.name === 'string' &&
+				typeof manifest.version === 'string'
+			) {
+				manifests.set(packagePath, manifest as ModManifest)
+			}
 		} else {
 			hasExtendedModManifest = true
 		}
@@ -92,8 +101,13 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 		({ filename }) => filename === `${packagePath}extended.mod.json`,
 	)
 	const extension = await readJson(extensionFile)
-	if (extensionFile && !validateExtension(extension)) {
-		throw new InvalidModManifestError(extensionFile.filename)
+	if (validatePackage && extensionFile && !packageValidators!.validateExtension(extension)) {
+		throw new InvalidModManifestError(
+			extensionFile.filename,
+			(packageValidators!.validateExtension.errors ?? []).map(
+				(error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`,
+			),
+		)
 	}
 
 	const localePath = `${packagePath}locales/`
@@ -103,7 +117,7 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 			/^[^/]+\.json$/.test(entry.filename.slice(localePath.length))
 		) {
 			const locale = await readJson(entry)
-			if (locale && !validateLocale(locale)) {
+			if (validatePackage && locale && !packageValidators!.validateLocale(locale)) {
 				console.debug('ShroudForge locale does not match its schema:', entry.filename)
 			}
 		}
@@ -112,7 +126,12 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	let loader: 'eml' | 'shroudforge' | undefined
 	if (extension) {
 		const launcher = extension.launcher
-		if (launcher === undefined || validateLauncher(launcher)) {
+		if (
+			launcher === undefined ||
+			(validatePackage
+				? packageValidators!.validateLauncher(launcher)
+				: launcher === 'EML' || launcher === 'SF')
+		) {
 			loader = launcher === 'EML' ? 'eml' : 'shroudforge'
 		}
 	} else if (manifest && !extensionFile) {
@@ -126,10 +145,15 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 
 	const targets = extension?.targets
 	let environment: InferredVersionInfo['environment']
-	if (validateTargets(targets)) {
-		if (targets.length === 1 && targets[0] === 'client') environment = 'client_only'
-		if (targets.length === 1 && targets[0]?.includes('_')) {
-			environment = targets[0] as InferredVersionInfo['environment']
+	const validTargets = packageValidators?.validateTargets(targets) ?? false
+	const stringTargets =
+		Array.isArray(targets) && targets.every((target) => typeof target === 'string')
+	const inferredTargets =
+		validTargets || (!validatePackage && stringTargets) ? (targets as string[]) : undefined
+	if (inferredTargets) {
+		if (inferredTargets.length === 1 && inferredTargets[0] === 'client') environment = 'client_only'
+		if (inferredTargets.length === 1 && inferredTargets[0]?.includes('_')) {
+			environment = inferredTargets[0] as InferredVersionInfo['environment']
 		}
 	} else if (targets === undefined) {
 		if (loader === 'shroudforge') environment = 'client_only'
@@ -139,10 +163,23 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 	const releaseChannel = extension?.releaseChannel
 	const gameVersions = extension?.gameVersions
 	const packageFields = manifest ? ['name', 'version_number'] : []
-	if (validateReleaseChannel(releaseChannel)) packageFields.push('version_type')
-	if (validateGameVersions(gameVersions)) packageFields.push('game_versions')
-	if (validateTargets(targets)) packageFields.push('environment')
-	if (validateChangelog(changelog)) packageFields.push('changelog')
+	const validReleaseChannel =
+		(packageValidators?.validateReleaseChannel(releaseChannel) ?? false) ||
+		(!validatePackage && ['release', 'beta', 'alpha'].includes(String(releaseChannel)))
+	const validGameVersions =
+		(packageValidators?.validateGameVersions(gameVersions) ?? false) ||
+		(!validatePackage &&
+			Array.isArray(gameVersions) &&
+			gameVersions.every((version) => typeof version === 'string'))
+	const validChangelog =
+		(packageValidators?.validateChangelog(changelog) ?? false) ||
+		(!validatePackage &&
+			Array.isArray(changelog) &&
+			changelog.every((entry) => typeof entry === 'string'))
+	if (validReleaseChannel) packageFields.push('version_type')
+	if (validGameVersions) packageFields.push('game_versions')
+	if (inferredTargets) packageFields.push('environment')
+	if (validChangelog) packageFields.push('changelog')
 	if (loader) packageFields.push('loaders')
 	return {
 		mod_id: manifest?.id,
@@ -152,9 +189,11 @@ export async function inferShroudForgeVersion(entries: FileEntry[]): Promise<Inf
 		name: manifest?.name,
 		version_number: manifest?.version,
 		loaders: loader ? [loader] : undefined,
-		version_type: validateReleaseChannel(releaseChannel) ? releaseChannel : undefined,
-		game_versions: validateGameVersions(gameVersions) ? gameVersions : undefined,
+		version_type: validReleaseChannel
+			? (releaseChannel as InferredVersionInfo['version_type'])
+			: undefined,
+		game_versions: validGameVersions ? (gameVersions as string[]) : undefined,
 		environment,
-		changelog: validateChangelog(changelog) ? changelog.join('\n\n') : undefined,
+		changelog: validChangelog ? (changelog as string[]).join('\n\n') : undefined,
 	}
 }

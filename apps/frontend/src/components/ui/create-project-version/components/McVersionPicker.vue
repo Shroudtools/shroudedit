@@ -30,27 +30,16 @@
 						v-for="version in group.versions"
 						:key="version"
 						:type="
-							modelValue.includes(version) || (holdingShift && version === anchorVersion)
+							holdingShift && version === anchorVersion
 								? 'colored'
 								: 'base'
 						"
-						:color="
-							holdingShift && version === anchorVersion
-								? 'purple'
-								: modelValue.includes(version)
-									? 'brand'
-									: undefined
-						"
+						:color="holdingShift && version === anchorVersion ? 'purple' : undefined"
 						class="!py-1.5 focus:outline-none"
 						:class="[
-							[
-								versionType === 'all' && !group.isReleaseGroup ? 'w-max' : 'w-16',
-								modelValue.includes(version) ? '!text-contrast' : '',
-							],
+							versionType === 'all' && !group.isReleaseGroup ? 'w-max' : 'w-16',
 							modelValue.includes(version)
-								? true
-									? '!bg-[var(--color-button-bg-selected)] !text-[var(--color-button-text-selected)] [&>svg]:!text-[var(--color-button-text-selected)]'
-									: '!bg-[var(--color-button-bg)] !text-contrast'
+								? '!border !border-solid !border-brand !bg-brand-highlight !text-brand [&>svg]:!text-brand'
 								: '',
 						]"
 						:disabled="disabled"
