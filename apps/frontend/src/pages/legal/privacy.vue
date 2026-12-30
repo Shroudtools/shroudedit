@@ -400,8 +400,12 @@
 
 		<h2>9. Children</h2>
 		<p>
-			Accounts are intended for users aged 16 and over. If we learn that an account was created by a
-			younger person without legally valid parental consent, we may restrict the account and delete
+			Accounts are available to users aged 13 and over. Users aged 13 to 15 may create and use an
+			account only with prior authorization from a parent or legal guardian. Where the processing of
+			a user's personal data is based on consent under Article 6(1)(a) GDPR, consent for users under
+			16 must be given or authorized by the holder of parental responsibility in accordance with
+			Article 8 GDPR. If we learn that an account was created by a user under 13 or by a user aged 13
+			to 15 without legally valid parental authorization, we may restrict the account and delete
 			associated personal data unless retention is legally required.
 		</p>
 

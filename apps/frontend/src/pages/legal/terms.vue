@@ -28,10 +28,12 @@
 
 		<h2>2. Eligibility</h2>
 		<p>
-			You must be at least 16 years old to create an account. If the law applicable to you permits
-			use at a younger age only with consent from a parent or legal guardian, you may use the
-			Service only after that consent has been given. Users acting for an organisation confirm that
-			they are authorised to bind that organisation.
+			You must be at least 13 years old to create an account. If you are 13 to 15 years old, your
+			parent or legal guardian must authorize your account and agree to these Terms on your behalf
+			before you use account-based functions. Where the GDPR requires parental consent for the
+			processing of your personal data, your parent or legal guardian must also give or authorize
+			that consent. Users acting for an organisation confirm that they are authorised to bind that
+			organisation.
 		</p>
 
 		<h2>3. Accounts and security</h2>
