@@ -35,6 +35,7 @@
 		"wrangler": "^4.115.0"
 	},
 	"dependencies": {
+		"@cfworker/json-schema": "4.1.8",
 		"@contentauth/c2pa-web": "^0.13.1",
 		"@formatjs/intl-localematcher": "^0.5.4",
 		"@shroudedit/api-client": "workspace:*",
@@ -52,7 +53,6 @@
 		"@vueuse/core": "^11.1.0",
 		"@zip.js/zip.js": "^2.8.34",
 		"ace-builds": "^1.36.2",
-		"ajv": "8.18.0",
 		"ansi-to-html": "^0.7.2",
 		"chart.js": "^4.5.1",
 		"dayjs": "^1.11.7",

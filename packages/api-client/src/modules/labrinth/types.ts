@@ -1926,6 +1926,20 @@ export namespace Labrinth {
 				icon: string
 				name: string
 				supported_project_types: string[]
+				package_validators?: PackageValidator[]
+			}
+
+			export interface PackageValidator {
+				id: string
+				project_type: string
+				file_extensions: string[]
+				exact_file_count: number | null
+				schemas: PackageValidatorSchema[]
+			}
+
+			export interface PackageValidatorSchema {
+				source: string
+				document: Record<string, unknown>
 			}
 
 			export interface GameVersion {

@@ -108,20 +108,48 @@ pub struct LoaderData {
 	pub supported_games: Vec<String>,
 	pub supported_fields: Vec<String>, // Available loader fields for this loader
 	pub metadata: LoaderMetadata,
+	pub package_validators: Vec<crate::validate::PackageValidatorInfo>,
 }
 
-#[utoipa::path(tag = "tags", responses((status = OK)))]
+#[utoipa::path(
+	tag = "tags",
+	params((
+		"include_schemas" = Option<bool>,
+		Query,
+		description = "Include the schemas used by package validators"
+	)),
+	responses((status = OK))
+)]
 #[get("/tag/loader")]
 pub async fn loader_list_route(
 	pool: web::Data<PgPool>,
 	redis: web::Data<RedisPool>,
+	query: web::Query<LoaderListQuery>,
 ) -> Result<HttpResponse, ApiError> {
-	loader_list(pool, redis).await
+	loader_list_with_schemas(
+		pool,
+		redis,
+		query.include_schemas.unwrap_or(false),
+	)
+	.await
+}
+
+#[derive(serde::Deserialize)]
+pub struct LoaderListQuery {
+	pub include_schemas: Option<bool>,
 }
 
 pub async fn loader_list(
 	pool: web::Data<PgPool>,
 	redis: web::Data<RedisPool>,
+) -> Result<HttpResponse, ApiError> {
+	loader_list_with_schemas(pool, redis, false).await
+}
+
+pub async fn loader_list_with_schemas(
+	pool: web::Data<PgPool>,
+	redis: web::Data<RedisPool>,
+	include_schemas: bool,
 ) -> Result<HttpResponse, ApiError> {
 	let loaders = Loader::list(&**pool, &redis)
 		.await
@@ -139,6 +167,10 @@ pub async fn loader_list(
 		.into_iter()
 		.map(|x| LoaderData {
 			icon: x.icon,
+			package_validators: crate::validate::package_validators_for_loader(
+				&x.loader,
+				include_schemas,
+			),
 			name: x.loader,
 			supported_project_types: x.supported_project_types,
 			supported_games: x.supported_games,

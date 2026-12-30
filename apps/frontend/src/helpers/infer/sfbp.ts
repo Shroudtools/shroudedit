@@ -1,18 +1,20 @@
-import Ajv2020 from 'ajv/dist/2020.js'
+import type { Schema } from '@cfworker/json-schema'
+
+import type { Labrinth } from '@shroudedit/api-client'
 
 import type { InferredVersionInfo } from './infer'
-import schema from './schemas/sfbp/8/manifest.schema.json'
+import { UnsupportedPackageValidatorError } from './errors'
+import { createSchemaValidator } from './schema-validator'
 
 interface Blueprint {
-	formatVersion: 8
+	formatVersion: number
 	extent: [number, number, number]
 	voxels?: { dimensions: [number, number, number]; cells: number[]; coverage: number[] }
 	props: { rotation: number[]; templateUuidHighHex: string; templateUuidLowHex: string }[]
 }
-let validate: ReturnType<Ajv2020['compile']> | undefined
-
 export async function inferSfbpMetadata(
 	file: File,
+	validator: Labrinth.Tags.v2.PackageValidator,
 	validatePackage = true,
 ): Promise<InferredVersionInfo> {
 	if (!validatePackage) {
@@ -35,9 +37,15 @@ export async function inferSfbpMetadata(
 	}
 	if (file.size > 95 * 1024 * 1024) throw new Error('SFBP uploads cannot exceed 95 MiB')
 	const blueprint: unknown = JSON.parse(await file.text())
-	validate ??= new Ajv2020({ strict: false, ownProperties: true }).compile<Blueprint>(schema)
-	if (!validate(blueprint))
-		throw new Error('New blueprint uploads require valid SFBP JSON format 8')
+	const schema = validator.schemas?.find(({ source }) =>
+		source.endsWith('/manifest.schema.json'),
+	)?.document
+	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
+	const validate = createSchemaValidator(schema as Schema)
+	if (!validate(blueprint).valid)
+		throw new Error(
+			`The uploaded package does not match ${typeof schema.title === 'string' ? schema.title : validator.id}.`,
+		)
 	if (blueprint.voxels) {
 		const { dimensions, cells, coverage } = blueprint.voxels
 		const count = dimensions.reduce((total, value) => total * value, 1)
@@ -64,7 +72,7 @@ export async function inferSfbpMetadata(
 	if (dimensions.some((value) => !Number.isFinite(value) || value < 1 || value > 65_536))
 		throw new Error('SFBP dimensions must be between 1 and 65536')
 	return {
-		schematic_format_version: 8,
+		schematic_format_version: blueprint.formatVersion,
 		schematic_width: dimensions[0],
 		schematic_height: dimensions[1],
 		schematic_depth: dimensions[2],

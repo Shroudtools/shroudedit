@@ -7,6 +7,25 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use zip::ZipArchive;
 
+pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
+	let schemas = if include_schemas {
+		vec![
+			super::package_validator_schema(SCHEMA),
+			super::package_validator_schema(MOD_SCHEMA),
+			super::package_validator_schema(EXTENSION_SCHEMA),
+		]
+	} else {
+		Vec::new()
+	};
+	super::PackageValidatorInfo {
+		id: "shroudforge-modpack".to_string(),
+		project_type: "modpack".to_string(),
+		file_extensions: vec!["sfpack".to_string()],
+		exact_file_count: Some(1),
+		schemas,
+	}
+}
+
 const SCHEMA: &str =
 	include_str!("schemas/shroudforge-1.8.2/modpack.schema.json");
 const MOD_SCHEMA: &str =

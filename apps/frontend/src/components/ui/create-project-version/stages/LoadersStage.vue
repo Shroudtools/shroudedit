@@ -91,7 +91,7 @@ const messages = defineMessages({
 
 const loaders = computed(() => generatedState.value.loaders)
 
-const { draftVersion, projectType, hasPackageValidator } = injectManageVersionContext()
+const { draftVersion, projectType, unvalidatedPackageLoaders } = injectManageVersionContext()
 
 const selectedLoaders = computed({
 	get: () => (projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders),
@@ -101,9 +101,7 @@ const selectedLoaders = computed({
 })
 
 const showNoPackageCheck = computed(
-	() =>
-		!hasPackageValidator.value &&
-		selectedLoaders.value.some((loader) => loader === 'shroudtopia' || loader === 'eml'),
+	() => unvalidatedPackageLoaders.value.length > 0,
 )
 
 const availableLoaders = computed(() => {

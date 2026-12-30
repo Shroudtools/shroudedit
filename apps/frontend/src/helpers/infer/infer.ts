@@ -1,5 +1,6 @@
 import type { Labrinth } from '@shroudedit/api-client'
 
+import { UnsupportedPackageValidatorError } from './errors'
 import { inferSfbpMetadata } from './sfbp'
 import { inferSfpackVersion, InvalidSfpackError } from './sfpack'
 import { inferShroudForgeVersion } from './shroudforge'
@@ -29,55 +30,59 @@ export type InferredVersionInfo = Partial<
 
 export async function inferVersionInfo(
 	file: File,
-	projectType: Labrinth.Projects.v2.ProjectType,
+	validator: Labrinth.Tags.v2.PackageValidator,
 	validate = true,
 ): Promise<InferredVersionInfo> {
 	const filename = file.name.toLowerCase()
-	if (projectType === 'schematic') {
-		if (!filename.endsWith('.sfbp')) {
-			if (!validate) return {}
-			throw new Error('Blueprints must use the .sfbp file extension')
-		}
-		return inferSfbpMetadata(file, validate)
+	const acceptsFile = validator.file_extensions.some((extension) =>
+		filename.endsWith(`.${extension.toLowerCase()}`),
+	)
+	if (!acceptsFile) {
+		if (!validate) return {}
+		throw new Error(
+			`The selected package validator accepts ${validator.file_extensions
+				.map((extension) => `.${extension}`)
+				.join(', ')} files.`,
+		)
 	}
 
-	const isModpack = filename.endsWith('.sfpack')
-	if (isModpack && projectType !== 'modpack') {
-		if (!validate) return {}
-		throw new InvalidSfpackError('A .sfpack archive must be uploaded to a modpack project.')
+	if (validator.id === 'shroudforge-schematic') {
+		return inferSfbpMetadata(file, validator, validate)
 	}
-	if (projectType === 'modpack' && !isModpack) {
-		if (!validate) return {}
-		throw new InvalidSfpackError('Modpacks must use the .sfpack file extension.')
-	}
-	if (filename.endsWith('.sfbp')) {
-		if (!validate) return {}
-		throw new Error('Blueprints must be uploaded to a schematic project.')
-	}
-	if (isModpack && file.size > 95 * 1024 * 1024) {
-		if (!validate) return {}
-		throw new InvalidSfpackError('The .sfpack archive exceeds 95 MiB.')
-	}
-	if (projectType !== 'mod' && projectType !== 'modpack') return {}
-	if (!isModpack && !filename.endsWith('.zip')) {
-		if (validate) {
-			throw new Error('ShroudForge package validation currently supports ZIP packages.')
+	if (validator.id === 'shroudforge-mod') {
+		const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
+		const reader = new ZipReader(new BlobReader(file))
+		try {
+			const entries = await reader.getEntries()
+			return await inferShroudForgeVersion(
+				entries.filter((entry) => !entry.directory),
+				validator,
+				validate,
+			)
+		} finally {
+			await reader.close()
 		}
+	}
+	if (validator.id !== 'shroudforge-modpack') {
+		if (validate) throw new UnsupportedPackageValidatorError(validator.id)
 		return {}
+	}
+	const formatName = validator.file_extensions.map((extension) => `.${extension}`).join('/')
+
+	if (file.size > 95 * 1024 * 1024) {
+		if (!validate) return {}
+		throw new InvalidSfpackError(`The ${formatName} package exceeds 95 MiB.`)
 	}
 
 	const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
 	const reader = new ZipReader(new BlobReader(file))
 	try {
 		const entries = await reader.getEntries().catch((error) => {
-			if (isModpack && validate)
-				throw new InvalidSfpackError('The .sfpack archive is not a valid ZIP.')
+			if (validate)
+				throw new InvalidSfpackError(`The ${formatName} package is not a valid ZIP.`)
 			throw error
 		})
-		if (!isModpack) {
-			return await inferShroudForgeVersion(entries.filter((entry) => !entry.directory), validate)
-		}
-		return inferSfpackVersion(entries, validate)
+		return inferSfpackVersion(entries, validator, validate)
 	} finally {
 		await reader.close()
 	}

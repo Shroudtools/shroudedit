@@ -1,10 +1,11 @@
+import type { Schema } from '@cfworker/json-schema'
 import { type FileEntry, TextWriter } from '@zip.js/zip.js'
-import Ajv2020 from 'ajv/dist/2020.js'
+
+import type { Labrinth } from '@shroudedit/api-client'
 
 import type { InferredVersionInfo } from './infer'
-import extensionSchema from './schemas/shroudforge-1.8.2/extended.mod.schema.json'
-import manifestSchema from './schemas/shroudforge-1.8.2/manifest.schema.json'
-import localeSchema from './schemas/shroudforge-1.8.2/mod-locale.schema.json'
+import { UnsupportedPackageValidatorError } from './errors'
+import { createSchemaValidator } from './schema-validator'
 
 interface ModManifest {
 	id: string
@@ -12,21 +13,27 @@ interface ModManifest {
 	version: string
 }
 
-let validators: ReturnType<typeof createValidators> | undefined
+function getSchema(
+	validator: Labrinth.Tags.v2.PackageValidator,
+	suffix: string,
+): Schema {
+	const schema = validator.schemas?.find(({ source }) => source.endsWith(suffix))?.document
+	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
+	return schema as Schema
+}
 
-function createValidators() {
-	const ajv = new Ajv2020({ ownProperties: true, strict: false })
+function createValidators(validator: Labrinth.Tags.v2.PackageValidator) {
+	const manifestSchema = getSchema(validator, '/manifest.schema.json')
+	const extensionSchema = getSchema(validator, '/extended.mod.schema.json')
+	const properties = extensionSchema.properties as Record<string, Schema | boolean>
 	return {
-		validateManifest: ajv.compile<ModManifest>(manifestSchema),
-		validateExtension: ajv.compile(extensionSchema),
-		validateLauncher: ajv.compile<'EML' | 'SF'>(extensionSchema.properties.launcher),
-		validateTargets: ajv.compile<string[]>(extensionSchema.properties.targets),
-		validateReleaseChannel: ajv.compile<'release' | 'beta' | 'alpha'>(
-			extensionSchema.properties.releaseChannel,
-		),
-		validateGameVersions: ajv.compile<string[]>(extensionSchema.properties.gameVersions),
-		validateChangelog: ajv.compile<string[]>(extensionSchema.properties.changelog),
-		validateLocale: ajv.compile(localeSchema),
+		validateManifest: createSchemaValidator(manifestSchema),
+		validateExtension: createSchemaValidator(extensionSchema),
+		validateLauncher: createSchemaValidator(properties.launcher),
+		validateTargets: createSchemaValidator(properties.targets),
+		validateReleaseChannel: createSchemaValidator(properties.releaseChannel),
+		validateGameVersions: createSchemaValidator(properties.gameVersions),
+		validateChangelog: createSchemaValidator(properties.changelog),
 	}
 }
 
@@ -53,9 +60,10 @@ async function readJson(entry?: FileEntry): Promise<Record<string, unknown> | un
 
 export async function inferShroudForgeVersion(
 	entries: FileEntry[],
+	validator: Labrinth.Tags.v2.PackageValidator,
 	validatePackage = true,
 ): Promise<InferredVersionInfo> {
-	const packageValidators = validatePackage ? (validators ??= createValidators()) : undefined
+	const packageValidators = validatePackage ? createValidators(validator) : undefined
 	const packagePaths = new Set<string>()
 	const manifests = new Map<string, ModManifest>()
 	let hasModManifest = false
@@ -71,11 +79,14 @@ export async function inferShroudForgeVersion(
 		if (isModManifest) {
 			hasModManifest = true
 			const manifest = await readJson(entry)
-			if (validatePackage && !packageValidators!.validateManifest(manifest)) {
+			const validation = validatePackage
+				? packageValidators!.validateManifest(manifest)
+				: undefined
+			if (validation && !validation.valid) {
 				throw new InvalidModManifestError(
 					entry.filename,
-					(packageValidators!.validateManifest.errors ?? []).map(
-						(error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`,
+					validation.errors.map(
+						(error) => `${error.instanceLocation || '/'} ${error.error}`,
 					),
 				)
 			}
@@ -101,26 +112,16 @@ export async function inferShroudForgeVersion(
 		({ filename }) => filename === `${packagePath}extended.mod.json`,
 	)
 	const extension = await readJson(extensionFile)
-	if (validatePackage && extensionFile && !packageValidators!.validateExtension(extension)) {
+	const extensionValidation = validatePackage && extensionFile
+		? packageValidators!.validateExtension(extension)
+		: undefined
+	if (extensionValidation && !extensionValidation.valid) {
 		throw new InvalidModManifestError(
 			extensionFile.filename,
-			(packageValidators!.validateExtension.errors ?? []).map(
-				(error) => `${error.instancePath || '/'} ${error.message ?? 'is invalid'}`,
+			extensionValidation.errors.map(
+				(error) => `${error.instanceLocation || '/'} ${error.error}`,
 			),
 		)
-	}
-
-	const localePath = `${packagePath}locales/`
-	for (const entry of entries) {
-		if (
-			entry.filename.startsWith(localePath) &&
-			/^[^/]+\.json$/.test(entry.filename.slice(localePath.length))
-		) {
-			const locale = await readJson(entry)
-			if (validatePackage && locale && !packageValidators!.validateLocale(locale)) {
-				console.debug('ShroudForge locale does not match its schema:', entry.filename)
-			}
-		}
 	}
 
 	let loader: 'eml' | 'shroudforge' | undefined
@@ -129,7 +130,7 @@ export async function inferShroudForgeVersion(
 		if (
 			launcher === undefined ||
 			(validatePackage
-				? packageValidators!.validateLauncher(launcher)
+				? packageValidators!.validateLauncher(launcher).valid
 				: launcher === 'EML' || launcher === 'SF')
 		) {
 			loader = launcher === 'EML' ? 'eml' : 'shroudforge'
@@ -145,7 +146,7 @@ export async function inferShroudForgeVersion(
 
 	const targets = extension?.targets
 	let environment: InferredVersionInfo['environment']
-	const validTargets = packageValidators?.validateTargets(targets) ?? false
+	const validTargets = packageValidators?.validateTargets(targets).valid ?? false
 	const stringTargets =
 		Array.isArray(targets) && targets.every((target) => typeof target === 'string')
 	const inferredTargets =
@@ -164,15 +165,15 @@ export async function inferShroudForgeVersion(
 	const gameVersions = extension?.gameVersions
 	const packageFields = manifest ? ['name', 'version_number'] : []
 	const validReleaseChannel =
-		(packageValidators?.validateReleaseChannel(releaseChannel) ?? false) ||
+		(packageValidators?.validateReleaseChannel(releaseChannel).valid ?? false) ||
 		(!validatePackage && ['release', 'beta', 'alpha'].includes(String(releaseChannel)))
 	const validGameVersions =
-		(packageValidators?.validateGameVersions(gameVersions) ?? false) ||
+		(packageValidators?.validateGameVersions(gameVersions).valid ?? false) ||
 		(!validatePackage &&
 			Array.isArray(gameVersions) &&
 			gameVersions.every((version) => typeof version === 'string'))
 	const validChangelog =
-		(packageValidators?.validateChangelog(changelog) ?? false) ||
+		(packageValidators?.validateChangelog(changelog).valid ?? false) ||
 		(!validatePackage &&
 			Array.isArray(changelog) &&
 			changelog.every((entry) => typeof entry === 'string'))

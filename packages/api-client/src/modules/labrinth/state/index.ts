@@ -77,12 +77,8 @@ export class LabrinthStateModule extends AbstractModule {
 					method: 'GET',
 				})
 				.catch((err) => handleError(err, [], '/v2/tag/category')),
-			this.client
-				.request<Labrinth.Tags.v2.Loader[]>('/tag/loader', {
-					api: 'labrinth',
-					version: 2,
-					method: 'GET',
-				})
+			this.client.labrinth.tags_v2
+				.getLoaders()
 				.catch((err) => handleError(err, [], '/v2/tag/loader')),
 			this.client
 				.request<Labrinth.Tags.v2.GameVersion[]>('/tag/game_version', {

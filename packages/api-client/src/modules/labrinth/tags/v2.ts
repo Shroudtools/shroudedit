@@ -6,6 +6,17 @@ export class LabrinthTagsV2Module extends AbstractModule {
 		return 'labrinth_tags_v2'
 	}
 
+	public async getLoaders({
+		includeSchemas = false,
+	}: { includeSchemas?: boolean } = {}): Promise<Labrinth.Tags.v2.Loader[]> {
+		const query = includeSchemas ? '?include_schemas=true' : ''
+		return this.client.request<Labrinth.Tags.v2.Loader[]>(`/tag/loader${query}`, {
+			api: 'labrinth',
+			version: 2,
+			method: 'GET',
+		})
+	}
+
 	/**
 	 * Get license text by SPDX identifier
 	 *

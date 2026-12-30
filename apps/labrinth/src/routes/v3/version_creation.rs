@@ -996,36 +996,52 @@ pub async fn upload_file(
 ) -> Result<(), CreateError> {
 	let (file_name, file_extension) = get_name_ext(content_disposition)?;
 	let file_extension = file_extension.to_ascii_lowercase();
-	if project_type == "modpack" && file_extension != "sfpack" {
-		return Err(CreateError::InvalidInput(
-			"a modpack version requires a `.sfpack` archive".into(),
-		));
-	}
-	if project_type != "modpack" && file_extension == "sfpack" {
-		return Err(CreateError::InvalidInput(
-			"a `.sfpack` archive can only be uploaded to a modpack project"
-				.into(),
-		));
-	}
-	if file_extension == "sfbp" && project_type != "schematic" {
-		return Err(CreateError::InvalidInput(
-			"a `.sfbp` file can only be uploaded to a schematic project".into(),
-		));
-	}
-	let schematic_primary_candidate = force_primary
+	let package_validator =
+		crate::validate::package_validator_for(project_type, &loaders);
+	let package_primary_candidate = force_primary
 		|| total_files_len == 1
 		|| (!ignore_primary
 			&& file_type.is_none()
 			&& version_files.iter().all(|file| !file.primary));
-	if project_type == "schematic"
-		&& loaders.iter().any(|loader| loader.0 == "shroudforge")
-		&& schematic_primary_candidate
-		&& file_extension != "sfbp"
-		&& file_type != Some(FileType::Signature)
+	if let Some(format_validator) =
+		crate::validate::package_validator_for_extension(&file_extension)
 	{
-		return Err(CreateError::InvalidInput(
-			"schematic projects require a `.sfbp` primary file".into(),
-		));
+		if format_validator.project_type != "mod"
+			&& format_validator.project_type != project_type
+		{
+			let accepted_formats = format_validator
+				.file_extensions
+				.iter()
+				.map(|extension| format!("`.{extension}`"))
+				.collect::<Vec<_>>()
+				.join(", ");
+			return Err(CreateError::InvalidInput(format!(
+				"a package in {accepted_formats} can only be uploaded to a {} project",
+				format_validator.project_type
+			)));
+		}
+	}
+	if let Some(validator) = &package_validator {
+		let format_is_required =
+			validator.exact_file_count.is_some() || package_primary_candidate;
+		if format_is_required
+			&& file_type != Some(FileType::Signature)
+			&& !validator.accepts_extension(&file_extension)
+		{
+			let accepted_formats = validator
+				.file_extensions
+				.iter()
+				.map(|extension| format!("`.{extension}`"))
+				.collect::<Vec<_>>()
+				.join(", ");
+			return Err(CreateError::InvalidInput(
+				format!(
+					"the primary package file for a {} project must use one of these formats: {accepted_formats}",
+					validator.project_type
+				)
+				.into(),
+			));
+		}
 	}
 
 	if other_file_names.iter().any(|name| name == file_name) {
@@ -1044,14 +1060,8 @@ pub async fn upload_file(
 	let content_type = crate::util::ext::project_file_type(&file_extension)
 		.ok_or_else(|| CreateError::InvalidFileType(file_extension.clone()))?;
 
-	let (max_file_size, file_size_error) = if file_extension == "sfbp" {
-		(
-			95 * (1 << 20),
-			"SFBP blueprint exceeds the maximum of 95 MiB",
-		)
-	} else {
-		(95 * (1 << 20), "project file exceeds the maximum of 95 MiB")
-	};
+	let (max_file_size, file_size_error) =
+		(95 * (1 << 20), "project file exceeds the maximum of 95 MiB");
 	let data = read_from_field(field, max_file_size, file_size_error).await?;
 
 	let hash = sha1::Sha1::digest(&data).encode_hex::<String>();
@@ -1080,11 +1090,22 @@ pub async fn upload_file(
 
 	let data = data.freeze();
 	if project_type == "modpack" {
-		if total_files_len != 1 {
-			return Err(CreateError::InvalidInput(
-				"a modpack version must contain exactly one `.sfpack` file"
+		if let Some(exact_file_count) = package_validator
+			.as_ref()
+			.and_then(|validator| validator.exact_file_count)
+		{
+			if total_files_len != exact_file_count {
+				return Err(CreateError::InvalidInput(
+					format!(
+						"a {} version must contain exactly {exact_file_count} package file(s)",
+						package_validator
+							.as_ref()
+							.map(|validator| validator.project_type.as_str())
+							.unwrap_or(project_type)
+					)
 					.into(),
-			));
+				));
+			}
 		}
 		if loaders.len() != 1 || loaders[0].0 != "sfpack" {
 			return Err(CreateError::InvalidInput(
@@ -1301,10 +1322,9 @@ pub async fn upload_file(
 				.collect(),
 		);
 	}
-	if project_type == "mod"
-		&& loaders
-			.iter()
-			.any(|loader| loader.0 == "shroudforge")
+	if package_validator
+		.as_ref()
+		.is_some_and(|validator| validator.id == "shroudforge-mod")
 	{
 		let primary_candidate = force_primary
 			|| total_files_len == 1
@@ -1312,9 +1332,25 @@ pub async fn upload_file(
 				&& file_type.is_none()
 				&& version_files.iter().all(|file| !file.primary));
 		let package = if primary_candidate {
-			if file_extension != "zip" {
+			if !package_validator.as_ref().is_some_and(|validator| {
+				validator.accepts_extension(&file_extension)
+			}) {
+				let accepted_formats = package_validator
+					.as_ref()
+					.map(|validator| {
+						validator
+							.file_extensions
+							.iter()
+							.map(|extension| format!("`.{extension}`"))
+							.collect::<Vec<_>>()
+							.join(", ")
+					})
+					.unwrap_or_default();
 				return Err(CreateError::InvalidInput(
-					"`shroudforge` mod packages must use the `.zip` format".into(),
+					format!(
+						"`shroudforge` mod packages must use {accepted_formats}"
+					)
+					.into(),
 				));
 			}
 			crate::validate::shroudforge::validate_package(

@@ -84,6 +84,7 @@ pub struct LoaderData {
 	pub icon: String,
 	pub name: String,
 	pub supported_project_types: Vec<String>,
+	pub package_validators: Vec<crate::validate::PackageValidatorInfo>,
 }
 
 /// List loaders.  
@@ -92,6 +93,9 @@ pub struct LoaderData {
 	tag = "tags",
     get,
     operation_id = "loaderList",
+    params(
+        ("include_schemas" = Option<bool>, Query, description = "Include the schemas used by package validators")
+    ),
     responses(
         (
             status = 200,
@@ -104,21 +108,35 @@ pub struct LoaderData {
 pub async fn loader_list(
 	pool: web::Data<PgPool>,
 	redis: web::Data<RedisPool>,
+	query: web::Query<v3::tags::LoaderListQuery>,
 ) -> Result<HttpResponse, ApiError> {
-	let response = v3::tags::loader_list(pool, redis)
-		.await
-		.wrap_api_err("executing `tags::loader_list`")?;
+	let response = v3::tags::loader_list_with_schemas(
+		pool,
+		redis,
+		query.include_schemas.unwrap_or(false),
+	)
+	.await
+	.wrap_api_err("executing `tags::loader_list`")?;
 
 	// Convert to V2 format
 	match v2_reroute::extract_ok_json::<Vec<v3::tags::LoaderData>>(response)
 		.await
 	{
 		Ok(loaders) => {
+			let modpack_validators = loaders
+				.iter()
+				.find(|loader| loader.name == "sfpack")
+				.map(|loader| loader.package_validators.clone())
+				.unwrap_or_default();
 			let loaders = loaders
 				.into_iter()
 				.filter(|l| &*l.name != "sfpack")
 				.map(|l| {
 					let mut supported_project_types = l.supported_project_types;
+					let mut package_validators = l.package_validators;
+					if l.name == "shroudforge" {
+						package_validators.extend(modpack_validators.clone());
+					}
 					// Add generic 'project' type to all loaders, which is the v2 representation of
 					// a project type before any versions are set.
 					supported_project_types.push("project".to_string());
@@ -132,6 +150,7 @@ pub async fn loader_list(
 						icon: l.icon,
 						name: l.name,
 						supported_project_types,
+						package_validators,
 					}
 				})
 				.collect::<Vec<_>>();

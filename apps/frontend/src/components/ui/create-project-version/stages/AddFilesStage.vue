@@ -12,11 +12,13 @@
 		>
 			<DropzoneFileInput
 				:aria-label="formatMessage(messages.uploadFileAriaLabel)"
-				:multiple="projectType !== 'modpack'"
+				:multiple="activePackageValidator?.exact_file_count !== 1"
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
-						projectType === 'modpack' ? messages.uploadModpackPrompt : messages.uploadPrimaryPrompt,
+						activePackageValidator?.exact_file_count === 1
+							? messages.uploadModpackPrompt
+							: messages.uploadPrimaryPrompt,
 					)
 				"
 				:secondary-prompt="formatMessage(messages.uploadSecondaryPrompt)"
@@ -128,6 +130,7 @@ const {
 	primaryFile,
 	handleNewFiles,
 	projectType,
+	activePackageValidator,
 } = injectManageVersionContext()
 
 const editTabs = computed<TabsTab[]>(() => [

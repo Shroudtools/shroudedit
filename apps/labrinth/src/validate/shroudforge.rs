@@ -6,6 +6,24 @@ use serde::Deserialize;
 use serde_json::Value;
 use zip::ZipArchive;
 
+pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
+	let schemas = if include_schemas {
+		vec![
+			super::package_validator_schema(MANIFEST_SCHEMA),
+			super::package_validator_schema(EXTENSION_SCHEMA),
+		]
+	} else {
+		Vec::new()
+	};
+	super::PackageValidatorInfo {
+		id: "shroudforge-mod".to_string(),
+		project_type: "mod".to_string(),
+		file_extensions: vec!["zip".to_string()],
+		exact_file_count: None,
+		schemas,
+	}
+}
+
 const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 const MANIFEST_SCHEMA: &str =
 	include_str!("schemas/shroudforge-1.8.2/manifest.schema.json");

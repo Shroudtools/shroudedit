@@ -21,6 +21,7 @@ import {
 	type InferredVersionInfo,
 	inferVersionInfo,
 	InvalidModManifestError,
+	UnsupportedPackageValidatorError,
 } from '~/helpers/infer'
 import { InvalidSfpackError } from '~/helpers/infer/sfpack'
 
@@ -43,6 +44,10 @@ const MAX_VERSION_FILE_SIZE_BYTES = 95 * 1024 * 1024
 const versionFileTooLargeMessage = defineMessage({
 	id: 'create-project-version.file-too-large',
 	defaultMessage: '{filename} exceeds the 95 MiB upload limit.',
+})
+const packageFileCountMessage = defineMessage({
+	id: 'create-project-version.package-file-count',
+	defaultMessage: 'This package validator requires exactly {count} package file(s).',
 })
 
 function cloneReactiveValue<T>(value: T): T {
@@ -125,6 +130,8 @@ export interface ManageVersionContextValue {
 	newDependencyVersions: Ref<ComboboxOption<string>[]>
 	visibleSuggestedDependencies: ComputedRef<SuggestedDependency[]>
 	primaryFile: ComputedRef<PrimaryFile | null>
+	activePackageValidator: ComputedRef<Labrinth.Tags.v2.PackageValidator | undefined>
+	unvalidatedPackageLoaders: ComputedRef<string[]>
 	packageIdMismatch: ComputedRef<boolean>
 	packageVersionMismatch: ComputedRef<boolean>
 	hasPackageValidator: ComputedRef<boolean>
@@ -155,6 +162,7 @@ export interface ManageVersionContextValue {
 	usePackageValue: (key: ComparableField) => void
 	keepPublicationValue: (key: ComparableField) => void
 	preparePackageMetadata: (file?: File) => Promise<void>
+	loadPackageValidators: () => Promise<void>
 	checkPackage: () => Promise<void>
 
 	// Version methods
@@ -269,7 +277,7 @@ const comparableFields: { key: ComparableField; label: MessageDescriptor }[] = [
 
 const invalidModManifestMessage = defineMessage({
 	id: 'create-project-version.invalid-mod-manifest',
-	defaultMessage: '{filename} does not match ShroudForge schema 1.8.2.',
+	defaultMessage: '{filename} does not match the loaded package schema.',
 })
 
 const missingModManifestMessage = defineMessage({
@@ -285,6 +293,7 @@ export function createManageVersionContext(
 	onSave?: () => void,
 ): ManageVersionContextValue {
 	const { labrinth } = injectShroudEditClient()
+	const generatedState = useGeneratedState()
 	const { addNotification } = injectNotificationManager()
 	const { invalidate, projectV2 } = injectProjectPageContext()
 	const { formatMessage } = useVIntl()
@@ -312,6 +321,9 @@ export function createManageVersionContext(
 	const isUploading = ref(false)
 	const uploadProgress = ref<UploadProgress>({ loaded: 0, total: 0, progress: 0 })
 	const originalDependencies = ref<Labrinth.Versions.v3.Dependency[]>([])
+	const packageValidatorLoaders = shallowRef<Labrinth.Tags.v2.Loader[]>(
+		generatedState.value.loaders,
+	)
 
 	const projectType = computed<Labrinth.Projects.v2.ProjectType>(() => {
 		if (projectV2.value.project_type === 'server') return 'server'
@@ -336,11 +348,26 @@ export function createManageVersionContext(
 			inferredVersionData.value.version_number !== draftVersion.value.version_number,
 		),
 	)
-	const hasPackageValidator = computed(() => {
-		if (projectType.value === 'modpack') return true
-		if (projectType.value !== 'mod' && projectType.value !== 'schematic') return false
-		return draftVersion.value.loaders.includes('shroudforge')
+	const selectedLoaderNames = computed(() =>
+		projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders,
+	)
+	const activePackageValidator = computed(() => {
+		if (!projectType.value) return undefined
+		return packageValidatorLoaders.value
+			.filter((loader) => selectedLoaderNames.value.includes(loader.name))
+			.flatMap((loader) => loader.package_validators ?? [])
+			.find((validator) => validator.project_type === projectType.value)
 	})
+	const unvalidatedPackageLoaders = computed(() => {
+		if (!projectType.value) return []
+		return selectedLoaderNames.value.filter((loaderName) => {
+			const loader = packageValidatorLoaders.value.find((item) => item.name === loaderName)
+			return !loader?.package_validators?.some(
+				(validator) => validator.project_type === projectType.value,
+			)
+		})
+	})
+	const hasPackageValidator = computed(() => Boolean(activePackageValidator.value))
 	const modpackGameVersionsMismatch = computed(
 		() =>
 			projectType.value === 'modpack' &&
@@ -439,30 +466,43 @@ export function createManageVersionContext(
 		return false
 	}
 
+	async function loadPackageValidators() {
+		try {
+			packageValidatorLoaders.value = await labrinth.tags_v2.getLoaders({
+				includeSchemas: true,
+			})
+		} catch (error) {
+			console.error('Error fetching package validator rules', error)
+		}
+	}
+
 	async function handleNewFiles(newFiles: File[]) {
 		if (handlingNewFiles.value || newFiles.length === 0) return
 		const acceptedFiles = newFiles.filter(isFileWithinSizeLimit)
 		if (acceptedFiles.length === 0) return
+		const exactFileCount = activePackageValidator.value?.exact_file_count
 		if (
-			projectType.value === 'modpack' &&
-			(acceptedFiles.length !== 1 || filesToAdd.value.length || editingVersion.value)
+			exactFileCount &&
+			(acceptedFiles.length + filesToAdd.value.length !== exactFileCount || editingVersion.value)
 		) {
 			addNotification({
-				title: 'Invalid modpack files',
-				text: 'Publish a new modpack version with exactly one primary package file.',
+				title: 'Invalid package files',
+				text: formatMessage(packageFileCountMessage, { count: exactFileCount }),
 				type: 'error',
 			})
 			return
 		}
 
-		const primaryFileIndex = primaryFile.value ? null : detectPrimaryFileIndex(acceptedFiles)
+		const primaryFileIndex = primaryFile.value
+			? null
+			: detectPrimaryFileIndex(acceptedFiles, activePackageValidator.value)
 
 		handlingNewFiles.value = true
 		try {
 			if (primaryFileIndex !== null) {
 				const file = acceptedFiles[primaryFileIndex]
 				filesToAdd.value.push({ file })
-				if (projectType.value === 'modpack') await preparePackageMetadata()
+				if (activePackageValidator.value) await preparePackageMetadata()
 			}
 
 			acceptedFiles.forEach((file, index) => {
@@ -486,7 +526,7 @@ export function createManageVersionContext(
 		if (!editingVersion.value && isFileWithinSizeLimit(file)) {
 			const packageWasPrepared = Boolean(inferredVersionData.value)
 			filesToAdd.value[0] = { file }
-			if (packageWasPrepared || projectType.value === 'modpack') await preparePackageMetadata()
+			if (packageWasPrepared || activePackageValidator.value) await preparePackageMetadata()
 		}
 	}
 
@@ -498,7 +538,7 @@ export function createManageVersionContext(
 		files[0].fileType = 'unknown'
 		files[index].fileType = 'unknown'
 		;[files[0], files[index]] = [files[index], files[0]]
-		if (packageWasPrepared || projectType.value === 'modpack') await preparePackageMetadata()
+		if (packageWasPrepared || activePackageValidator.value) await preparePackageMetadata()
 	}
 
 	async function inferEnvironmentFromVersions(
@@ -525,7 +565,9 @@ export function createManageVersionContext(
 		file: File,
 		project: Labrinth.Projects.v2.Project,
 	): Promise<InferredVersionInfo> {
-		const inferred = await inferVersionInfo(file, projectType.value, false)
+		const validator = activePackageValidator.value
+		if (!validator) return {}
+		const inferred = await inferVersionInfo(file, validator, false)
 		inferred.loaders = inferred.loaders?.filter((loader) =>
 			PROJECT_TYPE_LOADERS.mod.includes(loader),
 		)
@@ -549,8 +591,13 @@ export function createManageVersionContext(
 		() =>
 			projectType.value === 'modpack' ||
 			Boolean(inferredVersionData.value?.mod_id) ||
-			(draftVersion.value.loaders.some((loader) => loader === 'shroudforge') &&
-				Boolean(draftVersion.value.existing_files?.[0]?.filename.toLowerCase().endsWith('.zip'))),
+			Boolean(
+				activePackageValidator.value?.file_extensions.some((extension) =>
+					draftVersion.value.existing_files?.[0]?.filename
+						.toLowerCase()
+						.endsWith(`.${extension.toLowerCase()}`),
+				),
+			),
 	)
 
 	const getProject = async (projectId: string) => {
@@ -633,11 +680,14 @@ export function createManageVersionContext(
 	})
 
 	// File handling helpers
-	function detectPrimaryFileIndex(files: File[]): number {
-		const extensionPriority = ['.sfbp', '.sfpack', '.zip']
-
-		for (const ext of extensionPriority) {
-			const matches = files.filter((file) => file.name.toLowerCase().endsWith(ext))
+	function detectPrimaryFileIndex(
+		files: File[],
+		validator: Labrinth.Tags.v2.PackageValidator | undefined,
+	): number {
+		for (const extension of validator?.file_extensions ?? []) {
+			const matches = files.filter((file) =>
+				file.name.toLowerCase().endsWith(`.${extension.toLowerCase()}`),
+			)
 			if (matches.length > 0) {
 				const shortest = matches.reduce((a, b) => (a.name.length < b.name.length ? a : b))
 				return files.indexOf(shortest)
@@ -658,7 +708,8 @@ export function createManageVersionContext(
 		packageValidationErrors.value = []
 		publicationDecisions.value = {}
 
-		if (!hasPackageValidator.value) return
+		const validator = activePackageValidator.value
+		if (!validator) return
 
 		isPreparingPackage.value = true
 		try {
@@ -705,7 +756,8 @@ export function createManageVersionContext(
 
 	async function checkPackage() {
 		packageValidationErrors.value = []
-		if (!hasPackageValidator.value) {
+		const validator = activePackageValidator.value
+		if (!validator) {
 			packageValidationStatus.value = 'unavailable'
 			return
 		}
@@ -720,9 +772,9 @@ export function createManageVersionContext(
 		packageValidationStatus.value = 'checking'
 		isPreparingPackage.value = true
 		try {
-			const inferred = await inferVersionInfo(primaryFileData, projectType.value, true)
+			const inferred = await inferVersionInfo(primaryFileData, validator, true)
 			inferredVersionData.value = inferred
-			if (projectType.value === 'schematic') {
+			if (validator.id === 'shroudforge-schematic') {
 				const schematicMismatches = (
 					[
 						['width', inferred.schematic_width, draftVersion.value.schematic_width],
@@ -741,6 +793,10 @@ export function createManageVersionContext(
 			}
 			packageValidationStatus.value = packageValidationErrors.value.length ? 'failed' : 'passed'
 		} catch (error) {
+			if (error instanceof UnsupportedPackageValidatorError) {
+				packageValidationStatus.value = 'unavailable'
+				return
+			}
 			if (error instanceof InvalidModManifestError) {
 				packageValidationErrors.value = [
 					error.filename
@@ -1144,6 +1200,8 @@ export function createManageVersionContext(
 		newDependencyVersions,
 		visibleSuggestedDependencies,
 		primaryFile,
+		activePackageValidator,
+		unvalidatedPackageLoaders,
 		packageIdMismatch,
 		packageVersionMismatch,
 		hasPackageValidator,
@@ -1174,6 +1232,7 @@ export function createManageVersionContext(
 		usePackageValue,
 		keepPublicationValue,
 		preparePackageMetadata,
+		loadPackageValidators,
 		checkPackage,
 
 		// Methods

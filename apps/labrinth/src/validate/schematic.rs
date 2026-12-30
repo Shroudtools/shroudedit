@@ -6,6 +6,21 @@ use crate::validate::{ValidationError, ValidationResult};
 use bytes::Bytes;
 use std::borrow::Cow;
 
+pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
+	let schemas = if include_schemas {
+		vec![super::package_validator_schema(super::schematic_v8::SCHEMA)]
+	} else {
+		Vec::new()
+	};
+	super::PackageValidatorInfo {
+		id: "shroudforge-schematic".to_string(),
+		project_type: "schematic".to_string(),
+		file_extensions: vec!["sfbp".to_string()],
+		exact_file_count: None,
+		schemas,
+	}
+}
+
 const SUPPORTED_LOADERS: &[&str] = &["shroudtopia", "shroudforge", "eml"];
 
 fn invalid(message: impl Into<String>) -> ValidationError {

@@ -20,17 +20,22 @@
 				<p class="m-0 text-sm text-secondary">
 					{{ formatMessage(messages.reviewDescription) }}
 				</p>
-				<p class="m-0 text-sm text-secondary">
-					{{ formatMessage(validatorSource.message) }}
+				<p v-if="validatorSource" class="m-0 text-sm text-secondary">
+					<code>{{ validatorSource.id }}</code>
+					<span> · {{ validatorFormats }}</span>
+				</p>
+				<div v-if="validatorSchemaLinks.length" class="flex flex-wrap gap-3">
 					<a
-						:href="validatorSource.href"
+						v-for="schema in validatorSchemaLinks"
+						:key="schema.source"
+						:href="schema.source"
 						target="_blank"
 						rel="noopener noreferrer"
-						class="font-semibold text-brand hover:underline"
+						class="text-sm font-semibold text-brand hover:underline"
 					>
-						{{ formatMessage(messages.schemaSource) }}
+						{{ schema.title }}
 					</a>
-				</p>
+				</div>
 			</div>
 			<Admonition v-if="packageValidationStatus === 'failed'" type="critical">
 				<ul class="m-0 list-disc space-y-1 pl-5">
@@ -246,6 +251,7 @@ const {
 	packageValidationStatus,
 	packageValidationErrors,
 	hasPackageValidator,
+	activePackageValidator,
 	primaryFile,
 	projectType,
 	usePackageValue,
@@ -254,24 +260,19 @@ const {
 const { projectV2 } = injectProjectPageContext()
 const { formatMessage } = useVIntl()
 
-const validatorSource = computed(() => {
-	if (projectType.value === 'modpack') {
-		return {
-			message: messages.modpackValidator,
-			href: 'https://dev.shroudforge.net/schemas/1.8.2/modpack.schema.json',
-		}
-	}
-	if (projectType.value === 'schematic') {
-		return {
-			message: messages.schematicValidator,
-			href: 'https://shroudforge.net/schemas/sfbp/8/manifest.schema.json',
-		}
-	}
-	return {
-		message: messages.modValidator,
-		href: 'https://shroudforge.net/schemas/1.8.2/manifest.schema.json',
-	}
-})
+const validatorSource = activePackageValidator
+const validatorFormats = computed(
+	() =>
+		validatorSource.value?.file_extensions.map((extension) => `.${extension}`).join(', ') ?? '',
+)
+const validatorSchemaLinks = computed(
+	() =>
+		validatorSource.value?.schemas.map((schema) => ({
+			source: schema.source,
+			title:
+				typeof schema.document.title === 'string' ? schema.document.title : schema.source,
+		})) ?? [],
+)
 
 const messages = defineMessages({
 	reviewTitle: {
@@ -286,22 +287,6 @@ const messages = defineMessages({
 	noPackageCheck: {
 		id: 'create-project-version.publication.no-package-check',
 		defaultMessage: 'Für diesen Loader gibt es keine Paketprüfung.',
-	},
-	modValidator: {
-		id: 'create-project-version.publication.mod-validator',
-		defaultMessage: 'ShroudForge validates mod.json and extended.mod.json against schema 1.8.2.',
-	},
-	modpackValidator: {
-		id: 'create-project-version.publication.modpack-validator',
-		defaultMessage: 'ShroudForge validates modpack.json and the .sfpack archive against schema 1.8.2.',
-	},
-	schematicValidator: {
-		id: 'create-project-version.publication.schematic-validator',
-		defaultMessage: 'ShroudForge validates blueprint files against SFBP format 8.',
-	},
-	schemaSource: {
-		id: 'create-project-version.publication.schema-source',
-		defaultMessage: 'View schema',
 	},
 	projectIdentity: {
 		id: 'create-project-version.publication.project-identity',

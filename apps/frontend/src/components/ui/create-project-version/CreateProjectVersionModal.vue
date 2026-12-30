@@ -39,7 +39,7 @@ const modalOpen = ref(false)
 const ctx = createManageVersionContext(modal, () => emit('save'))
 provideManageVersionContext(ctx)
 
-const { newDraftVersion, editingVersion, handleNewFiles } = ctx
+const { newDraftVersion, editingVersion, handleNewFiles, loadPackageValidators } = ctx
 
 const { projectV2 } = injectProjectPageContext()
 const { addNotification } = injectNotificationManager()
@@ -69,7 +69,7 @@ async function openEditVersionModal(versionId: string, projectId: string, stageI
 			schematic_installation: versionData.schematic_installation,
 		}
 
-		openCreateVersionModal(draftVersionData, stageId)
+		await openCreateVersionModal(draftVersionData, stageId)
 	} catch (err: any) {
 		addNotification({
 			title: 'An error occurred',
@@ -79,10 +79,11 @@ async function openEditVersionModal(versionId: string, projectId: string, stageI
 	}
 }
 
-function openCreateVersionModal(
+async function openCreateVersionModal(
 	version: Labrinth.Versions.v3.DraftVersion | null = null,
 	stageId: string | null = null,
 ) {
+	await loadPackageValidators()
 	newDraftVersion(projectV2.value.id, version)
 	modal.value?.setStage(stageId ?? 0)
 	modal.value?.show()
@@ -90,6 +91,7 @@ function openCreateVersionModal(
 }
 
 async function handleDropArea(files: FileList) {
+	await loadPackageValidators()
 	newDraftVersion(projectV2.value.id, null)
 	modal.value?.setStage(0)
 	await handleNewFiles(Array.from(files))

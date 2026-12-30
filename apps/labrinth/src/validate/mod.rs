@@ -10,6 +10,100 @@ mod schematic_v8;
 pub mod sfpack;
 pub mod shroudforge;
 
+#[derive(
+	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+)]
+pub struct PackageValidatorSchema {
+	pub source: String,
+	#[schema(value_type = Object)]
+	pub document: serde_json::Value,
+}
+
+#[derive(
+	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+)]
+pub struct PackageValidatorInfo {
+	pub id: String,
+	pub project_type: String,
+	pub file_extensions: Vec<String>,
+	pub exact_file_count: Option<usize>,
+	pub schemas: Vec<PackageValidatorSchema>,
+}
+
+struct PackageValidatorRegistration {
+	loaders: &'static [&'static str],
+	build: fn(bool) -> PackageValidatorInfo,
+}
+
+const PACKAGE_VALIDATORS: &[PackageValidatorRegistration] = &[
+	PackageValidatorRegistration {
+		loaders: &["shroudforge"],
+		build: shroudforge::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["shroudforge"],
+		build: schematic::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["sfpack"],
+		build: sfpack::package_validator,
+	},
+];
+
+pub fn package_validator_schema(source: &str) -> PackageValidatorSchema {
+	let document: serde_json::Value = serde_json::from_str(source)
+		.expect("bundled validator schema is valid JSON");
+	let source = document
+		.get("$id")
+		.and_then(serde_json::Value::as_str)
+		.expect("bundled validator schema has a $id")
+		.to_string();
+	PackageValidatorSchema { source, document }
+}
+
+impl PackageValidatorInfo {
+	pub fn accepts_extension(&self, extension: &str) -> bool {
+		self.file_extensions
+			.iter()
+			.any(|accepted| accepted.eq_ignore_ascii_case(extension))
+	}
+}
+
+pub fn package_validator_for_extension(
+	extension: &str,
+) -> Option<PackageValidatorInfo> {
+	PACKAGE_VALIDATORS
+		.iter()
+		.map(|registration| (registration.build)(false))
+		.find(|validator| validator.accepts_extension(extension))
+}
+
+pub fn package_validators_for_loader(
+	loader: &str,
+	include_schemas: bool,
+) -> Vec<PackageValidatorInfo> {
+	PACKAGE_VALIDATORS
+		.iter()
+		.filter(|registration| registration.loaders.contains(&loader))
+		.map(|registration| (registration.build)(include_schemas))
+		.collect()
+}
+
+pub fn package_validator_for(
+	project_type: &str,
+	loaders: &[Loader],
+) -> Option<PackageValidatorInfo> {
+	PACKAGE_VALIDATORS
+		.iter()
+		.filter(|registration| {
+			registration.loaders.iter().any(|supported_loader| {
+				loaders.iter().any(|loader| loader.0 == *supported_loader)
+			})
+		})
+		.map(|registration| (registration.build)(false))
+		.find(|validator| validator.project_type == project_type)
+}
+
 #[derive(Error, Debug)]
 pub enum ValidationError {
 	#[error("Unable to read Zip Archive: {0}")]
@@ -47,13 +141,18 @@ pub async fn validate_file(
 	_transaction: &mut PgTransaction<'_>,
 	_redis: &RedisPool,
 ) -> Result<ValidationResult, ValidationError> {
-	if file_extension == "sfbp" {
+	if schematic::package_validator(false).accepts_extension(&file_extension) {
 		return schematic::validate_file(data, loaders, version_fields).await;
 	}
-	if file_extension == "sfpack" {
+	if sfpack::package_validator(false).accepts_extension(&file_extension) {
 		if !loaders.iter().any(|loader| loader.0 == "sfpack") {
+			let extension = sfpack::package_validator(false)
+				.file_extensions
+				.into_iter()
+				.next()
+				.unwrap_or_else(|| "package".to_string());
 			return Err(ValidationError::InvalidInput(
-				".sfpack requires the sfpack loader".into(),
+				format!(".{extension} requires the sfpack loader").into(),
 			));
 		}
 		sfpack::validate_package(data, None, None)

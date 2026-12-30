@@ -1,10 +1,10 @@
+import type { Schema } from '@cfworker/json-schema'
 import { type Entry, type FileEntry, TextWriter } from '@zip.js/zip.js'
-import Ajv2020 from 'ajv/dist/2020.js'
+import type { Labrinth } from '@shroudedit/api-client'
 
 import type { InferredVersionInfo } from './infer'
-import extendedSchema from './schemas/shroudforge-1.8.2/extended.mod.schema.json'
-import modSchema from './schemas/shroudforge-1.8.2/manifest.schema.json'
-import schema from './schemas/shroudforge-1.8.2/modpack.schema.json'
+import { UnsupportedPackageValidatorError } from './errors'
+import { createSchemaValidator } from './schema-validator'
 
 interface SfpackManifest {
 	id: string
@@ -18,11 +18,16 @@ interface SfpackManifest {
 	)[]
 }
 
-let validate: ReturnType<Ajv2020['compile']> | undefined
-let validateMod: ReturnType<Ajv2020['compile']> | undefined
-let validateExtended: ReturnType<Ajv2020['compile']> | undefined
-
 export class InvalidSfpackError extends Error {}
+
+function getSchema(
+	validator: Labrinth.Tags.v2.PackageValidator,
+	suffix: string,
+): Schema {
+	const schema = validator.schemas?.find(({ source }) => source.endsWith(suffix))?.document
+	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
+	return schema as Schema
+}
 
 function hasControlCharacters(value: string): boolean {
 	return [...value].some((character) => {
@@ -39,13 +44,15 @@ function isBundled(
 
 export async function inferSfpackVersion(
 	entries: Entry[],
+	validator: Labrinth.Tags.v2.PackageValidator,
 	validatePackage = true,
 ): Promise<InferredVersionInfo> {
+	const formatName = validator.file_extensions.map((extension) => `.${extension}`).join('/')
 	const manifestEntries = entries.filter(
 		(entry) => entry.filename === 'modpack.json' && !entry.directory,
 	)
 	if (manifestEntries.length !== 1) {
-		throw new InvalidSfpackError('A .sfpack archive needs one root modpack.json.')
+		throw new InvalidSfpackError(`A ${formatName} archive needs one root modpack.json.`)
 	}
 	const manifest = manifestEntries[0] as FileEntry
 	if (manifest.uncompressedSize > 1024 * 1024) {
@@ -79,11 +86,18 @@ export async function inferSfpackVersion(
 			loaders: ['shroudforge'],
 		}
 	}
-	validate ??= new Ajv2020({ strict: false }).compile<SfpackManifest>(schema)
-	if (!validate(value)) {
-		throw new InvalidSfpackError('modpack.json does not match the Modloader 1.8.2 schema.')
+	const modpackSchema = getSchema(validator, '/modpack.schema.json')
+	const schemaValidator = createSchemaValidator(modpackSchema)
+	if (!schemaValidator(value).valid) {
+		const schemaName =
+			typeof modpackSchema.title === 'string' ? modpackSchema.title : validator.id
+		throw new InvalidSfpackError(`modpack.json does not match ${schemaName}.`)
 	}
 	const pack = value as SfpackManifest
+	const modSchema = getSchema(validator, '/manifest.schema.json')
+	const extendedSchema = getSchema(validator, '/extended.mod.schema.json')
+	const validateMod = createSchemaValidator(modSchema)
+	const validateExtended = createSchemaValidator(extendedSchema)
 	const roots = pack.mods.filter(isBundled).map((mod) => mod.path)
 	const ids = pack.mods.map((mod) => ('path' in mod ? mod.path.split('/').at(-1)! : mod.id))
 	if (new Set(ids.map((id) => id.toLowerCase())).size !== ids.length) {
@@ -105,7 +119,7 @@ export async function inferSfpackVersion(
 	const populated = new Set<string>()
 	let expanded = 0
 	if (entries.length > 10000) {
-		throw new InvalidSfpackError('The .sfpack archive contains too many entries.')
+		throw new InvalidSfpackError(`The ${formatName} archive contains too many entries.`)
 	}
 	for (const entry of entries) {
 		const name = entry.filename
@@ -134,13 +148,13 @@ export async function inferSfpackVersion(
 			(owner === path && !entry.directory) ||
 			(name !== 'modpack.json' && !owner && !(entry.directory && path === 'mods'))
 		) {
-			throw new InvalidSfpackError(`Invalid or undeclared .sfpack entry: ${name}`)
+			throw new InvalidSfpackError(`Invalid or undeclared ${formatName} entry: ${name}`)
 		}
 		names.add(path.toLowerCase())
 		if (!entry.directory) {
 			expanded += (entry as FileEntry).uncompressedSize
 			if (expanded > 512 * 1024 * 1024) {
-				throw new InvalidSfpackError('The .sfpack contents exceed 512 MiB.')
+				throw new InvalidSfpackError(`The ${formatName} contents exceed 512 MiB.`)
 			}
 			if (owner) populated.add(owner)
 		}
@@ -168,14 +182,19 @@ export async function inferSfpackVersion(
 				throw new InvalidSfpackError(`${path} is not valid JSON.`)
 			}
 			if (isMod) {
-				validateMod ??= new Ajv2020({ strict: false }).compile(modSchema)
-				if (!validateMod(contents) || (contents as { id: string }).id !== root.split('/').at(-1)) {
+				if (
+					!validateMod(contents).valid ||
+					(contents as { id: string }).id !== root.split('/').at(-1)
+				) {
 					throw new InvalidSfpackError(`${path} has an invalid schema or ID.`)
 				}
 			} else {
-				validateExtended ??= new Ajv2020({ strict: false }).compile(extendedSchema)
-				if (!validateExtended(contents)) {
-					throw new InvalidSfpackError(`${path} does not match the Modloader 1.8.2 schema.`)
+				if (!validateExtended(contents).valid) {
+					const schemaName =
+						typeof extendedSchema.title === 'string'
+							? extendedSchema.title
+							: validator.id
+					throw new InvalidSfpackError(`${path} does not match ${schemaName}.`)
 				}
 			}
 		}
