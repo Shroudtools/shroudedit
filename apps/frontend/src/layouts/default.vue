@@ -6,7 +6,7 @@
 		class="layout"
 		:class="{
 			'expanded-mobile-nav': isBrowseMenuOpen,
-			'modrinth-parent__no-modal-blurs': !cosmetics.advancedRendering,
+			'modrinth-parent__no-modal-blurs': !(cosmetics?.advancedRendering ?? true),
 		}"
 	>
 		<div class="pointer-events-none fixed inset-0 z-[-1]">

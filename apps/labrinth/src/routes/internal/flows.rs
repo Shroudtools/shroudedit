@@ -2288,14 +2288,29 @@ pub async fn login_password(
 	{
 		user
 	} else {
-		let user = crate::database::models::DBUser::get_by_email(
-			&login.username_or_email,
-			&**pool,
-		)
-		.await
-		.wrap_internal_err("fetching user from database")?
-		.ok_or_else(|| AuthenticationError::InvalidCredentials)
-		.wrap_auth_err("fetching user from database")?;
+		let matching_users =
+			crate::database::models::DBUser::get_by_case_insensitive_email(
+				&login.username_or_email,
+				&**pool,
+			)
+			.await
+			.wrap_internal_err("fetching user from database")?;
+
+		let user = match matching_users.as_slice() {
+			[user_id] => *user_id,
+			[] => {
+				return Err(AuthenticationError::InvalidCredentials)
+					.wrap_auth_err("fetching user from database");
+			}
+			_ => crate::database::models::DBUser::get_by_email(
+				&login.username_or_email,
+				&**pool,
+			)
+			.await
+			.wrap_internal_err("fetching user from database")?
+			.ok_or_else(|| AuthenticationError::InvalidCredentials)
+			.wrap_auth_err("fetching user from database")?,
+		};
 
 		crate::database::models::DBUser::get_id(user, &**pool, &redis)
 			.await
