@@ -636,7 +636,7 @@ fn get_gv_range(
 
 // Converted from knossos
 // See: packages/utils/utils.ts
-// https://github.com/bonsaibauer/shroudedit/blob/HEAD/packages/utils/utils.ts
+// https://github.com/Shroudtools/shroudedit/blob/HEAD/packages/utils/utils.ts
 fn format_category_or_loader(mut x: String) -> String {
 	match &*x {
 		"shroudforge" => "ShroudForge".to_string(),

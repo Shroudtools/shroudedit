@@ -2,11 +2,11 @@
 
 Help make ShroudEdit available to players worldwide. Edit translations in Fink or submit your changes as a pull request on GitHub.
 
-[![Edit ShroudEdit translations with Fink. The illustration shows supported languages.](../assets/translations/illustration.svg)](https://fink.inlang.com/?repo=bonsaibauer/shroudedit&project=project.inlang)
+[![Edit ShroudEdit translations with Fink. The illustration shows supported languages.](../assets/translations/illustration.svg)](https://fink.inlang.com/?repo=Shroudtools/shroudedit&project=project.inlang)
 
 ## Translate with Fink
 
-Open the [Fink editor for ShroudEdit](https://fink.inlang.com/?repo=bonsaibauer/shroudedit&project=project.inlang). Fink shows the English source text beside its translations. The language files stay in the repository. Fink does not keep a second synced copy in a translation service.
+Open the [Fink editor for ShroudEdit](https://fink.inlang.com/?repo=Shroudtools/shroudedit&project=project.inlang). Fink shows the English source text beside its translations. The language files stay in the repository. Fink does not keep a second synced copy in a translation service.
 
 Choose the project and branch in the editor. Review a message, edit its translation and check the result. Fink first saves your work as a draft in your browser. You need a GitHub account to save changes to GitHub.
 
@@ -16,7 +16,7 @@ If the default branch is protected, create a translation branch on GitHub first.
 
 If you cannot write to the ShroudEdit repository, use Fink's fork flow. Install the Inlang GitHub App on your account, push the changes to your fork, then open a pull request. Fink opens GitHub's pull request page. Review and submit the pull request there.
 
-The [ShroudEdit pull request list](https://github.com/bonsaibauer/shroudedit/pulls) shows open contributions and their review status. See the [Fink guide to branches and pull requests](https://fink.inlang.com/docs/branches-forks-and-pull-requests) for more details.
+The [ShroudEdit pull request list](https://github.com/Shroudtools/shroudedit/pulls) shows open contributions and their review status. See the [Fink guide to branches and pull requests](https://fink.inlang.com/docs/branches-forks-and-pull-requests) for more details.
 
 ## Edit the translation files directly
 

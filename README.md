@@ -1,16 +1,16 @@
 # ShroudEdit
 
 [![Made With Love](https://img.shields.io/badge/Made%20with%20%E2%9D%A4%EF%B8%8F-by%20bonsaibauer-green)](https://github.com/bonsaibauer)
-[![Repository](https://img.shields.io/badge/Repository-shroudedit-blue?style=flat&logo=github)](https://github.com/bonsaibauer/shroudedit)
+[![Repository](https://img.shields.io/badge/Repository-shroudedit-blue?style=flat&logo=github)](https://github.com/Shroudtools/shroudedit)
 [![License](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
-[![Visitors](https://visitor-badge.laobi.icu/badge?page_id=bonsaibauer.shroudedit)](https://github.com/bonsaibauer/shroudedit)
+[![Visitors](https://visitor-badge.laobi.icu/badge?page_id=Shroudtools.shroudedit)](https://github.com/Shroudtools/shroudedit)
 
-[![Report Website Bug](https://img.shields.io/badge/Report-Website_Bug-critical?style=flat&logo=github)](https://github.com/bonsaibauer/shroudedit/issues/new?template=2-web-bug.yml)
-[![Report API Bug](https://img.shields.io/badge/Report-API_Bug-critical?style=flat&logo=github)](https://github.com/bonsaibauer/shroudedit/issues/new?template=4-api-bug.yml)
-[![Request Feature](https://img.shields.io/badge/Request-Feature-green?style=flat&logo=github)](https://github.com/bonsaibauer/shroudedit/issues/new?template=5-feature-request.yml)
+[![Report Website Bug](https://img.shields.io/badge/Report-Website_Bug-critical?style=flat&logo=github)](https://github.com/Shroudtools/shroudedit/issues/new?template=2-web-bug.yml)
+[![Report API Bug](https://img.shields.io/badge/Report-API_Bug-critical?style=flat&logo=github)](https://github.com/Shroudtools/shroudedit/issues/new?template=4-api-bug.yml)
+[![Request Feature](https://img.shields.io/badge/Request-Feature-green?style=flat&logo=github)](https://github.com/Shroudtools/shroudedit/issues/new?template=5-feature-request.yml)
 
-![GitHub Stars](https://img.shields.io/github/stars/bonsaibauer/shroudedit?style=social)
-![GitHub Forks](https://img.shields.io/github/forks/bonsaibauer/shroudedit?style=social)
+![GitHub Stars](https://img.shields.io/github/stars/Shroudtools/shroudedit?style=social)
+![GitHub Forks](https://img.shields.io/github/forks/Shroudtools/shroudedit?style=social)
 
 # Shroudedit x Shroudforge Network
 
@@ -81,11 +81,11 @@ GPT does not require API credentials for display. Creator payouts currently use 
 
 ## Contributing
 
-Before opening a pull request, read the applicable project instructions and [contributing guide](https://docs.shroudedit.com/contributing/getting-started/). Report bugs or request features through [GitHub Issues](https://github.com/bonsaibauer/shroudedit/issues).
+Before opening a pull request, read the applicable project instructions and [contributing guide](https://docs.shroudedit.com/contributing/getting-started/). Report bugs or request features through [GitHub Issues](https://github.com/Shroudtools/shroudedit/issues).
 
 Help bring ShroudEdit to players worldwide by contributing translations in Fink. Submit your changes as a GitHub pull request. Read the [translation guide](docs/translations.md) for the steps.
 
-[![Help bring ShroudEdit to players worldwide. Contribute translations in Fink and submit a pull request on GitHub.](assets/translations/illustration.svg)](https://fink.inlang.com/?repo=bonsaibauer/shroudedit&project=project.inlang)
+[![Help bring ShroudEdit to players worldwide. Contribute translations in Fink and submit a pull request on GitHub.](assets/translations/illustration.svg)](https://fink.inlang.com/?repo=Shroudtools/shroudedit&project=project.inlang)
 
 ## Security
 

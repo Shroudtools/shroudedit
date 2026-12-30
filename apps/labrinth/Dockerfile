@@ -4,7 +4,7 @@ FROM debian:trixie-slim
 
 ARG BUILD_VERSION=unknown
 
-LABEL org.opencontainers.image.source=https://github.com/bonsaibauer/shroudedit
+LABEL org.opencontainers.image.source=https://github.com/Shroudtools/shroudedit
 LABEL org.opencontainers.image.title=labrinth
 LABEL org.opencontainers.image.description="ShroudEdit API"
 LABEL org.opencontainers.image.licenses=AGPL-3.0-only

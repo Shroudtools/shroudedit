@@ -15,7 +15,7 @@
 			>
 				<template #~translations-link="{ children }">
 					<AutoLink
-						to="https://fink.inlang.com/?repo=bonsaibauer/shroudedit&project=project.inlang"
+						to="https://fink.inlang.com/?repo=Shroudtools/shroudedit&project=project.inlang"
 						class="text-link"
 					>
 						<component :is="() => children" />

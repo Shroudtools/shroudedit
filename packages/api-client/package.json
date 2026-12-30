@@ -22,13 +22,13 @@
 	"sideEffects": false,
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/bonsaibauer/shroudedit.git",
+		"url": "https://github.com/Shroudtools/shroudedit.git",
 		"directory": "packages/api-client"
 	},
 	"bugs": {
-		"url": "https://github.com/bonsaibauer/shroudedit/issues"
+		"url": "https://github.com/Shroudtools/shroudedit/issues"
 	},
-	"homepage": "https://github.com/bonsaibauer/shroudedit/tree/HEAD/packages/api-client#readme",
+	"homepage": "https://github.com/Shroudtools/shroudedit/tree/HEAD/packages/api-client#readme",
 	"publishConfig": {
 		"access": "public"
 	},
