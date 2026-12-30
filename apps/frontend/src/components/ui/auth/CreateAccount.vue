@@ -254,7 +254,7 @@ const messages = defineMessages({
 	infoPanelText: {
 		id: 'auth.create-account.info-panel.text',
 		defaultMessage:
-			'We do not store your date of birth. We only use it during sign-up to validate COPPA compliance.',
+			"We do not store your date of birth. We only use it during sign-up to check whether you meet ShroudEdit's minimum age requirement.",
 	},
 	relevantSourceCodeText: {
 		id: 'auth.create-account.info-panel.source-code-link',
