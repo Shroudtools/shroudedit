@@ -12,6 +12,16 @@ INNER JOIN project_types AS blueprint_project_type
 WHERE legacy_project_type.name = 'schematic'
 ON CONFLICT DO NOTHING;
 
+INSERT INTO loaders_project_types_games (loader_id, project_type_id, game_id)
+SELECT loaders_project_types_games.loader_id, blueprint_project_type.id, loaders_project_types_games.game_id
+FROM loaders_project_types_games
+INNER JOIN project_types AS legacy_project_type
+	ON legacy_project_type.id = loaders_project_types_games.project_type_id
+INNER JOIN project_types AS blueprint_project_type
+	ON blueprint_project_type.name = 'blueprint'
+WHERE legacy_project_type.name = 'schematic'
+ON CONFLICT DO NOTHING;
+
 UPDATE categories
 SET project_type = blueprint_project_type.id
 FROM project_types AS legacy_project_type
@@ -41,6 +51,9 @@ WHERE components ? 'schematic';
 UPDATE loader_fields
 SET field = replace(field, 'schematic', 'blueprint')
 WHERE field LIKE '%schematic%';
+
+DELETE FROM loaders_project_types_games
+WHERE project_type_id = (SELECT id FROM project_types WHERE name = 'schematic');
 
 DELETE FROM loaders_project_types
 WHERE joining_project_type_id = (SELECT id FROM project_types WHERE name = 'schematic');
