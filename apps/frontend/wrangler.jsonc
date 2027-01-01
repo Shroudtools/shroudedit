@@ -31,11 +31,6 @@
 			"binding": "RATE_LIMIT_IGNORE_KEY",
 			"store_id": "554fd91e83eb46fda40de5c071aaa9ce",
 			"secret_name": "labrinth-production-ratelimit-key"
-		},
-		{
-			"binding": "INTERCOM_IDENTITY_SECRET",
-			"store_id": "554fd91e83eb46fda40de5c071aaa9ce",
-			"secret_name": "intercom-identity-secret"
 		}
 	],
 	"version_metadata": {

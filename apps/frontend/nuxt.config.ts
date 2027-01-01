@@ -197,10 +197,6 @@ export default defineNuxtConfig({
 		sharedInstancesBaseUrl: getSharedInstancesApiUrl(),
 		monetizationEnabled: process.env.MONETIZATION_ENABLED === 'true',
 		adsTxt: process.env.ADS_TXT ?? '',
-		intercomIdentitySecret:
-			process.env.INTERCOM_IDENTITY_SECRET ??
-			// @ts-ignore
-			globalThis.INTERCOM_IDENTITY_SECRET,
 		public: {
 			sentry: {
 				dsn:
@@ -210,11 +206,6 @@ export default defineNuxtConfig({
 			apiBaseUrl: getApiUrl(),
 			sharedInstancesBaseUrl: getSharedInstancesApiUrl(),
 			siteUrl: getDomain(),
-			intercomAppId:
-				process.env.INTERCOM_APP_ID ||
-				// @ts-ignore
-				globalThis.INTERCOM_APP_ID ||
-				'ykeritl9',
 			production: isProduction(),
 			cookieSecure: isProduction(),
 			buildEnv: process.env.BUILD_ENV,
