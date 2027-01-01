@@ -32,31 +32,49 @@ def run_steamcmd() -> str:
 		archive.extractall(steamcmd_dir)
 
 	executable = steamcmd_dir / "steamcmd.exe"
-	result = subprocess.run(
-		[
-			str(executable),
-			"+login",
-			"anonymous",
-			"+app_info_print",
-			str(APP_ID),
-			"+quit",
-		],
-		check=True,
-		capture_output=True,
-		text=True,
-		timeout=900,
-	)
-	steam_output = result.stdout + result.stderr
-	public_branch = re.search(
-		r'"public"\s*\{([^{}]*)\}', steam_output, re.IGNORECASE | re.DOTALL
-	)
-	build_match = (
-		re.search(r'"buildid"\s+"(\d+)"', public_branch.group(1), re.IGNORECASE)
-		if public_branch
-		else None
-	)
+	command = [
+		str(executable),
+		"+login",
+		"anonymous",
+		"+app_info_update",
+		"1",
+		"+app_info_print",
+		str(APP_ID),
+		"+app_info_print",
+		str(APP_ID),
+		"+logoff",
+		"+quit",
+	]
+	steam_output = ""
+	build_match = None
+	for attempt in range(1, 4):
+		result = subprocess.run(
+			command,
+			check=False,
+			capture_output=True,
+			text=True,
+			timeout=900,
+		)
+		steam_output = result.stdout + result.stderr
+		public_branch = re.search(
+			r'"public"\s*\{([^{}]*)\}', steam_output, re.IGNORECASE | re.DOTALL
+		)
+		build_match = (
+			re.search(r'"buildid"\s+"(\d+)"', public_branch.group(1), re.IGNORECASE)
+			if public_branch
+			else None
+		)
+		if build_match:
+			break
+		print(
+			f"SteamCMD attempt {attempt}/3 returned exit code {result.returncode} "
+			"without a public build ID"
+		)
 	if not build_match:
-		raise RuntimeError("SteamCMD did not return a public Enshrouded server build ID")
+		raise RuntimeError(
+			"SteamCMD did not return a public Enshrouded server build ID after 3 attempts\n"
+			+ steam_output[-4000:]
+		)
 	print(f"SteamCMD found Enshrouded Dedicated Server build {build_match.group(1)}")
 	github_output = os.environ.get("GITHUB_OUTPUT")
 	if github_output:
