@@ -55,17 +55,17 @@ const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
 	{
 		name: 'shroudtopia',
 		icon: '',
-		supported_project_types: ['mod', 'schematic'],
+		supported_project_types: ['mod', 'blueprint'],
 	},
 	{
 		name: 'shroudforge',
 		icon: '',
-		supported_project_types: ['mod', 'schematic'],
+		supported_project_types: ['mod', 'blueprint'],
 	},
 	{
 		name: 'eml',
 		icon: '',
-		supported_project_types: ['mod', 'schematic'],
+		supported_project_types: ['mod', 'blueprint'],
 	},
 ]
 
@@ -162,9 +162,9 @@ const generatedState = shallowRef<GeneratedState>(
 				display: 'modpack',
 			},
 			{
-				actual: 'schematic',
-				id: 'schematic',
-				display: 'schematic',
+				actual: 'blueprint',
+				id: 'blueprint',
+				display: 'blueprint',
 			},
 			{
 				actual: 'server',

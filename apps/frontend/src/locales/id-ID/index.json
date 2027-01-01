@@ -381,7 +381,7 @@
   "landing.heading.the-place-for-enshrouded": "Tempat untuk {content} Enshrouded",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "{title} telah diperbarui!",
   "landing.notifications.heading": "Pemberitahuan",
@@ -865,5 +865,5 @@
   "version.malware.passed": "Lolos pemeriksaan VirusTotal",
   "version.malware.pending": "Menunggu pemeriksaan VirusTotal",
   "version.malware.reports": "Laporan VirusTotal",
-  "version.schematic.sfbp-installation": "Unduh file .sfbp, buka ShroudForge World Editor, pilih Impor blueprint, lalu pilih file yang telah diunduh."
+  "version.blueprint.sfbp-installation": "Unduh file .sfbp, buka ShroudForge World Editor, pilih Impor blueprint, lalu pilih file yang telah diunduh."
 }

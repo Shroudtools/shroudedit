@@ -96,7 +96,7 @@
 		</p>
 		<h3>4.2. <span translate="no">Blueprints</span></h3>
 		<p>
-			<span translate="no">Blueprints</span> must be genuine schematics in the
+			<span translate="no">Blueprints</span> must be genuine blueprints in the
 			<code>.sfbp</code> format. A <span translate="no">Blueprint</span> must not include a world or
 			asset that the uploader is not permitted to redistribute.
 		</p>

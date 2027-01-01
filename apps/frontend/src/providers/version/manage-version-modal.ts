@@ -774,12 +774,12 @@ export function createManageVersionContext(
 		try {
 			const inferred = await inferVersionInfo(primaryFileData, validator, true)
 			inferredVersionData.value = inferred
-			if (validator.id === 'shroudforge-schematic') {
-				const schematicMismatches = (
+			if (validator.id === 'shroudforge-blueprint') {
+				const blueprintMismatches = (
 					[
-						['width', inferred.schematic_width, draftVersion.value.schematic_width],
-						['height', inferred.schematic_height, draftVersion.value.schematic_height],
-						['depth', inferred.schematic_depth, draftVersion.value.schematic_depth],
+						['width', inferred.blueprint_width, draftVersion.value.blueprint_width],
+						['height', inferred.blueprint_height, draftVersion.value.blueprint_height],
+						['depth', inferred.blueprint_depth, draftVersion.value.blueprint_depth],
 					] as const
 				)
 					.filter(([_, packageValue, publicationValue]) => packageValue !== publicationValue)
@@ -787,9 +787,9 @@ export function createManageVersionContext(
 						`SFBP ${field} ${packageValue} does not match the published value ${publicationValue}.`,
 					)
 				if (draftVersion.value.game_versions.length !== 1) {
-					schematicMismatches.push('SFBP blueprints must target exactly one game version.')
+					blueprintMismatches.push('SFBP blueprints must target exactly one game version.')
 				}
-				packageValidationErrors.value = schematicMismatches
+				packageValidationErrors.value = blueprintMismatches
 			}
 			packageValidationStatus.value = packageValidationErrors.value.length ? 'failed' : 'passed'
 		} catch (error) {
@@ -1077,12 +1077,12 @@ export function createManageVersionContext(
 				game_versions: version.game_versions,
 				loaders: version.loaders,
 				environment: version.environment,
-				schematic_format_version: version.schematic_format_version,
+				blueprint_format_version: version.blueprint_format_version,
 				world_editor_version: version.world_editor_version,
-				schematic_width: version.schematic_width,
-				schematic_height: version.schematic_height,
-				schematic_depth: version.schematic_depth,
-				schematic_installation: version.schematic_installation,
+				blueprint_width: version.blueprint_width,
+				blueprint_height: version.blueprint_height,
+				blueprint_depth: version.blueprint_depth,
+				blueprint_installation: version.blueprint_installation,
 				file_types: version.existing_files
 					?.filter((file) => file.file_type)
 					.map((file) => ({

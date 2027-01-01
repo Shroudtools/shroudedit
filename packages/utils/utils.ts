@@ -111,7 +111,7 @@ export const formatProjectType = (name, short = false) => {
 			return 'MOD'
 		} else if (name === 'modpack') {
 			return 'MPK'
-		} else if (name === 'schematic') {
+		} else if (name === 'blueprint') {
 			return 'SCH'
 		} else if (name === 'server') {
 			return 'SRV'
@@ -120,8 +120,8 @@ export const formatProjectType = (name, short = false) => {
 
 	if (name === 'modpack') {
 		return 'Modpack'
-	} else if (name === 'schematic') {
-		return 'Schematic'
+	} else if (name === 'blueprint') {
+		return 'Blueprint'
 	} else if (name === 'server') {
 		return 'Server'
 	}
@@ -239,7 +239,7 @@ export const acceptFileFromProjectType = (projectType) => {
 			return `.zip,application/zip,${commonTypes}`
 		case 'modpack':
 			return `.sfpack,application/x-shroudforge-modpack+zip,${commonTypes}`
-		case 'schematic':
+		case 'blueprint':
 			return `.sfbp,application/octet-stream,${commonTypes}`
 		default:
 			// all of the above

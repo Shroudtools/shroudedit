@@ -25,11 +25,11 @@ export async function inferSfbpMetadata(
 			const dimensions = blueprint.voxels?.dimensions ?? blueprint.extent?.map(Math.ceil)
 			if (!dimensions || dimensions.length !== 3 || !dimensions.every(Number.isFinite)) return {}
 			return {
-				schematic_format_version:
+				blueprint_format_version:
 					typeof blueprint.formatVersion === 'number' ? blueprint.formatVersion : undefined,
-				schematic_width: dimensions[0],
-				schematic_height: dimensions[1],
-				schematic_depth: dimensions[2],
+				blueprint_width: dimensions[0],
+				blueprint_height: dimensions[1],
+				blueprint_depth: dimensions[2],
 			}
 		} catch {
 			return {}
@@ -72,9 +72,9 @@ export async function inferSfbpMetadata(
 	if (dimensions.some((value) => !Number.isFinite(value) || value < 1 || value > 65_536))
 		throw new Error('SFBP dimensions must be between 1 and 65536')
 	return {
-		schematic_format_version: blueprint.formatVersion,
-		schematic_width: dimensions[0],
-		schematic_height: dimensions[1],
-		schematic_depth: dimensions[2],
+		blueprint_format_version: blueprint.formatVersion,
+		blueprint_width: dimensions[0],
+		blueprint_height: dimensions[1],
+		blueprint_depth: dimensions[2],
 	}
 }

@@ -323,8 +323,8 @@ pub async fn create(
 
 	let project_type = if components.enshrouded_server.is_some() {
 		"server"
-	} else if components.schematic.is_some() {
-		"schematic"
+	} else if components.blueprint.is_some() {
+		"blueprint"
 	} else if components.enshrouded_mod.is_some() {
 		"mod"
 	} else if components.modpack.is_some() {
@@ -422,7 +422,7 @@ mod tests {
 			},
 			components: exp::ProjectEdit {
 				enshrouded_mod: None,
-				schematic: None,
+				blueprint: None,
 				modpack: None,
 				enshrouded_server: None,
 			},

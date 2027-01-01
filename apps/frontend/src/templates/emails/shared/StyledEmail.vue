@@ -42,7 +42,7 @@ defineProps<{
 							ShroudEdit
 						</VLink>
 						<Text class="mb-0 mt-2 text-xs" :style="{ color: '#4d4d4d' }">
-							Enshrouded mods, schematics, modpacks and servers.<br />
+							Enshrouded mods, blueprints, modpacks and servers.<br />
 							Philipp Feierabend · c/o IMPREGO · Golzwarder Straße 28 · 26919 Brake (Unterweser),
 							Germany<br />
 							<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"

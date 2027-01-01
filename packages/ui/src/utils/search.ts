@@ -174,9 +174,9 @@ export interface GameVersion {
 	major: boolean
 }
 
-export type ProjectType = 'mod' | 'modpack' | 'schematic' | 'server' | 'project'
+export type ProjectType = 'mod' | 'modpack' | 'blueprint' | 'server' | 'project'
 
-const ALL_PROJECT_TYPES: ProjectType[] = ['mod', 'modpack', 'schematic', 'server']
+const ALL_PROJECT_TYPES: ProjectType[] = ['mod', 'modpack', 'blueprint', 'server']
 
 export interface Tags {
 	gameVersions: Labrinth.Tags.v2.GameVersion[]
@@ -568,7 +568,7 @@ export function useSearch(
 				formatted_name: formatMessage(
 					defineMessage({ id: 'search.filter_type.license', defaultMessage: 'License' }),
 				),
-				supported_project_types: ['mod', 'modpack', 'schematic', 'server'],
+				supported_project_types: ['mod', 'modpack', 'blueprint', 'server'],
 				query_param: 'l',
 				supports: ['include', 'exclude'],
 				display: 'all',

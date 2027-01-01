@@ -170,7 +170,7 @@
   "landing.heading.the-place-for-enshrouded": "Paikka Enshrouded {content}",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.heading": "Ilmoitukset",
   "landing.section.for-players.label": "Pelaajille",
@@ -276,5 +276,5 @@
   "version.malware.passed": "VirusTotal-tarkastus läpäisty",
   "version.malware.pending": "Odottaa VirusTotal-tarkastusta",
   "version.malware.reports": "VirusTotal-raportit",
-  "version.schematic.sfbp-installation": "Lataa .sfbp-tiedosto, avaa ShroudForge World Editor, valitse Tuo blueprint ja valitse ladattu tiedosto."
+  "version.blueprint.sfbp-installation": "Lataa .sfbp-tiedosto, avaa ShroudForge World Editor, valitse Tuo blueprint ja valitse ladattu tiedosto."
 }

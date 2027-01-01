@@ -684,7 +684,7 @@
   "landing.heading.the-place-for-enshrouded": "المكان المناسب لمحتوى Enshrouded {content}",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "تم تحديث {title}!",
   "landing.notifications.heading": "إشعارات",
@@ -1003,5 +1003,5 @@
   "version.malware.passed": "اجتاز فحص VirusTotal",
   "version.malware.pending": "فحص VirusTotal قيد الانتظار",
   "version.malware.reports": "تقارير VirusTotal",
-  "version.schematic.sfbp-installation": "نزّل ملف ‎.sfbp‎، وافتح ShroudForge World Editor، واختر استيراد مخطط، ثم حدّد الملف الذي نزّلته."
+  "version.blueprint.sfbp-installation": "نزّل ملف ‎.sfbp‎، وافتح ShroudForge World Editor، واختر استيراد مخطط، ثم حدّد الملف الذي نزّلته."
 }

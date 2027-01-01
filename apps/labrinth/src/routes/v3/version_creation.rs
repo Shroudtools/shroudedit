@@ -47,13 +47,13 @@ fn default_requested_status() -> VersionStatus {
 	VersionStatus::Listed
 }
 
-const SCHEMATIC_VERSION_FIELDS: [&str; 6] = [
-	"schematic_format_version",
+const BLUEPRINT_VERSION_FIELDS: [&str; 6] = [
+	"blueprint_format_version",
 	"world_editor_version",
-	"schematic_width",
-	"schematic_height",
-	"schematic_depth",
-	"schematic_installation",
+	"blueprint_width",
+	"blueprint_height",
+	"blueprint_depth",
+	"blueprint_installation",
 ];
 
 #[derive(Serialize, Deserialize, Validate, Clone)]
@@ -287,7 +287,7 @@ async fn version_create_inner(
 							"An invalid project id was supplied".to_string(),
 						)
 					})?;
-				let is_schematic_project = project.inner.project_type == "schematic";
+				let is_blueprint_project = project.inner.project_type == "blueprint";
 				project_type = Some(project.inner.project_type.clone());
                 project_slug = project.inner.slug.clone();
 
@@ -388,7 +388,7 @@ async fn version_create_inner(
                     &version_create_data.fields,
                     &loader_fields,
                     &mut loader_field_enum_values,
-					is_schematic_project,
+					is_blueprint_project,
                 )?;
 
                 let dependencies = version_create_data
@@ -1420,7 +1420,7 @@ pub async fn upload_file(
 	}
 
 	let validation_result = if project_type == "modpack"
-		|| (project_type == "schematic"
+		|| (project_type == "blueprint"
 			&& !loaders.iter().any(|loader| loader.0 == "shroudforge"))
 	{
 		ValidationResult::Pass
@@ -1530,14 +1530,14 @@ pub fn try_create_version_fields(
 		models::LoaderFieldId,
 		Vec<LoaderFieldEnumValue>,
 	>,
-	is_schematic_project: bool,
+	is_blueprint_project: bool,
 ) -> Result<Vec<VersionField>, CreateError> {
 	let mut version_fields = vec![];
 	let applicable_loader_fields = loader_fields
 		.iter()
 		.filter(|loader_field| {
-			is_schematic_project
-				|| !SCHEMATIC_VERSION_FIELDS
+			is_blueprint_project
+				|| !BLUEPRINT_VERSION_FIELDS
 					.contains(&loader_field.field.as_str())
 		})
 		.cloned()

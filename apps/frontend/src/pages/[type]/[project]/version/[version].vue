@@ -307,20 +307,20 @@
 					</ul>
 				</section>
 				<section
-					v-if="isSchematic"
+					v-if="isBlueprint"
 					class="mb-4 flex flex-col gap-4 rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
 				>
 					<h2 class="m-0 text-xl font-semibold text-contrast">
-						{{ formatMessage(messages.schematicDetails) }}
+						{{ formatMessage(messages.blueprintDetails) }}
 					</h2>
 					<div class="grid gap-4 lg:grid-cols-[minmax(0,1.4fr)_minmax(18rem,1fr)]">
 						<div
 							class="overflow-hidden rounded-xl border border-solid border-surface-4 bg-surface-3"
 						>
 							<img
-								v-if="schematicPreview"
-								:src="schematicPreview"
-								:alt="formatMessage(messages.schematicPreviewAlt, { title: project.title })"
+								v-if="blueprintPreview"
+								:src="blueprintPreview"
+								:alt="formatMessage(messages.blueprintPreviewAlt, { title: project.title })"
 								class="aspect-video h-full w-full object-cover"
 								loading="lazy"
 							/>
@@ -328,7 +328,7 @@
 								v-else
 								class="flex aspect-video items-center justify-center p-6 text-center text-secondary"
 							>
-								{{ formatMessage(messages.noSchematicPreview) }}
+								{{ formatMessage(messages.noBlueprintPreview) }}
 							</div>
 						</div>
 						<dl class="m-0 grid content-start gap-3 rounded-xl bg-surface-3 p-4">
@@ -342,20 +342,20 @@
 							</div>
 							<div>
 								<dt class="text-sm text-secondary">
-									{{ formatMessage(messages.schematicDimensions) }}
+									{{ formatMessage(messages.blueprintDimensions) }}
 								</dt>
-								<dd class="m-0 font-semibold text-contrast">{{ schematicDimensions }}</dd>
+								<dd class="m-0 font-semibold text-contrast">{{ blueprintDimensions }}</dd>
 							</div>
 							<div>
 								<dt class="text-sm text-secondary">
-									{{ formatMessage(messages.schematicFormatVersion) }}
+									{{ formatMessage(messages.blueprintFormatVersion) }}
 								</dt>
 								<dd class="m-0 font-semibold text-contrast">
-									{{ version.schematic_format_version }}
+									{{ version.blueprint_format_version }}
 								</dd>
 							</div>
 							<div v-if="primaryFile">
-								<dt class="text-sm text-secondary">{{ formatMessage(messages.schematicFile) }}</dt>
+								<dt class="text-sm text-secondary">{{ formatMessage(messages.blueprintFile) }}</dt>
 								<dd class="m-0 font-semibold text-contrast">
 									{{ primaryFile.filename }} · {{ formatBytes(primaryFile.size) }}
 								</dd>
@@ -374,8 +374,8 @@
 						</div>
 						<p class="m-0 whitespace-pre-wrap">
 							{{
-								version.schematic_installation ||
-								formatMessage(messages.defaultSchematicInstallation)
+								version.blueprint_installation ||
+								formatMessage(messages.defaultBlueprintInstallation)
 							}}
 						</p>
 					</div>
@@ -684,17 +684,17 @@ const { data: projectOnlyDependencyVersions } = useQuery({
 const primaryFile = computed(
 	() => version.value?.files?.find((file) => file.primary) ?? version.value?.files?.[0],
 )
-const isSchematic = computed(
+const isBlueprint = computed(
 	() =>
-		project.value.project_type === 'schematic' || project.value.actualProjectType === 'schematic',
+		project.value.project_type === 'blueprint' || project.value.actualProjectType === 'blueprint',
 )
-const schematicPreview = computed(
+const blueprintPreview = computed(
 	() =>
 		project.value.gallery?.find((image) => image.featured)?.url ?? project.value.gallery?.[0]?.url,
 )
-const schematicDimensions = computed(() => {
+const blueprintDimensions = computed(() => {
 	if (!version.value) return '—'
-	const { schematic_width: width, schematic_height: height, schematic_depth: depth } = version.value
+	const { blueprint_width: width, blueprint_height: height, blueprint_depth: depth } = version.value
 	return width && height && depth ? `${width} × ${height} × ${depth}` : '—'
 })
 
@@ -841,44 +841,44 @@ const messages = defineMessages({
 		id: 'version.all-versions',
 		defaultMessage: 'All versions',
 	},
-	schematicDetails: {
-		id: 'version.schematic.details',
-		defaultMessage: 'Schematic details',
+	blueprintDetails: {
+		id: 'version.blueprint.details',
+		defaultMessage: 'Blueprint details',
 	},
-	schematicPreviewAlt: {
-		id: 'version.schematic.preview-alt',
+	blueprintPreviewAlt: {
+		id: 'version.blueprint.preview-alt',
 		defaultMessage: 'Preview of {title}',
 	},
-	noSchematicPreview: {
-		id: 'version.schematic.no-preview',
-		defaultMessage: 'No gallery preview has been published for this schematic.',
+	noBlueprintPreview: {
+		id: 'version.blueprint.no-preview',
+		defaultMessage: 'No gallery preview has been published for this blueprint.',
 	},
 	worldEditorVersion: {
-		id: 'version.schematic.world-editor-version',
+		id: 'version.blueprint.world-editor-version',
 		defaultMessage: 'World Editor version',
 	},
-	schematicDimensions: {
-		id: 'version.schematic.dimensions',
+	blueprintDimensions: {
+		id: 'version.blueprint.dimensions',
 		defaultMessage: 'Saved world area',
 	},
-	schematicFormatVersion: {
-		id: 'version.schematic.format-version',
-		defaultMessage: 'Schematic format',
+	blueprintFormatVersion: {
+		id: 'version.blueprint.format-version',
+		defaultMessage: 'Blueprint format',
 	},
-	schematicFile: {
-		id: 'version.schematic.file',
+	blueprintFile: {
+		id: 'version.blueprint.file',
 		defaultMessage: 'File',
 	},
 	checksum: {
-		id: 'version.schematic.checksum',
+		id: 'version.blueprint.checksum',
 		defaultMessage: 'File integrity',
 	},
 	installationInstructions: {
-		id: 'version.schematic.installation',
+		id: 'version.blueprint.installation',
 		defaultMessage: 'Installation',
 	},
-	defaultSchematicInstallation: {
-		id: 'version.schematic.sfbp-installation',
+	defaultBlueprintInstallation: {
+		id: 'version.blueprint.sfbp-installation',
 		defaultMessage:
 			'Download the .sfbp file, open the ShroudForge World Editor, choose Import blueprint, and select the downloaded file.',
 	},

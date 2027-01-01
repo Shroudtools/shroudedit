@@ -38,9 +38,9 @@ export const appearanceSettingsMessages = defineMessages({
 		id: 'settings.display.project-list-layouts.modpack',
 		defaultMessage: 'Modpacks page',
 	},
-	schematic: {
-		id: 'settings.display.project-list-layouts.schematic',
-		defaultMessage: 'Schematics page',
+	blueprint: {
+		id: 'settings.display.project-list-layouts.blueprint',
+		defaultMessage: 'Blueprints page',
 	},
 	server: {
 		id: 'settings.display.project-list-layouts.server',

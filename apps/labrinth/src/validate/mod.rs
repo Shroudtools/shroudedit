@@ -5,8 +5,8 @@ use thiserror::Error;
 use xredis::RedisPool;
 
 pub mod project;
-mod schematic;
-mod schematic_v8;
+mod blueprint;
+mod blueprint_v8;
 pub mod sfpack;
 pub mod shroudforge;
 
@@ -42,7 +42,7 @@ const PACKAGE_VALIDATORS: &[PackageValidatorRegistration] = &[
 	},
 	PackageValidatorRegistration {
 		loaders: &["shroudforge"],
-		build: schematic::package_validator,
+		build: blueprint::package_validator,
 	},
 	PackageValidatorRegistration {
 		loaders: &["sfpack"],
@@ -141,8 +141,8 @@ pub async fn validate_file(
 	_transaction: &mut PgTransaction<'_>,
 	_redis: &RedisPool,
 ) -> Result<ValidationResult, ValidationError> {
-	if schematic::package_validator(false).accepts_extension(&file_extension) {
-		return schematic::validate_file(data, loaders, version_fields).await;
+	if blueprint::package_validator(false).accepts_extension(&file_extension) {
+		return blueprint::validate_file(data, loaders, version_fields).await;
 	}
 	if sfpack::package_validator(false).accepts_extension(&file_extension) {
 		if !loaders.iter().any(|loader| loader.0 == "sfpack") {

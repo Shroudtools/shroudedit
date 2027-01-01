@@ -4,7 +4,7 @@ import type { ISO3166 } from '../iso3166/types'
 export namespace Labrinth {
 	export namespace Content {
 		export namespace v3 {
-			export type ContentType = 'mod' | 'modpack' | 'schematic'
+			export type ContentType = 'mod' | 'modpack' | 'blueprint'
 
 			export type ResolutionPreferences = {
 				game_versions?: string[]
@@ -896,7 +896,7 @@ export namespace Labrinth {
 
 			export type MonetizationStatus = 'monetized' | 'demonetized' | 'force-demonetized'
 
-			export type ProjectType = 'mod' | 'modpack' | 'schematic' | 'server' | 'project'
+			export type ProjectType = 'mod' | 'modpack' | 'blueprint' | 'server' | 'project'
 
 			export type GalleryImage = {
 				url: string
@@ -915,7 +915,7 @@ export namespace Labrinth {
 
 			export interface CreateProjectBase {
 				title: string
-				project_type: 'mod' | 'modpack' | 'schematic'
+				project_type: 'mod' | 'modpack' | 'blueprint'
 				slug: string
 				description: string
 				body: string
@@ -1044,7 +1044,7 @@ export namespace Labrinth {
 		}
 
 		export namespace v3 {
-			export type ProjectType = 'mod' | 'modpack' | 'schematic'
+			export type ProjectType = 'mod' | 'modpack' | 'blueprint'
 
 			export type Environment =
 				| 'client_and_server'
@@ -1193,7 +1193,7 @@ export namespace Labrinth {
 				environment?: Environment[]
 
 				enshrouded_mod?: unknown | null
-				schematic?: unknown | null
+				blueprint?: unknown | null
 				modpack?: unknown | null
 				enshrouded_server?: EnshroudedServer | null
 
@@ -1640,12 +1640,12 @@ export namespace Labrinth {
 				environment?: Labrinth.Projects.v3.Environment
 				modpack_loaders?: string[]
 				modpack_contents?: ModpackContent[]
-				schematic_format_version?: number
+				blueprint_format_version?: number
 				world_editor_version?: string
-				schematic_width?: number
-				schematic_height?: number
-				schematic_depth?: number
-				schematic_installation?: string
+				blueprint_width?: number
+				blueprint_height?: number
+				blueprint_depth?: number
+				blueprint_installation?: string
 			}
 
 			export interface DraftVersionFile {
@@ -1684,12 +1684,12 @@ export namespace Labrinth {
 				file_types?: Record<string, Labrinth.Versions.v3.FileType | null>
 				environment?: Labrinth.Projects.v3.Environment
 				modpack_loaders?: string[]
-				schematic_format_version?: number
+				blueprint_format_version?: number
 				world_editor_version?: string
-				schematic_width?: number
-				schematic_height?: number
-				schematic_depth?: number
-				schematic_installation?: string
+				blueprint_width?: number
+				blueprint_height?: number
+				blueprint_depth?: number
+				blueprint_installation?: string
 			}
 
 			export type ModifyVersionRequest = Partial<
@@ -2065,7 +2065,7 @@ export namespace Labrinth {
 					environment?: Projects.v3.Environment[]
 				}
 				enshrouded_mod?: unknown | null
-				schematic?: unknown | null
+				blueprint?: unknown | null
 				modpack?: unknown | null
 				enshrouded_server?: Projects.v3.EnshroudedServer | null
 				disclosure_types: string[]

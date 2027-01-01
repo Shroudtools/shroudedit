@@ -581,12 +581,12 @@ async fn get_available_loader_fields() {
 					"game_versions",
 					"environment",
 					"test_shroudforge_optional",
-					"schematic_format_version",
+					"blueprint_format_version",
 					"world_editor_version",
-					"schematic_width",
-					"schematic_height",
-					"schematic_depth",
-					"schematic_installation"
+					"blueprint_width",
+					"blueprint_height",
+					"blueprint_depth",
+					"blueprint_installation"
 				]
 				.iter()
 				.map(|s| s.to_string())

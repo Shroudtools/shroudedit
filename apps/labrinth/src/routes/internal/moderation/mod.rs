@@ -391,8 +391,8 @@ pub async fn get_projects_internal(
                         $4::text IS NULL
                         OR ($4 = 'none' AND CARDINALITY(project_types) = 0)
                         OR ($4 = 'enshrouded_server' AND project_types @> ARRAY['server']::text[])
-                        OR ($4 = 'schematic' AND project_types @> ARRAY['schematic']::text[])
-                        OR ($4 <> 'none' AND $4 <> 'enshrouded_server' AND $4 <> 'schematic' AND
+                        OR ($4 = 'blueprint' AND project_types @> ARRAY['blueprint']::text[])
+                        OR ($4 <> 'none' AND $4 <> 'enshrouded_server' AND $4 <> 'blueprint' AND
                             project_types[1] = $4
                         )
                     )
@@ -845,8 +845,8 @@ pub async fn get_project_ids(
                     $4::text IS NULL
                     OR ($4 = 'none' AND CARDINALITY(project_types) = 0)
                         OR ($4 = 'enshrouded_server' AND project_types @> ARRAY['server']::text[])
-                    OR ($4 = 'schematic' AND project_types @> ARRAY['schematic']::text[])
-                    OR ($4 <> 'none' AND $4 <> 'enshrouded_server' AND $4 <> 'schematic' AND project_types[1] = $4)
+                    OR ($4 = 'blueprint' AND project_types @> ARRAY['blueprint']::text[])
+                    OR ($4 <> 'none' AND $4 <> 'enshrouded_server' AND $4 <> 'blueprint' AND project_types[1] = $4)
                 )
                 AND ($5::boolean IS NULL OR (external_dependencies_count > 0) = $5)
             ORDER BY

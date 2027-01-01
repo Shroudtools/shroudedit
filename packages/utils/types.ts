@@ -18,7 +18,7 @@ export type DonationPlatform =
 	| { short: 'ko-fi'; name: 'Ko-fi' }
 	| { short: 'other'; name: 'Other' }
 
-export type ProjectType = 'mod' | 'modpack' | 'schematic' | 'project'
+export type ProjectType = 'mod' | 'modpack' | 'blueprint' | 'project'
 export type MonetizationStatus = 'monetized' | 'demonetized' | 'force-demonetized'
 
 export type GameVersion = string

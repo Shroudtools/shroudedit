@@ -98,10 +98,10 @@
 					</ButtonLink>
 					<ButtonLink
 						type="quiet"
-						to="/discover/schematics"
+						to="/discover/blueprints"
 						:class="
-							route.name === 'discover-schematics' || route.path.startsWith('/schematic/')
-								? (route.name === 'discover-schematics'
+							route.name === 'discover-blueprints' || route.path.startsWith('/blueprint/')
+								? (route.name === 'discover-blueprints'
 										? 'main-nav-primary'
 										: 'main-nav-secondary') === 'main-nav-primary'
 									? '!bg-[var(--color-button-bg-selected)] !text-[var(--color-button-text-selected)] [&>svg]:!text-[var(--color-button-text-selected)]'
@@ -110,7 +110,7 @@
 						"
 					>
 						<WorldGenIcon aria-hidden="true" />
-						{{ formatMessage(commonProjectTypeCategoryMessages.schematic) }}
+						{{ formatMessage(commonProjectTypeCategoryMessages.blueprint) }}
 					</ButtonLink>
 					<ButtonLink
 						type="quiet"
@@ -158,10 +158,10 @@
 								to: '/discover/mods',
 							},
 							{
-								id: 'schematics',
-								label: formatMessage(commonProjectTypeCategoryMessages.schematic),
+								id: 'blueprints',
+								label: formatMessage(commonProjectTypeCategoryMessages.blueprint),
 								type: 'link',
-								to: '/discover/schematics',
+								to: '/discover/blueprints',
 							},
 							{
 								id: 'modpacks',
@@ -191,7 +191,7 @@
 						/>
 						<WorldGenIcon
 							v-else-if="
-								route.name === 'discover-schematics' || route.path.startsWith('/schematic/')
+								route.name === 'discover-blueprints' || route.path.startsWith('/blueprint/')
 							"
 							aria-hidden="true"
 						/>
@@ -214,9 +214,9 @@
 							<BoxIcon aria-hidden="true" />
 							{{ formatMessage(commonProjectTypeCategoryMessages.mod) }}
 						</template>
-						<template #schematics>
+						<template #blueprints>
 							<WorldGenIcon aria-hidden="true" />
-							{{ formatMessage(commonProjectTypeCategoryMessages.schematic) }}
+							{{ formatMessage(commonProjectTypeCategoryMessages.blueprint) }}
 						</template>
 						<template #modpacks>
 							<PackageOpenIcon aria-hidden="true" />
@@ -938,7 +938,7 @@ useSeoMeta({
 		formatMessage({
 			id: 'layout.meta.description',
 			defaultMessage:
-				'Download Enshrouded mods, schematics, and modpacks, or discover community servers on ShroudEdit. ' +
+				'Download Enshrouded mods, blueprints, and modpacks, or discover community servers on ShroudEdit. ' +
 				'Discover and publish projects with a modern, easy to use interface and API.',
 		}),
 	publisher: 'ShroudEdit',
@@ -970,8 +970,8 @@ const navRoutes = computed(() => [
 		href: '/discover/mods',
 	},
 	{
-		label: formatMessage(commonProjectTypeCategoryMessages.schematic),
-		href: '/discover/schematics',
+		label: formatMessage(commonProjectTypeCategoryMessages.blueprint),
+		href: '/discover/blueprints',
 	},
 	{
 		label: formatMessage(commonProjectTypeCategoryMessages.modpack),

@@ -159,7 +159,7 @@
   "project-type.all": "Kaikki",
   "project-type.mod.category": "mods",
   "project-type.modpack.category": "modpacks",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.category": "servers",
   "project.about.details.published": "Julkaistu {date}",
   "project.about.details.updated": "Päivitetty {date}",

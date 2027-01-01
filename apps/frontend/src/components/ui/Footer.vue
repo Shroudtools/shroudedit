@@ -105,10 +105,10 @@ const footerLinks: {
 				label: defineMessage({ id: 'project-type.mod.category', defaultMessage: 'Mods' }),
 			},
 			{
-				href: '/discover/schematics',
+				href: '/discover/blueprints',
 				label: defineMessage({
-					id: 'project-type.schematic.category',
-					defaultMessage: 'Schematics',
+					id: 'project-type.blueprint.category',
+					defaultMessage: 'Blueprints',
 				}),
 			},
 			{

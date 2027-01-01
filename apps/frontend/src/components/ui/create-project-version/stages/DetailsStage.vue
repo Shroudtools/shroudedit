@@ -45,23 +45,23 @@
 				:disabled="isUploading"
 			/>
 		</div>
-		<div v-if="projectType === 'schematic'" class="flex flex-col gap-5">
+		<div v-if="projectType === 'blueprint'" class="flex flex-col gap-5">
 			<div class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
 				<div class="font-semibold text-contrast">
-					{{ formatMessage(messages.schematicMetadata) }}
+					{{ formatMessage(messages.blueprintMetadata) }}
 				</div>
 				<div class="mt-1 text-sm text-secondary">
-					{{ formatMessage(messages.schematicMetadataDescription) }}
+					{{ formatMessage(messages.blueprintMetadataDescription) }}
 				</div>
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<div class="flex flex-col gap-2">
 					<span class="font-semibold text-contrast">
-						{{ formatMessage(messages.schematicFormatVersion) }} <span class="text-red">*</span>
+						{{ formatMessage(messages.blueprintFormatVersion) }} <span class="text-red">*</span>
 					</span>
 					<Input
-						id="schematic-format-version"
-						v-model="draftVersion.schematic_format_version"
+						id="blueprint-format-version"
+						v-model="draftVersion.blueprint_format_version"
 						type="number"
 						:min="8"
 						:max="8"
@@ -87,7 +87,7 @@
 						{{ formatMessage(dimension.label) }} <span class="text-red">*</span>
 					</span>
 					<Input
-						:id="`schematic-${dimension.key}`"
+						:id="`blueprint-${dimension.key}`"
 						v-model="draftVersion[dimension.key]"
 						type="number"
 						:min="1"
@@ -99,8 +99,8 @@
 			<div class="flex flex-col gap-2">
 				<span class="font-semibold text-contrast">{{ formatMessage(messages.installation) }}</span>
 				<Textarea
-					id="schematic-installation"
-					v-model="draftVersion.schematic_installation"
+					id="blueprint-installation"
+					v-model="draftVersion.blueprint_installation"
 					:disabled="isUploading"
 					:placeholder="formatMessage(messages.installationPlaceholder)"
 					:maxlength="4096"
@@ -173,50 +173,50 @@ const messages = defineMessages({
 		id: 'create-project-version.create-modal.stage.details.version-changelog',
 		defaultMessage: 'Version changelog',
 	},
-	schematicMetadata: {
-		id: 'create-project-version.schematic.metadata',
-		defaultMessage: 'Schematic information',
+	blueprintMetadata: {
+		id: 'create-project-version.blueprint.metadata',
+		defaultMessage: 'Blueprint information',
 	},
-	schematicMetadataDescription: {
+	blueprintMetadataDescription: {
 		id: 'create-project-version.sfbp.metadata-description',
 		defaultMessage:
 			'The .sfbp file is uploaded unchanged. These details describe the ShroudForge World Editor blueprint on ShroudEdit.',
 	},
-	schematicFormatVersion: {
-		id: 'create-project-version.schematic.format-version',
+	blueprintFormatVersion: {
+		id: 'create-project-version.blueprint.format-version',
 		defaultMessage: 'Format version',
 	},
 	worldEditorVersion: {
-		id: 'create-project-version.schematic.world-editor-version',
+		id: 'create-project-version.blueprint.world-editor-version',
 		defaultMessage: 'World Editor version',
 	},
 	worldEditorVersionPlaceholder: {
-		id: 'create-project-version.schematic.world-editor-version-placeholder',
+		id: 'create-project-version.blueprint.world-editor-version-placeholder',
 		defaultMessage: 'For example 0.4.0',
 	},
-	schematicWidth: {
-		id: 'create-project-version.schematic.width',
+	blueprintWidth: {
+		id: 'create-project-version.blueprint.width',
 		defaultMessage: 'Width',
 	},
-	schematicHeight: {
-		id: 'create-project-version.schematic.height',
+	blueprintHeight: {
+		id: 'create-project-version.blueprint.height',
 		defaultMessage: 'Height',
 	},
-	schematicDepth: {
-		id: 'create-project-version.schematic.depth',
+	blueprintDepth: {
+		id: 'create-project-version.blueprint.depth',
 		defaultMessage: 'Depth',
 	},
 	installation: {
-		id: 'create-project-version.schematic.installation',
+		id: 'create-project-version.blueprint.installation',
 		defaultMessage: 'Installation instructions',
 	},
 	installationPlaceholder: {
-		id: 'create-project-version.schematic.installation-placeholder',
+		id: 'create-project-version.blueprint.installation-placeholder',
 		defaultMessage: 'Explain how to import this file with the World Editor...',
 	},
 	previewDescription: {
-		id: 'create-project-version.schematic.preview-description',
-		defaultMessage: 'The featured image from the project gallery is used as the schematic preview.',
+		id: 'create-project-version.blueprint.preview-description',
+		defaultMessage: 'The featured image from the project gallery is used as the blueprint preview.',
 	},
 	metadataTab: {
 		id: 'create-project-version.create-modal.stage.details.metadata-tab',
@@ -233,15 +233,15 @@ const messages = defineMessages({
 })
 
 const dimensions = [
-	{ key: 'schematic_width' as const, label: messages.schematicWidth },
-	{ key: 'schematic_height' as const, label: messages.schematicHeight },
-	{ key: 'schematic_depth' as const, label: messages.schematicDepth },
+	{ key: 'blueprint_width' as const, label: messages.blueprintWidth },
+	{ key: 'blueprint_height' as const, label: messages.blueprintHeight },
+	{ key: 'blueprint_depth' as const, label: messages.blueprintDepth },
 ]
 
 watch(
 	projectType,
 	(type) => {
-		if (type === 'schematic') draftVersion.value.schematic_format_version ??= 8
+		if (type === 'blueprint') draftVersion.value.blueprint_format_version ??= 8
 	},
 	{ immediate: true },
 )

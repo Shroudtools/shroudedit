@@ -372,7 +372,7 @@
   "landing.heading.the-place-for-enshrouded": "Ang lugar para sa Enshrouded na {content}",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "Na-update ang {title}!",
   "landing.notifications.heading": "Mga Notipikasyon",
@@ -843,5 +843,5 @@
   "version.malware.passed": "Nakapasa sa pagsusuri ng VirusTotal",
   "version.malware.pending": "Naghihintay ng pagsusuri ng VirusTotal",
   "version.malware.reports": "Mga ulat ng VirusTotal",
-  "version.schematic.sfbp-installation": "I-download ang .sfbp file, buksan ang ShroudForge World Editor, piliin ang Import blueprint, at piliin ang na-download na file."
+  "version.blueprint.sfbp-installation": "I-download ang .sfbp file, buksan ang ShroudForge World Editor, piliin ang Import blueprint, at piliin ang na-download na file."
 }

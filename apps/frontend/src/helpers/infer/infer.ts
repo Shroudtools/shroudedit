@@ -15,10 +15,10 @@ export type InferredVersionInfo = Partial<
 		| 'game_versions'
 		| 'environment'
 		| 'changelog'
-		| 'schematic_format_version'
-		| 'schematic_width'
-		| 'schematic_height'
-		| 'schematic_depth'
+		| 'blueprint_format_version'
+		| 'blueprint_width'
+		| 'blueprint_height'
+		| 'blueprint_depth'
 	>
 > & {
 	mod_id?: string
@@ -46,7 +46,7 @@ export async function inferVersionInfo(
 		)
 	}
 
-	if (validator.id === 'shroudforge-schematic') {
+	if (validator.id === 'shroudforge-blueprint') {
 		return inferSfbpMetadata(file, validator, validate)
 	}
 	if (validator.id === 'shroudforge-mod') {

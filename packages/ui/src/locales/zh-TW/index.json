@@ -972,7 +972,7 @@
   "project-type.project.capital": "{count, plural, other {專案}}",
   "project-type.project.category": "專案",
   "project-type.project.lowercase": "{count, plural, other {專案}}",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "{count, plural, other {伺服器}}",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "{count, plural, other {伺服器}}",

@@ -970,7 +970,7 @@
   "project-type.project.capital": "{count, plural, one {Projet} other {Projets}}",
   "project-type.project.category": "Projets",
   "project-type.project.lowercase": "{count, plural, one {projet} other {projets}}",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "{count, plural, one {Serveur} other {Serveurs}}",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "{count, plural, one {serveur} other {serveurs}}",

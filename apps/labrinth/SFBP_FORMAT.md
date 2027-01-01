@@ -1,6 +1,6 @@
 # ShroudForge Blueprint Format (SFBP) V7
 
-ShroudEdit stores and distributes the text blueprint exported by the ShroudForge World Editor. The file extension is `.sfbp`; it is the file format from the beginning of this integration. “Schematic” remains the ShroudEdit project category name, while the uploaded artifact is always `.sfbp`.
+ShroudEdit stores and distributes the text blueprint exported by the ShroudForge World Editor. The file extension is `.sfbp`; it is the file format from the beginning of this integration. “Blueprint” remains the ShroudEdit project category name, while the uploaded artifact is always `.sfbp`.
 
 ## File layout
 

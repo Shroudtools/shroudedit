@@ -1,6 +1,6 @@
 ---
 title: Welcome to ShroudEdit
-summary: A community home for Enshrouded mods, schematics, modpacks, and servers.
+summary: A community home for Enshrouded mods, blueprints, modpacks, and servers.
 date: 2026-09-20T00:00:00.000Z
 slug: welcome-to-shroudedit
 authors: []
@@ -20,7 +20,7 @@ That idea became ShroudEdit.
 
 ## A home for your Enshrouded creations
 
-ShroudEdit is a place to discover and share mods, modpacks, schematics, and community servers. I want it to be a welcoming home for everyone who enjoys creating, exploring, and making Enshrouded their own.
+ShroudEdit is a place to discover and share mods, modpacks, blueprints, and community servers. I want it to be a welcoming home for everyone who enjoys creating, exploring, and making Enshrouded their own.
 
 ShroudEdit is built on the open-source software behind [Modrinth](https://github.com/modrinth/code). A huge thank you to the Modrinth team and its contributors for making their work available to the community. 💚
 
@@ -30,7 +30,7 @@ One of the ideas behind ShroudEdit was to connect the platform with tools like S
 
 Another idea grew out of conversations with the community and the early work on the World Editor: What if you could copy a house or another part of your world and share it with others?
 
-That’s where **schematics**, also known as blueprints, come in. You can upload your creations to ShroudEdit for other players to discover and download, then place them in their own Enshrouded worlds using the World Editor.
+That’s where **blueprints**, also known as blueprints, come in. You can upload your creations to ShroudEdit for other players to discover and download, then place them in their own Enshrouded worlds using the World Editor.
 
 I can’t wait to see what you build and share!
 

@@ -8,11 +8,11 @@
 		<div class="relative max-w-full overflow-hidden rounded-xl" :style="dimensions">
 			<AutoLink
 				v-if="!filled"
-				to="/discover/schematics"
+				to="/discover/blueprints"
 				class="absolute inset-0 flex items-center justify-center bg-surface-3 px-3 text-center text-sm font-semibold text-primary hover:underline"
-				:aria-label="formatMessage(messages.schematics)"
+				:aria-label="formatMessage(messages.blueprints)"
 			>
-				<template v-if="mobile">{{ formatMessage(messages.schematics) }}</template>
+				<template v-if="mobile">{{ formatMessage(messages.blueprints) }}</template>
 				<img
 					v-else
 					src="/news/article/welcome-to-shroudedit/thumbnail.webp"
@@ -48,7 +48,7 @@ const { formatMessage } = useVIntl()
 const { canRequestAds, initializeConsent } = useAdConsent()
 const messages = defineMessages({
 	advertisement: { id: 'ads.placement.label', defaultMessage: 'Advertisement' },
-	schematics: { id: 'ads.placement.schematics', defaultMessage: 'Explore Enshrouded schematics' },
+	blueprints: { id: 'ads.placement.blueprints', defaultMessage: 'Explore Enshrouded blueprints' },
 })
 
 const slotId = `ad-${props.placement}-${useId()}`

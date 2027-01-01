@@ -662,7 +662,7 @@
   "project-type.project.capital": "{count, plural, other {Dự án}}",
   "project-type.project.category": "Dự án",
   "project-type.project.lowercase": "{count, plural, other {dự án}}",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "{count, plural, other {Máy chủ}}",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "{count, plural, other {máy chủ}}",

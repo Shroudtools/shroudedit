@@ -17,13 +17,13 @@ const projectTypeMessages = defineMessages({
 		id: 'project-type.modpack.plural',
 		defaultMessage: 'Modpacks',
 	},
-	schematic: {
-		id: 'project-type.schematic.singular',
-		defaultMessage: 'Schematic',
+	blueprint: {
+		id: 'project-type.blueprint.singular',
+		defaultMessage: 'Blueprint',
 	},
-	schematics: {
-		id: 'project-type.schematic.plural',
-		defaultMessage: 'Schematics',
+	blueprints: {
+		id: 'project-type.blueprint.plural',
+		defaultMessage: 'Blueprints',
 	},
 	server: {
 		id: 'project-type.server.singular',

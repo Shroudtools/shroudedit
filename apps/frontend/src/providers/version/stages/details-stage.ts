@@ -12,19 +12,19 @@ import DetailsStage from '~/components/ui/create-project-version/stages/DetailsS
 
 import type { ManageVersionContextValue } from '../manage-version-modal'
 
-function hasValidSchematicMetadata(ctx: ManageVersionContextValue) {
-	if (ctx.projectType.value !== 'schematic') return true
+function hasValidBlueprintMetadata(ctx: ManageVersionContextValue) {
+	if (ctx.projectType.value !== 'blueprint') return true
 
 	const version = ctx.draftVersion.value
-	const formatVersion = Number(version.schematic_format_version)
+	const formatVersion = Number(version.blueprint_format_version)
 	return Boolean(
 		Number.isInteger(formatVersion) &&
 		formatVersion >= 1 &&
 		formatVersion <= 2147483647 &&
 		version.world_editor_version?.trim() &&
-		version.schematic_width &&
-		version.schematic_height &&
-		version.schematic_depth,
+		version.blueprint_width &&
+		version.blueprint_height &&
+		version.blueprint_depth,
 	)
 }
 
@@ -34,7 +34,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Details'),
 	maxWidth: '744px',
 	disableClose: (ctx) => ctx.isUploading.value,
-	cannotNavigateForward: (ctx) => !hasValidSchematicMetadata(ctx),
+	cannotNavigateForward: (ctx) => !hasValidBlueprintMetadata(ctx),
 	leftButtonConfig: (ctx) =>
 		ctx.editingVersion.value
 			? {
@@ -56,7 +56,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 				iconPosition: 'before',
 				iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
 				color: 'brand',
-				disabled: ctx.isSubmitting.value || !hasValidSchematicMetadata(ctx),
+				disabled: ctx.isSubmitting.value || !hasValidBlueprintMetadata(ctx),
 				onClick: () => ctx.handleSaveVersionEdits(),
 			}
 		}
@@ -69,7 +69,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			disabled:
 				ctx.isSubmitting.value ||
 				ctx.isPreparingPackage.value ||
-				!hasValidSchematicMetadata(ctx),
+				!hasValidBlueprintMetadata(ctx),
 			onClick: async () => {
 				await ctx.checkPackage()
 				ctx.modal.value?.nextStage()

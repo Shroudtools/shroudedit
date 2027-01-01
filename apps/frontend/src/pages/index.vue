@@ -396,9 +396,9 @@ const contentTypeMessages = defineMessages({
 		id: 'landing.heading.the-place-for-enshrouded.mods',
 		defaultMessage: 'mods',
 	},
-	schematics: {
-		id: 'landing.heading.the-place-for-enshrouded.schematics',
-		defaultMessage: 'schematics',
+	blueprints: {
+		id: 'landing.heading.the-place-for-enshrouded.blueprints',
+		defaultMessage: 'blueprints',
 	},
 	modpacks: {
 		id: 'landing.heading.the-place-for-enshrouded.modpacks',

@@ -253,7 +253,7 @@
   "project-type.modpack.lowercase": "{count, plural, one {חבילת מודים} other {חבילות מודים}}",
   "project-type.project.capital": "{count, plural, one {פרויקט} other {פרויקטים}}",
   "project-type.project.category": "פרויקטים",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.category": "servers",
   "project.about.compatibility.environments": "סביבות נתמכות",
   "project.about.compatibility.environments.singleplayer": "שחקן יחיד",

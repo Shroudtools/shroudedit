@@ -61,12 +61,12 @@ async function openEditVersionModal(versionId: string, projectId: string, stageI
 			dependencies: versionData.dependencies ?? [],
 			existing_files: versionData.files ?? [],
 			environment: versionData.environment,
-			schematic_format_version: versionData.schematic_format_version,
+			blueprint_format_version: versionData.blueprint_format_version,
 			world_editor_version: versionData.world_editor_version,
-			schematic_width: versionData.schematic_width,
-			schematic_height: versionData.schematic_height,
-			schematic_depth: versionData.schematic_depth,
-			schematic_installation: versionData.schematic_installation,
+			blueprint_width: versionData.blueprint_width,
+			blueprint_height: versionData.blueprint_height,
+			blueprint_depth: versionData.blueprint_depth,
+			blueprint_installation: versionData.blueprint_installation,
 		}
 
 		await openCreateVersionModal(draftVersionData, stageId)

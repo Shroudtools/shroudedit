@@ -31,7 +31,7 @@ export default function () {
 							.options(
 								option('mod', 'Mod').message(),
 								option('modpack', 'Modpack').message(),
-								option('schematic', 'Schematic').message(),
+								option('blueprint', 'Blueprint').message(),
 								option('server', 'Server').message(),
 							),
 					)

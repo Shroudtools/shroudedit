@@ -167,7 +167,7 @@ import {
 
 import CreateLimitAlert from './CreateLimitAlert.vue'
 
-type ProjectTypes = 'server' | 'project' | 'schematic' | 'modpack'
+type ProjectTypes = 'server' | 'project' | 'blueprint' | 'modpack'
 interface VisibilityOption {
 	actual: Labrinth.Projects.v2.ProjectStatus
 	display: string
@@ -209,9 +209,9 @@ const messages = defineMessages({
 		id: 'create.project.type-server',
 		defaultMessage: 'Server',
 	},
-	typeSchematic: {
-		id: 'create.project.type-schematic',
-		defaultMessage: 'Schematic',
+	typeBlueprint: {
+		id: 'create.project.type-blueprint',
+		defaultMessage: 'Blueprint',
 	},
 	typeModpack: {
 		id: 'create.project.type-modpack',
@@ -319,8 +319,8 @@ const projectTypeOptions = computed<ComboboxOption<ProjectTypes>[]>(() => [
 		label: formatMessage(messages.typeServer),
 	},
 	{
-		value: 'schematic',
-		label: formatMessage(messages.typeSchematic),
+		value: 'blueprint',
+		label: formatMessage(messages.typeBlueprint),
 	},
 	{
 		value: 'modpack',

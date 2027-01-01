@@ -8,13 +8,13 @@ use std::borrow::Cow;
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	let schemas = if include_schemas {
-		vec![super::package_validator_schema(super::schematic_v8::SCHEMA)]
+		vec![super::package_validator_schema(super::blueprint_v8::SCHEMA)]
 	} else {
 		Vec::new()
 	};
 	super::PackageValidatorInfo {
-		id: "shroudforge-schematic".to_string(),
-		project_type: "schematic".to_string(),
+		id: "shroudforge-blueprint".to_string(),
+		project_type: "blueprint".to_string(),
 		file_extensions: vec!["sfbp".to_string()],
 		exact_file_count: None,
 		schemas,
@@ -81,7 +81,7 @@ pub async fn validate_file(
 			"SFBP blueprints must target exactly one game version",
 		));
 	}
-	if integer_field(&fields, "schematic_format_version") != Some(8) {
+	if integer_field(&fields, "blueprint_format_version") != Some(8) {
 		return Err(invalid("new SFBP uploads must use JSON format 8"));
 	}
 	if text_field(&fields, "world_editor_version")
@@ -90,7 +90,7 @@ pub async fn validate_file(
 		return Err(invalid("world editor version cannot be empty"));
 	}
 	let metadata =
-		actix_web::web::block(move || super::schematic_v8::validate(&data))
+		actix_web::web::block(move || super::blueprint_v8::validate(&data))
 			.await?
 			.map_err(invalid)?;
 	let dimensions = metadata
@@ -98,7 +98,7 @@ pub async fn validate_file(
 		.map(|values| values.map(f64::from))
 		.unwrap_or_else(|| metadata.extent.map(f64::ceil));
 	for (index, name) in
-		["schematic_width", "schematic_height", "schematic_depth"]
+		["blueprint_width", "blueprint_height", "blueprint_depth"]
 			.iter()
 			.enumerate()
 	{

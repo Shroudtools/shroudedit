@@ -144,7 +144,7 @@ pub async fn page_view_ingest(
 
 		if segments_vec.len() >= 2 {
 			const PROJECT_TYPES: &[&str] =
-				&["mod", "modpack", "schematic", "server"];
+				&["mod", "modpack", "blueprint", "server"];
 
 			if PROJECT_TYPES.contains(&segments_vec[0]) {
 				let project = crate::database::models::DBProject::get(

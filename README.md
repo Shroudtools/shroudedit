@@ -32,7 +32,7 @@ The ShroudEdit API accepts ShroudForge Blueprint (`.sfbp`) V7 files and stores t
 
 - [Open the website](https://shroudedit.com)
 - [Browse Enshrouded mods](https://shroudedit.com/discover/mods)
-- [Browse World Editor blueprints](https://shroudedit.com/discover/schematics)
+- [Browse World Editor blueprints](https://shroudedit.com/discover/blueprints)
 - [Read the documentation](https://docs.shroudedit.com)
 
 ## Local development

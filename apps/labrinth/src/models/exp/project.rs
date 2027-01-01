@@ -160,7 +160,7 @@ type Query<T> = <T as Component>::Query;
 
 define_project_components![
 	(enshrouded_mod, EnshroudedMod): enshrouded::ModProject,
-	(schematic, Schematic): enshrouded::SchematicProject,
+	(blueprint, Blueprint): enshrouded::BlueprintProject,
 	(modpack, Modpack): enshrouded::ModpackProject,
 	(enshrouded_server, EnshroudedServer): enshrouded::EnshroudedServerProject,
 ];
@@ -169,7 +169,7 @@ component::relations! {
 	pub static PROJECT_COMPONENT_RELATIONS: ProjectComponentKind = {
 		[
 			[ProjectComponentKind::EnshroudedMod].only(),
-			[ProjectComponentKind::Schematic].only(),
+			[ProjectComponentKind::Blueprint].only(),
 			[ProjectComponentKind::Modpack].only(),
 			[ProjectComponentKind::EnshroudedServer].only(),
 		]

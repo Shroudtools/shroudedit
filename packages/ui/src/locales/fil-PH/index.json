@@ -370,7 +370,7 @@
   "project-type.project.capital": "{count, plural, one {Proyekto} other {na Proyekto}}",
   "project-type.project.category": "Mga proyekto",
   "project-type.project.lowercase": "{count, plural, one {proyekto} other {na proyekto}}",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "{count, plural, one {Server} other {na Server}}",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "{count, plural, one {server} other {na server}}",

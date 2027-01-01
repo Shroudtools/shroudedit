@@ -845,9 +845,9 @@ export const commonProjectTypeCategoryMessages = defineMessages({
 		id: 'project-type.modpack.category',
 		defaultMessage: 'Modpacks',
 	},
-	schematic: {
-		id: 'project-type.schematic.category',
-		defaultMessage: 'Schematics',
+	blueprint: {
+		id: 'project-type.blueprint.category',
+		defaultMessage: 'Blueprints',
 	},
 	server: {
 		id: 'project-type.server.category',
@@ -868,9 +868,9 @@ export const commonProjectTypeTitleMessages = defineMessages({
 		id: 'project-type.modpack.capital',
 		defaultMessage: '{count, plural, one {Modpack} other {Modpacks}}',
 	},
-	schematic: {
-		id: 'project-type.schematic.capital',
-		defaultMessage: '{count, plural, one {Schematic} other {Schematics}}',
+	blueprint: {
+		id: 'project-type.blueprint.capital',
+		defaultMessage: '{count, plural, one {Blueprint} other {Blueprints}}',
 	},
 	server: {
 		id: 'project-type.server.capital',
@@ -891,9 +891,9 @@ export const commonProjectTypeSentenceMessages = defineMessages({
 		id: 'project-type.modpack.lowercase',
 		defaultMessage: '{count, plural, one {modpack} other {modpacks}}',
 	},
-	schematic: {
-		id: 'project-type.schematic.lowercase',
-		defaultMessage: '{count, plural, one {schematic} other {schematics}}',
+	blueprint: {
+		id: 'project-type.blueprint.lowercase',
+		defaultMessage: '{count, plural, one {blueprint} other {blueprints}}',
 	},
 	server: {
 		id: 'project-type.server.lowercase',

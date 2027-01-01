@@ -971,7 +971,7 @@
   "project-type.project.capital": "{count, plural,one {Proje} other {Projeler}}",
   "project-type.project.category": "Projeler",
   "project-type.project.lowercase": "proje",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "Sunucu",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "sunucu",

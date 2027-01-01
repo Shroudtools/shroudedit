@@ -165,7 +165,7 @@ component::define! {
 
 	/// A World Editor export containing a reusable part of an Enshrouded world.
 	#[derive(Debug, Clone, Serialize, Deserialize, Validate, utoipa::ToSchema)]
-	pub struct SchematicProject {}
+	pub struct BlueprintProject {}
 
 	/// A modpack project.
 	#[derive(Debug, Clone, Serialize, Deserialize, Validate, utoipa::ToSchema)]
@@ -178,9 +178,9 @@ impl ProjectComponent for ModProject {
 	}
 }
 
-impl ProjectComponent for SchematicProject {
+impl ProjectComponent for BlueprintProject {
 	fn kind() -> ProjectComponentKind {
-		ProjectComponentKind::Schematic
+		ProjectComponentKind::Blueprint
 	}
 }
 

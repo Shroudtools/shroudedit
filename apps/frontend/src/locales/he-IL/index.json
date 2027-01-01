@@ -310,7 +310,7 @@
   "landing.heading.the-place-for-enshrouded": "המקום ל־{content} של Enshrouded",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "{title} עודכן!",
   "landing.notifications.heading": "עדכונים",
@@ -607,5 +607,5 @@
   "version.malware.passed": "בדיקת VirusTotal עברה בהצלחה",
   "version.malware.pending": "ממתין לבדיקת VirusTotal",
   "version.malware.reports": "דוחות VirusTotal",
-  "version.schematic.sfbp-installation": "הורידו את קובץ ‎.sfbp‎, פתחו את ShroudForge World Editor, בחרו בייבוא blueprint ובחרו את הקובץ שהורדתם."
+  "version.blueprint.sfbp-installation": "הורידו את קובץ ‎.sfbp‎, פתחו את ShroudForge World Editor, בחרו בייבוא blueprint ובחרו את הקובץ שהורדתם."
 }

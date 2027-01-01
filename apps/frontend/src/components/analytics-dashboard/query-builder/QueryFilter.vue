@@ -325,7 +325,7 @@ const gameVersionTypeTabs = computed<TabsTab[]>(() => [
 const dependentProjectSearchProjectTypes: readonly ProjectType[] = [
 	'mod',
 	'modpack',
-	'schematic',
+	'blueprint',
 	'server',
 ]
 const dependentProjectInitialSearchLimit = 100

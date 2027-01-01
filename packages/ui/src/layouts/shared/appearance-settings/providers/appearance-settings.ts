@@ -82,7 +82,7 @@ const layoutPreferenceKeys: Record<
 > = {
 	mod: 'mods',
 	modpack: 'modpacks',
-	schematic: 'mods',
+	blueprint: 'mods',
 	server: 'servers',
 	user: 'users',
 }

@@ -1018,8 +1018,8 @@ async fn project_create_inner(
 			components: exp::ProjectSerial {
 				enshrouded_mod: (project_create_data.project_type == "mod")
 					.then_some(exp::enshrouded::ModProject {}),
-				schematic: (project_create_data.project_type == "schematic")
-					.then_some(exp::enshrouded::SchematicProject {}),
+				blueprint: (project_create_data.project_type == "blueprint")
+					.then_some(exp::enshrouded::BlueprintProject {}),
 				modpack: (project_create_data.project_type == "modpack")
 					.then_some(exp::enshrouded::ModpackProject {}),
 				..exp::ProjectSerial::default()
@@ -1211,7 +1211,7 @@ async fn create_initial_version(
 		&version_data.fields,
 		&loader_fields,
 		&mut loader_field_enum_values,
-		project_type == "schematic",
+		project_type == "blueprint",
 	)?;
 
 	let dependencies = version_data

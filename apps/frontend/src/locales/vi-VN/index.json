@@ -583,7 +583,7 @@
   "landing.heading.the-place-for-enshrouded": "Nơi dành cho {content} Enshrouded",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "{title} đã được cập nhật!",
   "landing.notifications.heading": "Thông báo",
@@ -1154,5 +1154,5 @@
   "version.malware.passed": "Đã vượt qua kiểm tra bằng VirusTotal",
   "version.malware.pending": "Đang chờ kiểm tra bằng VirusTotal",
   "version.malware.reports": "Báo cáo VirusTotal",
-  "version.schematic.sfbp-installation": "Tải tệp .sfbp xuống, mở ShroudForge World Editor, chọn Nhập blueprint rồi chọn tệp vừa tải xuống."
+  "version.blueprint.sfbp-installation": "Tải tệp .sfbp xuống, mở ShroudForge World Editor, chọn Nhập blueprint rồi chọn tệp vừa tải xuống."
 }

@@ -14,7 +14,7 @@ const VERSIONS: VersionEntry[] = [
 		date: dayjs('2026-09-20T00:00:00.000Z'),
 		product: 'web',
 		body: `## Added
-- Added ShroudEdit support for Enshrouded mods, schematics, modpacks, and community servers.
+- Added ShroudEdit support for Enshrouded mods, blueprints, modpacks, and community servers.
 - Added Shroudtopia and Shroudforge loader metadata.
 - Added Enshrouded dedicated-server status and access information.`,
 	},

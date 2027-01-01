@@ -559,7 +559,7 @@
   "landing.heading.the-place-for-enshrouded": "Tempat untuk {content} Enshrouded",
   "landing.heading.the-place-for-enshrouded.modpacks": "modpacks",
   "landing.heading.the-place-for-enshrouded.mods": "mods",
-  "landing.heading.the-place-for-enshrouded.schematics": "schematics",
+  "landing.heading.the-place-for-enshrouded.blueprints": "blueprints",
   "landing.heading.the-place-for-enshrouded.servers": "servers",
   "landing.notifications.has-been-updated": "{title} telah dikemas kini!",
   "landing.notifications.heading": "Pemberitahuan",
@@ -1153,5 +1153,5 @@
   "version.malware.reports": "Laporan VirusTotal",
   "version.supplementary-resources.copy-hash-sha1": "Salin SHA-1",
   "create-project-version.sfbp.metadata-description": "Fail .sfbp dimuat naik tanpa perubahan. Butiran ini menerangkan blueprint daripada ShroudForge World Editor di ShroudEdit.",
-  "version.schematic.sfbp-installation": "Muat turun fail .sfbp, buka ShroudForge World Editor, pilih Import blueprint dan pilih fail yang dimuat turun."
+  "version.blueprint.sfbp-installation": "Muat turun fail .sfbp, buka ShroudForge World Editor, pilih Import blueprint dan pilih fail yang dimuat turun."
 }

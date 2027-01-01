@@ -192,12 +192,12 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 			primary_file: fileParts[0],
 			environment: draftVersion.environment,
 			loaders: draftVersion.loaders,
-			schematic_format_version: draftVersion.schematic_format_version,
+			blueprint_format_version: draftVersion.blueprint_format_version,
 			world_editor_version: draftVersion.world_editor_version,
-			schematic_width: draftVersion.schematic_width,
-			schematic_height: draftVersion.schematic_height,
-			schematic_depth: draftVersion.schematic_depth,
-			schematic_installation: draftVersion.schematic_installation,
+			blueprint_width: draftVersion.blueprint_width,
+			blueprint_height: draftVersion.blueprint_height,
+			blueprint_depth: draftVersion.blueprint_depth,
+			blueprint_installation: draftVersion.blueprint_installation,
 		}
 
 		if (projectType === 'modpack') {

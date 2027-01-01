@@ -153,7 +153,7 @@
   "project-type.all": "ทั้งหมด",
   "project-type.mod.category": "mods",
   "project-type.modpack.category": "modpacks",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.category": "servers",
   "project.about.compatibility.platforms": "แพลตฟอร์ม",
   "project.about.creators.title": "ผู้สร้าง",

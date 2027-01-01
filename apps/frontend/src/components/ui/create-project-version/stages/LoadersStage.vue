@@ -109,7 +109,7 @@ const availableLoaders = computed(() => {
 		return loaders.value.filter((loader) => loader.name === 'shroudforge')
 	}
 
-	if (!['mod', 'schematic', 'project'].includes(projectType.value)) return []
+	if (!['mod', 'blueprint', 'project'].includes(projectType.value)) return []
 
 	return loaders.value.filter((loader) =>
 		loader.supported_project_types.includes(projectType.value),

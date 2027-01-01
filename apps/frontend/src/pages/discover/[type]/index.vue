@@ -106,7 +106,7 @@ const resultsDisplayMode = computed<DisplayMode>(() =>
 const layoutPreferenceKeys = {
 	mod: 'mods',
 	modpack: 'modpacks',
-	schematic: 'mods',
+	blueprint: 'mods',
 	server: 'servers',
 	user: 'users',
 } as const satisfies Partial<Record<DisplayLocation, keyof Labrinth.Users.v3.LayoutPreferences>>

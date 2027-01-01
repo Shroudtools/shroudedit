@@ -18,9 +18,9 @@ const selectableProjectTypes = [
 		type: 'mods',
 	},
 	{
-		label: formatMessage(commonProjectTypeCategoryMessages.schematic),
-		href: `/discover/schematics`,
-		type: 'schematics',
+		label: formatMessage(commonProjectTypeCategoryMessages.blueprint),
+		href: `/discover/blueprints`,
+		type: 'blueprints',
 	},
 	{
 		label: formatMessage(commonProjectTypeCategoryMessages.modpack),

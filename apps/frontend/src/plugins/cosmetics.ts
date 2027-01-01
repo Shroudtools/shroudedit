@@ -2,7 +2,7 @@ import type { DarkTheme } from './theme/index.ts'
 
 export type DisplayMode = 'list' | 'gallery' | 'grid'
 
-export type DisplayLocation = 'mod' | 'modpack' | 'schematic' | 'server' | 'user' | 'collection'
+export type DisplayLocation = 'mod' | 'modpack' | 'blueprint' | 'server' | 'user' | 'collection'
 
 export interface Cosmetics {
 	rightSearchLayout: boolean
@@ -28,7 +28,7 @@ function createDefaultCosmetics(): Cosmetics {
 		searchDisplayMode: {
 			mod: 'list',
 			modpack: 'list',
-			schematic: 'gallery',
+			blueprint: 'gallery',
 			server: 'list',
 			user: 'list',
 			collection: 'list',

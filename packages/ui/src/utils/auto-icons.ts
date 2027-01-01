@@ -44,7 +44,7 @@ import {
 export const PROJECT_TYPE_ICONS: Record<ProjectType, Component> = {
 	mod: BoxIcon,
 	modpack: PackageOpenIcon,
-	schematic: WorldgenIcon,
+	blueprint: WorldgenIcon,
 	project: BoxIcon,
 	server: ServerIcon,
 }

@@ -943,7 +943,7 @@
   "project-type.project.capital": "{count}個のプロジェクト",
   "project-type.project.category": "プロジェクト",
   "project-type.project.lowercase": "{count}個のプロジェクト",
-  "project-type.schematic.category": "schematics",
+  "project-type.blueprint.category": "blueprints",
   "project-type.server.capital": "{count, plural,one {台のサーバー}other {台のサーバー}}",
   "project-type.server.category": "servers",
   "project-type.server.lowercase": "{count, plural,one {台のサーバー}other {台のサーバー}}",
