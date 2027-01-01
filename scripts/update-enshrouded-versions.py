@@ -56,14 +56,15 @@ def run_steamcmd() -> str:
 			timeout=900,
 		)
 		steam_output = result.stdout + result.stderr
-		public_branch = re.search(
+		build_match = None
+		for public_branch in re.finditer(
 			r'"public"\s*\{([^{}]*)\}', steam_output, re.IGNORECASE | re.DOTALL
-		)
-		build_match = (
-			re.search(r'"buildid"\s+"(\d+)"', public_branch.group(1), re.IGNORECASE)
-			if public_branch
-			else None
-		)
+		):
+			build_match = re.search(
+				r'"buildid"\s+"(\d+)"', public_branch.group(1), re.IGNORECASE
+			)
+			if build_match:
+				break
 		if build_match:
 			break
 		print(
