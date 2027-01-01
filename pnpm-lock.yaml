@@ -204,7 +204,7 @@ importers:
         specifier: ^10.2.7
         version: 10.5.0
       nuxt:
-        specifier: 3.21.11
+        specifier: '=3.21.11'
         version: 3.21.11(@oxc-project/types@0.143.0)(@parcel/watcher@2.5.6)(@types/node@24.12.2)(@vue/compiler-sfc@3.5.46)(acorn@8.19.0)(bare-buffer@3.7.4)(cac@6.7.14)(confbox@0.3.2)(db0@0.3.4)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.1)(ioredis@5.9.2)(lightningcss@1.33.0)(magicast@0.5.5)(optionator@0.9.4)(rolldown@1.0.0-rc.12(@emnapi/core@1.8.1)(@emnapi/runtime@1.11.3))(rollup-plugin-visualizer@7.3.0(rolldown@1.0.0-rc.12(@emnapi/core@1.8.1)(@emnapi/runtime@1.11.3))(rollup@4.69.3))(rollup@4.69.3)(sass@1.97.3)(srvx@0.11.22)(terser@5.51.4)(typescript@5.9.3)(vite@8.0.3(@emnapi/core@1.8.1)(@emnapi/runtime@1.11.3)(@types/node@24.12.2)(esbuild@0.28.2)(jiti@1.21.7)(sass@1.97.3)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@2.2.12(typescript@5.9.3))(xml2js@0.6.2)(yaml@2.9.1)
       postcss:
         specifier: ^8.4.39
