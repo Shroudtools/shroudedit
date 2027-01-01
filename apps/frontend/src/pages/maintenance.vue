@@ -42,12 +42,6 @@ import { defineMessages, useVIntl } from '@shroudedit/ui'
 
 import { setResponseStatus, useRequestEvent } from '#app'
 
-const config = useRuntimeConfig()
-
-if (!config.public.maintenanceMode) {
-	throw createError({ statusCode: 404, statusMessage: 'Page not found' })
-}
-
 const requestEvent = useRequestEvent()
 if (requestEvent) setResponseStatus(requestEvent, 503)
 
