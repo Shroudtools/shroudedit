@@ -267,8 +267,8 @@ const formatRelativeTime = useRelativeTime()
 const { formatMessage } = useVIntl()
 const { labrinth } = injectShroudEditClient()
 
-const searchQuery = ref('Auto Loot')
-const sortType = ref('relevance')
+const searchQuery = ref('')
+const sortType = ref('downloads')
 const sortOptions = ['relevance', 'downloads', 'follows', 'updated', 'newest']
 
 const PROJECT_COUNT = 100000
