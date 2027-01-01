@@ -116,8 +116,11 @@ export function getVersionGroupsForDisplay(
 	)
 	const projectVersionsGrouped = groupVersions(releaseVersions, true)
 
-	const releaseVersionsAsRanges: VersionDisplayGroup[] = projectVersionsGrouped.map(
-		({ major, minor }) => {
+	const releaseVersionsAsRanges: VersionDisplayGroup[] = [
+		...releaseVersions
+			.filter((version) => /^[0-9]+(?:\.[0-9]+){3}$/.test(version))
+			.map((version) => ({ label: version, versions: [version] })),
+		...projectVersionsGrouped.map(({ major, minor }) => {
 			const versions = minor.map((minorVersion) =>
 				formatEnshroudedMinorVersion(major, minorVersion),
 			)
@@ -136,8 +139,8 @@ export function getVersionGroupsForDisplay(
 				label: `${formatEnshroudedMinorVersion(major, minor[0])}–${formatEnshroudedMinorVersion(major, minor[minor.length - 1])}`,
 				versions,
 			}
-		},
-	)
+		}),
+	]
 
 	const legacyVersionsAsRanges = groupConsecutiveIndices(
 		inputVersions.filter((projVer) => allLegacy.some((gameVer) => gameVer.version === projVer)),
