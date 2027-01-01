@@ -42,9 +42,6 @@ UPDATE loader_fields
 SET field = replace(field, 'schematic', 'blueprint')
 WHERE field LIKE '%schematic%';
 
-DELETE FROM loaders_project_types_games
-WHERE project_type_id = (SELECT id FROM project_types WHERE name = 'schematic');
-
 DELETE FROM loaders_project_types
 WHERE joining_project_type_id = (SELECT id FROM project_types WHERE name = 'schematic');
 
