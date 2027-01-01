@@ -36,7 +36,6 @@ jobs:
       CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
       CF_ZONE_ID: b9410e2dfd320e35223fe41861129f9e
       MAINTENANCE_MODE: ${{ inputs.mode }}
-      ADMIN_IPS: ${{ inputs.admin_ips }}
     steps:
       - name: Check out the selected branch
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -55,10 +54,6 @@ jobs:
             echo "Select a version branch such as 1.0.0 for the production frontend." >&2
             exit 1
           fi
-          if [[ "$MAINTENANCE_MODE" == 'enable' && -z "${ADMIN_IPS//[[:space:],]/}" ]]; then
-            echo "Enter at least one administrator IP address or CIDR when enabling maintenance." >&2
-            exit 1
-          fi
 
       - name: Normalize administrator IP addresses
         if: inputs.mode == 'enable'
@@ -71,7 +66,10 @@ jobs:
           import os
           import re
 
-          values = re.split(r'[\s,]+', os.environ['ADMIN_IPS'].strip())
+          with open(os.environ['GITHUB_EVENT_PATH'], encoding='utf-8') as event_file:
+            raw_ips = json.load(event_file).get('inputs', {}).get('admin_ips', '')
+          print(f'::add-mask::{raw_ips}')
+          values = re.split(r'[\s,]+', raw_ips.strip())
           addresses = []
           for value in filter(None, values):
             try:
@@ -81,12 +79,19 @@ jobs:
             if address not in addresses:
               addresses.append(address)
 
+          if not addresses:
+            raise SystemExit('Enter at least one administrator IP address or CIDR when enabling maintenance.')
+
+          for address in addresses:
+            print(f'::add-mask::{address}')
+          print(f'::add-mask::{",".join(addresses)}')
           with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as output:
             output.write(f'addresses={json.dumps(addresses)}\n')
           PY
 
       - name: Create or extend Cloudflare administrator IP list
         if: inputs.mode == 'enable'
+        id: administrators
         shell: bash
         env:
           REQUESTED_IPS: ${{ steps.ips.outputs.addresses }}
@@ -142,15 +147,16 @@ jobs:
             fi
           fi
 
-      - name: Upload Cloudflare maintenance snippet
-        shell: bash
-        run: |
-          response="$(curl --fail-with-body --silent --show-error -X PUT \
+          items_response="$(curl --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $CF_API_TOKEN" \
-            -F 'files=@.github/cloudflare/maintenance.js' \
-            -F 'metadata={"main_module":"maintenance.js"}' \
-            "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/snippets/production_maintenance")"
-          jq -e '.success == true' <<< "$response" >/dev/null
+            "$api/accounts/$CF_ACCOUNT_ID/rules/lists/$list_id/items")"
+          jq -e '.success == true' <<< "$items_response" >/dev/null
+          while IFS= read -r address; do
+            printf '::add-mask::%s\n' "$address"
+          done < <(jq -r '.result[]?.ip' <<< "$items_response")
+          all_ips="$(jq -r '[.result[]?.ip] | join(",")' <<< "$items_response")"
+          printf 'all_ips=%s\n' "$all_ips" >> "$GITHUB_OUTPUT"
+          printf '::add-mask::%s\n' "$all_ips"
 
       - name: Set production version
         run: printf '%s\n' "$GITHUB_REF_NAME" > VERSION
@@ -235,27 +241,54 @@ jobs:
             https://api.cloudflare.com/client/v4/zones/b9410e2dfd320e35223fe41861129f9e/purge_cache)"
           jq -e '.success == true' <<< "$response" >/dev/null
 
-      - name: Enable or disable the Cloudflare maintenance rule
-        shell: bash
+      - name: Deploy Cloudflare maintenance gateway
+        if: inputs.mode == 'enable'
+        uses: cloudflare/wrangler-action@ebbaa1584979971c8614a24965b4405ff95890e0 # v4.0.0
+        with:
+          apiToken: ${{ secrets.CF_API_TOKEN }}
+          accountId: ${{ secrets.CF_ACCOUNT_ID }}
+          workingDirectory: ./apps/frontend
+          packageManager: pnpm
+          wranglerVersion: '4.112.0'
+          command: deploy --config ../../.github/cloudflare/wrangler.jsonc
+
+      - name: Set maintenance gateway administrator IP list
+        if: inputs.mode == 'enable'
+        working-directory: ./apps/frontend
         env:
-          REQUESTED_IPS: ${{ steps.ips.outputs.addresses || '[]' }}
+          ADMIN_IPS: ${{ steps.administrators.outputs.all_ips }}
+        shell: bash
         run: |
-          api="https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/snippets/snippet_rules"
-          existing="$(curl --fail-with-body --silent --show-error \
+          printf '%s' "$ADMIN_IPS" | pnpm exec wrangler secret put ADMIN_IPS --config ../../.github/cloudflare/wrangler.jsonc
+
+      - name: Enable or disable the Cloudflare maintenance route
+        shell: bash
+        run: |
+          api="https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/workers/routes"
+          routes="$(curl --fail-with-body --silent --show-error \
             -H "Authorization: Bearer $CF_API_TOKEN" "$api")"
-          jq -e '.success == true' <<< "$existing" >/dev/null
-          enabled=false
+          jq -e '.success == true' <<< "$routes" >/dev/null
+          route_id="$(jq -r '[.result[] | select(.pattern == "shroudedit.com/*" and .script == "frontend-maintenance-gateway") | .id] | first // empty' <<< "$routes")"
+          conflicting_route="$(jq -r '[.result[] | select(.pattern == "shroudedit.com/*" and .script != "frontend-maintenance-gateway") | .script] | first // empty' <<< "$routes")"
+
           if [[ "$MAINTENANCE_MODE" == 'enable' ]]; then
-            enabled=true
+            if [[ -n "$conflicting_route" ]]; then
+              echo "The shroudedit.com/* route is already assigned to another Worker: $conflicting_route" >&2
+              exit 1
+            fi
+            if [[ -z "$route_id" ]]; then
+              response="$(curl --fail-with-body --silent --show-error -X POST \
+                -H "Authorization: Bearer $CF_API_TOKEN" \
+                -H 'Content-Type: application/json' \
+                --data '{"pattern":"shroudedit.com/*","script":"frontend-maintenance-gateway"}' \
+                "$api")"
+              jq -e '.success == true' <<< "$response" >/dev/null
+            fi
+          elif [[ -n "$route_id" ]]; then
+            response="$(curl --fail-with-body --silent --show-error -X DELETE \
+              -H "Authorization: Bearer $CF_API_TOKEN" \
+              "$api/$route_id")"
+            jq -e '.success == true' <<< "$response" >/dev/null
           fi
-          rules="$(jq --argjson enabled "$enabled" \
-            '(.result.rules // .result // []) | map(select(.snippet_name != "production_maintenance")) + [{"description":"Serve the existing ShroudEdit maintenance page while allowing administrator IPs through","enabled":$enabled,"expression":"(http.host eq \"shroudedit.com\" or http.host eq \"www.shroudedit.com\") and (not ip.src in $maintenance_admin_ips) and http.request.uri.path ne \"/maintenance\" and not starts_with(http.request.uri.path, \"/_nuxt/\")","snippet_name":"production_maintenance"}]' \
-            <<< "$existing")"
-          payload="$(jq -n --argjson rules "$rules" '{rules: $rules}')"
-          response="$(curl --fail-with-body --silent --show-error -X PUT \
-            -H "Authorization: Bearer $CF_API_TOKEN" \
-            -H 'Content-Type: application/json' \
-            --data "$payload" "$api")"
-          jq -e '.success == true' <<< "$response" >/dev/null
-          printf 'Mode: `%s`\n\nAdministrator IPs provided: `%s`\n' \
-            "$MAINTENANCE_MODE" "$(jq -r 'length' <<< "$REQUESTED_IPS")" >> "$GITHUB_STEP_SUMMARY"
+
+          printf 'Mode: `%s`\n' "$MAINTENANCE_MODE" >> "$GITHUB_STEP_SUMMARY"

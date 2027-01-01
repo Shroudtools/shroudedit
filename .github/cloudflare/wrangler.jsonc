@@ -1,0 +1,6 @@
+{
+	"name": "frontend-maintenance-gateway",
+	"main": "./maintenance.js",
+	"compatibility_date": "2026-08-05",
+	"workers_dev": false
+}
