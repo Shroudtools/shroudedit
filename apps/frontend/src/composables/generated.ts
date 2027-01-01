@@ -49,6 +49,8 @@ const ENSHROUDED_GAME_VERSIONS = new Set([
 	'1.0.2.2',
 	'1.0.2.3',
 	'1.0.2.4',
+	'1.0.2.5',
+
 ])
 
 const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
