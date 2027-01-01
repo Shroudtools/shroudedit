@@ -64,7 +64,8 @@ jobs:
             exit 0
           fi
           git push origin HEAD:automation/enshrouded-game-versions
-          if ! gh pr view automation/enshrouded-game-versions --repo "$REPOSITORY" >/dev/null 2>&1; then
+          pr_number=$(gh pr list --repo "$REPOSITORY" --head automation/enshrouded-game-versions --base "$BASE_REF" --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ -z "$pr_number" ]; then
             gh pr create \
               --repo "$REPOSITORY" \
               --head automation/enshrouded-game-versions \
