@@ -56,11 +56,13 @@ jobs:
         shell: bash
         run: |
           git add apps/labrinth/migrations apps/frontend/src/composables/generated.ts
-          if git diff --cached --quiet; then
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Enshrouded game versions"
+          fi
+          if git diff --quiet "origin/$BASE_REF"...HEAD; then
             echo "No new game versions to propose."
             exit 0
           fi
-          git commit -m "chore: update Enshrouded game versions"
           git push origin HEAD:automation/enshrouded-game-versions
           if ! gh pr view automation/enshrouded-game-versions --repo "$REPOSITORY" >/dev/null 2>&1; then
             gh pr create \
