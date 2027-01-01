@@ -46,8 +46,10 @@ def run_steamcmd() -> str:
 		text=True,
 		timeout=900,
 	)
-	output = result.stdout + result.stderr
-	public_branch = re.search(r'"public"\s*\{([^{}]*)\}', output, re.IGNORECASE | re.DOTALL)
+	steam_output = result.stdout + result.stderr
+	public_branch = re.search(
+		r'"public"\s*\{([^{}]*)\}', steam_output, re.IGNORECASE | re.DOTALL
+	)
 	build_match = (
 		re.search(r'"buildid"\s+"(\d+)"', public_branch.group(1), re.IGNORECASE)
 		if public_branch
@@ -58,9 +60,9 @@ def run_steamcmd() -> str:
 	print(f"SteamCMD found Enshrouded Dedicated Server build {build_match.group(1)}")
 	github_output = os.environ.get("GITHUB_OUTPUT")
 	if github_output:
-		with open(github_output, "a", encoding="utf-8") as output:
-			output.write(f"steam_build_id={build_match.group(1)}\n")
-	print(output[-4000:])
+		with open(github_output, "a", encoding="utf-8") as github_output_file:
+			github_output_file.write(f"steam_build_id={build_match.group(1)}\n")
+	print(steam_output[-4000:])
 	return build_match.group(1)
 
 
