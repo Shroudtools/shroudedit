@@ -1,4 +1,4 @@
-name: Update: Enshrouded game versions
+name: "Update: Enshrouded game versions"
 
 on:
   schedule:
