@@ -117,12 +117,16 @@ impl TemporaryDatabase {
 			.await
 			.map(PgPool::from)
 			.expect("Connection to database failed");
+		let mut main_connection = main_pool
+			.acquire()
+			.await
+			.expect("Connection to database failed");
 
 		loop {
 			// Try to acquire an advisory lock
 			let lock_acquired: bool =
 				sqlx::query_scalar("SELECT pg_try_advisory_lock(1)")
-					.fetch_one(&main_pool)
+					.fetch_one(&mut *main_connection)
 					.await
 					.unwrap();
 
@@ -132,11 +136,11 @@ impl TemporaryDatabase {
 				let db_exists: Option<i32> = sqlx::query_scalar(&format!(
 					"SELECT 1 FROM pg_database WHERE datname = '{TEMPLATE_DATABASE_NAME}'"
 				))
-				.fetch_optional(&main_pool)
+				.fetch_optional(&mut *main_connection)
 				.await
 				.unwrap();
 				if db_exists.is_none() {
-					create_template_database(&main_pool).await;
+					create_template_database(&mut main_connection).await;
 				}
 
 				// Switch to template
@@ -216,16 +220,17 @@ impl TemporaryDatabase {
 				);
 
 				sqlx::raw_sql(&create_db_query)
-					.execute(&main_pool)
+					.execute(&mut *main_connection)
 					.await
 					.expect("Database creation failed");
 
 				// Release the advisory lock
 				sqlx::query_scalar!("SELECT pg_advisory_unlock(1)")
-					.fetch_one(&main_pool)
+					.fetch_one(&mut *main_connection)
 					.await
 					.unwrap();
 
+				drop(main_connection);
 				main_pool.close().await;
 				break;
 			}
@@ -267,10 +272,12 @@ impl TemporaryDatabase {
 	}
 }
 
-async fn create_template_database(pool: &PgPool) {
+async fn create_template_database(
+	connection: &mut sqlx::pool::PoolConnection<sqlx::Postgres>,
+) {
 	let create_db_query = format!("CREATE DATABASE {TEMPLATE_DATABASE_NAME}");
 	sqlx::raw_sql(&create_db_query)
-		.execute(pool)
+		.execute(&mut **connection)
 		.await
 		.expect("Database creation failed");
 }
