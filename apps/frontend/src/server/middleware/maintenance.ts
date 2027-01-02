@@ -9,7 +9,8 @@ export default defineEventHandler(async (event) => {
 	const url = getRequestURL(event)
 	const isLegalPath = url.pathname === '/legal' || url.pathname.startsWith('/legal/')
 	const isCdnDownload = url.hostname === 'cdn.shroudedit.com' && url.pathname.startsWith('/data/')
-	if (isCdnDownload || url.pathname.startsWith('/_nuxt/')) return
+	const isEmailTemplate = url.pathname.startsWith('/_internal/templates/email/')
+	if (isCdnDownload || isEmailTemplate || url.pathname.startsWith('/_nuxt/')) return
 
 	setResponseHeader(event, 'Cache-Control', 'private, no-store')
 	const clientIp = getRequestHeader(event, 'cf-connecting-ip') ?? ''
