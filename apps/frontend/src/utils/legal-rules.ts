@@ -148,7 +148,7 @@ export const contentRuleMessages = defineMessages({
 	blueprintsBody: {
 		id: 'legal.rules.blueprints.body',
 		defaultMessage:
-			'New <code>.sfbp</code> uploads must be genuine <blueprint>Blueprints</blueprint> in JSON format 8 and match the supported Blueprint schema. Select ShroudForge, EML or Shroudtopia as applicable and exactly one supported game version. Published format version and dimensions must match the file.',
+			'New <code>.sfbp</code> uploads must be genuine <blueprint>Blueprints</blueprint> in JSON format 8 and match the supported Blueprint schema. Select only ShroudForge and exactly one supported game version. Published format version and dimensions must match the file.',
 	},
 	kilnBlueprintsTitle: {
 		id: 'legal.rules.kiln-blueprints.title',

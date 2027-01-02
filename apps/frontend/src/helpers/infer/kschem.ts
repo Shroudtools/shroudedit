@@ -58,12 +58,13 @@ export async function inferKschemMetadata(
 		if (decoded !== expected) throw new Error('The kschem cells do not match its dimensions.')
 	}
 	return {
+		loaders: ['kiln'],
 		blueprint_format_version: 1,
 		blueprint_width: dimensions[0],
 		blueprint_height: dimensions[1],
 		blueprint_depth: dimensions[2],
 		project_name: typeof value.name === 'string' ? value.name : undefined,
 		changelog: typeof value.description === 'string' ? value.description : undefined,
-		package_fields: ['changelog'],
+		package_fields: ['loaders', 'changelog'],
 	}
 }

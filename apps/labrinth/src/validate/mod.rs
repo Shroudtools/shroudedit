@@ -65,7 +65,7 @@ const PACKAGE_VALIDATORS: &[PackageValidatorRegistration] = &[
 		build: kiln::package_validator,
 	},
 	PackageValidatorRegistration {
-		loaders: &["shroudforge", "eml", "shroudtopia"],
+		loaders: &["shroudforge"],
 		build: blueprint::package_validator,
 	},
 	PackageValidatorRegistration {

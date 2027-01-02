@@ -720,7 +720,7 @@ export function createManageVersionContext(
 			acceptedFiles.forEach((file, index) => {
 				if (index !== primaryFileIndex) addedFiles.push({ file })
 			})
-			if (primaryFileIndex !== null && activePackageValidator.value) await preparePackageMetadata()
+			if (primaryFileIndex !== null) await preparePackageMetadata()
 			if (filesToAdd.value !== addedFiles) return
 
 			if (
@@ -738,21 +738,19 @@ export function createManageVersionContext(
 
 	async function replacePrimaryFile(file: File) {
 		if (!editingVersion.value && isFileWithinSizeLimit(file)) {
-			const packageWasPrepared = Boolean(inferredVersionData.value)
 			filesToAdd.value[0] = { file }
-			if (packageWasPrepared || activePackageValidator.value) await preparePackageMetadata()
+			await preparePackageMetadata()
 		}
 	}
 
 	async function swapPrimaryFile(index: number) {
 		const files = filesToAdd.value
 		if (index <= 0 || index >= files.length || editingVersion.value) return
-		const packageWasPrepared = Boolean(inferredVersionData.value)
 
 		files[0].fileType = 'unknown'
 		files[index].fileType = 'unknown'
 		;[files[0], files[index]] = [files[index], files[0]]
-		if (packageWasPrepared || activePackageValidator.value) await preparePackageMetadata()
+		await preparePackageMetadata()
 	}
 
 	async function inferEnvironmentFromVersions(
@@ -778,14 +776,14 @@ export function createManageVersionContext(
 	async function setInferredVersionData(
 		file: File,
 		project: Labrinth.Projects.v2.Project,
+		validator: Labrinth.Tags.v2.PackageValidator,
 	): Promise<InferredVersionInfo> {
-		const validator = activePackageValidator.value
-		if (!validator) return {}
 		const inferred = await inferVersionInfo(file, validator, false)
 		inferred.loaders = inferred.loaders?.filter((loader) =>
 			PROJECT_TYPE_LOADERS.mod.includes(loader),
 		)
 		if (
+			projectType.value !== 'blueprint' &&
 			inferred.loaders?.length &&
 			!draftVersion.value.loaders.includes('kiln') &&
 			validator.id !== 'kiln-mod' &&
@@ -975,14 +973,25 @@ export function createManageVersionContext(
 		packageValidationErrors.value = []
 		publicationDecisions.value = {}
 
-		const validator = activePackageValidator.value
+		const validator =
+			projectType.value === 'blueprint'
+				? packageValidatorLoaders.value
+						.flatMap((loader) => loader.package_validators ?? [])
+						.find(
+							(rule) =>
+								rule.project_type === 'blueprint' &&
+								rule.file_extensions.some((extension) =>
+									primaryFileData.name.toLowerCase().endsWith(`.${extension.toLowerCase()}`),
+								),
+						)
+				: activePackageValidator.value
 		if (!validator) {
 			applyInferredMetadata({})
 			return
 		}
 		const operation = beginPackageOperation()
 		try {
-			const inferredData = await setInferredVersionData(primaryFileData, projectV2.value)
+			const inferredData = await setInferredVersionData(primaryFileData, projectV2.value, validator)
 			if (!operation.isCurrent()) return
 			applyInferredMetadata(inferredData)
 		} catch (error) {

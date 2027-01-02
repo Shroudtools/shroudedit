@@ -25,8 +25,6 @@ pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	}
 }
 
-const SUPPORTED_LOADERS: &[&str] = &["shroudtopia", "shroudforge", "eml"];
-
 fn invalid(message: impl Into<String>) -> ValidationError {
 	ValidationError::InvalidInput(Cow::Owned(message.into()))
 }
@@ -65,14 +63,8 @@ pub async fn validate_file(
 	loaders: Vec<Loader>,
 	fields: Vec<VersionField>,
 ) -> Result<ValidationResult, ValidationError> {
-	if loaders.is_empty()
-		|| loaders
-			.iter()
-			.any(|loader| !SUPPORTED_LOADERS.contains(&loader.0.as_str()))
-	{
-		return Err(invalid(
-			"SFBP requires the shroudtopia, shroudforge, or eml loader",
-		));
+	if loaders.len() != 1 || loaders[0].0 != "shroudforge" {
+		return Err(invalid("sfbp requires only the `shroudforge` loader"));
 	}
 	if game_versions(&fields).is_none_or(|versions| versions.len() != 1) {
 		return Err(invalid(

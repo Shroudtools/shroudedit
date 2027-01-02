@@ -131,6 +131,13 @@ impl Loader {
 		self.supported_project_types
 			.iter()
 			.any(|supported| supported == project_type)
+			&& (project_type != "blueprint"
+				|| crate::validate::package_validators_for_loader(
+					&self.loader,
+					false,
+				)
+				.iter()
+				.any(|validator| validator.project_type == project_type))
 	}
 
 	pub async fn get_id<'a, E>(

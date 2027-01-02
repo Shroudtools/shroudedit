@@ -800,7 +800,7 @@
   "legal.rules.archives.title": "Sichere Modpack-Archive",
   "legal.rules.blueprint-rights.body": "Ein <blueprint>Blueprint</blueprint> darf keine Welt oder Assets enthalten, die der Uploader nicht weitergeben darf. Das gilt für alle unterstützten Blueprint-Formate.",
   "legal.rules.blueprint-rights.title": "Erlaubnis zur Weitergabe von Blueprints",
-  "legal.rules.blueprints.body": "Neue <code>.sfbp</code>-Uploads müssen echte <blueprint>Blueprints</blueprint> im JSON-Format 8 sein und dem unterstützten Blueprint-Schema entsprechen. Wähle je nach Kompatibilität ShroudForge, EML oder Shroudtopia sowie genau eine unterstützte Spielversion. Veröffentlichte Formatversion und Abmessungen müssen mit der Datei übereinstimmen.",
+  "legal.rules.blueprints.body": "Neue <code>.sfbp</code>-Uploads müssen echte <blueprint>Blueprints</blueprint> im JSON-Format 8 sein und dem unterstützten Blueprint-Schema entsprechen. Wähle ausschliesslich ShroudForge und genau eine unterstützte Spielversion. Veröffentlichte Formatversion und Abmessungen müssen mit der Datei übereinstimmen.",
   "legal.rules.blueprints.title": "ShroudForge-Blueprints (.sfbp)",
   "legal.rules.cheats.title": "Cheats & missbräuchliche Funktionen",
   "legal.rules.deception.body": "Inhalte dürfen keine andere Person nachahmen oder fälschlich Zustimmung, Urheberschaft oder Zugehörigkeit behaupten. Nutzer dürfen nicht über Art, Herkunft, Sicherheit oder Verhalten einer Datei oder eines Dienstes getäuscht werden.",
