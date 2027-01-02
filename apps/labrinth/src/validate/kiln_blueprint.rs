@@ -84,7 +84,7 @@ pub fn validate(data: &[u8]) -> Result<[i32; 3], String> {
 		return Err("unexpected data after kschem cell data".into());
 	}
 	let mut decoder = flate2::Decompress::new(false);
-	let mut output = [0; 65536];
+	let mut output = vec![0; 65536].into_boxed_slice();
 	loop {
 		let before = (decoder.total_in(), decoder.total_out());
 		let status = decoder

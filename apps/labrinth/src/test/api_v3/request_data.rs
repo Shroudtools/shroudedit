@@ -19,6 +19,14 @@ pub fn get_public_project_creation_data(
 	if let Some(modify_json) = modify_json {
 		json_patch::patch(&mut json_data, &modify_json).unwrap();
 	}
+	let version_jar = version_jar.map(|jar| {
+		jar.with_mod_manifest(
+			json_data["slug"].as_str().unwrap(),
+			json_data["initial_versions"][0]["version_number"]
+				.as_str()
+				.unwrap(),
+		)
+	});
 	let multipart_data =
 		get_public_creation_data_multipart(&json_data, version_jar.as_ref());
 	ProjectCreationRequestData {
@@ -30,6 +38,7 @@ pub fn get_public_project_creation_data(
 
 pub fn get_public_version_creation_data(
 	project_id: ProjectId,
+	project_slug: &str,
 	version_number: &str,
 	version_jar: TestFile,
 	ordering: Option<i32>,
@@ -46,6 +55,10 @@ pub fn get_public_version_creation_data(
 	if let Some(modify_json) = modify_json {
 		json_patch::patch(&mut json_data, &modify_json).unwrap();
 	}
+	let version_jar = version_jar.with_mod_manifest(
+		project_slug,
+		json_data["version_number"].as_str().unwrap(),
+	);
 
 	let multipart_data =
 		get_public_creation_data_multipart(&json_data, Some(&version_jar));

@@ -108,7 +108,7 @@ fn hash_entry(
 ) -> Result<(u64, String), String> {
 	let mut hash = Sha256::new();
 	let mut size = 0;
-	let mut buffer = [0; 65536];
+	let mut buffer = vec![0; 65536].into_boxed_slice();
 	loop {
 		let n = reader.read(&mut buffer).map_err(|e| e.to_string())?;
 		if n == 0 {
@@ -187,10 +187,10 @@ pub fn validate_package(
 	}
 	for (key, kind) in [("kiln", "kiln"), ("late", "native")] {
 		for id in pack["order"][key].as_array().into_iter().flatten() {
-			if !mods
+			if !(mods
 				.iter()
 				.any(|item| item["kind"] == kind && item["id"] == *id)
-				&& !(kind == "kiln" && pack["layer"]["id"] == *id)
+				|| kind == "kiln" && pack["layer"]["id"] == *id)
 			{
 				return Err(
 					"load order names a mod absent from the pack".into()
