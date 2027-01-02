@@ -21,6 +21,20 @@ const LOADER_FIELD_ENUMS_ID_NAMESPACE: &str = "loader_field_enums:v4";
 pub const LOADER_FIELD_ENUM_VALUES_NAMESPACE: &str =
 	"loader_field_enum_values:v4";
 
+/// Checks whether a loader field belongs to the selected project type.
+pub fn field_applies_to_project_type(field: &str, project_type: &str) -> bool {
+	match field {
+		"modpack_loaders" => project_type == "modpack",
+		"blueprint_format_version"
+		| "world_editor_version"
+		| "blueprint_width"
+		| "blueprint_height"
+		| "blueprint_depth"
+		| "blueprint_installation" => project_type == "blueprint",
+		_ => true,
+	}
+}
+
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct Game {
 	pub id: GameId,
@@ -933,9 +947,13 @@ impl VersionField {
 		// allow_many = false, multiple Bools => error
 		// multiple Arraybools => 1 VersionField of ArrayBool
 		allow_many: bool,
+		project_type: &str,
 	) -> Vec<VersionField> {
 		query_loader_fields
 			.iter()
+			.filter(|field| {
+				field_applies_to_project_type(&field.field, project_type)
+			})
 			.flat_map(|q| {
 				let Some(loader_field_type) = LoaderFieldType::build(
 					&q.field_type,

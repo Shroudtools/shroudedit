@@ -9,6 +9,7 @@ use crate::auth::get_user_from_headers;
 use crate::database;
 use crate::database::models::loader_fields::{
 	LoaderField, LoaderFieldEnumValue, VersionField,
+	field_applies_to_project_type,
 };
 use crate::database::models::version_item::{
 	DBLoaderVersion, DependencyBuilder,
@@ -550,16 +551,6 @@ pub async fn version_edit_helper(
 			.project_types
 			.iter()
 			.any(|kind| kind == "blueprint");
-		if !version_item
-			.project_types
-			.iter()
-			.any(|kind| kind == "modpack")
-			&& new_version.fields.contains_key("modpack_loaders")
-		{
-			return Err(ApiError::Request(eyre::eyre!(
-				"modpack loaders apply only to modpack projects"
-			)));
-		}
 		if managed_kiln_pack
 			&& new_version.loaders.as_ref().is_some_and(|loaders| {
 				!loaders.iter().any(|loader| loader.0 == "kiln")
@@ -818,7 +809,17 @@ pub async fn version_edit_helper(
 					&redis,
 				)
 				.await
-				.wrap_internal_err("fetching loader field from Redis")?;
+				.wrap_internal_err("fetching loader field from Redis")?
+				.into_iter()
+				.filter(|field| {
+					version_item.project_types.iter().any(|project_type| {
+						field_applies_to_project_type(
+							&field.field,
+							project_type,
+						)
+					})
+				})
+				.collect::<Vec<_>>();
 
 				let mut incompatible_loader_fields = version_fields_names
 					.iter()

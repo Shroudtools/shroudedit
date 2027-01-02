@@ -24,7 +24,7 @@ use std::cmp::Ordering;
 use std::collections::HashMap;
 use tracing::error;
 
-pub const VERSIONS_NAMESPACE: &str = "versions:v5";
+pub const VERSIONS_NAMESPACE: &str = "versions:v6";
 const VERSION_FILES_NAMESPACE: &str = "versions_files:v4";
 
 pub async fn cleanup_unused_attribution_files_and_groups(
@@ -1020,7 +1020,7 @@ impl DBVersion {
 
                                 files
                             },
-                            version_fields: VersionField::from_query_json(version_fields, &loader_fields, &loader_field_enum_values, false),
+							version_fields: VersionField::from_query_json(version_fields, &loader_fields, &loader_field_enum_values, false, &v.project_type),
                             loaders,
                             project_types: vec![v.project_type],
                             games,

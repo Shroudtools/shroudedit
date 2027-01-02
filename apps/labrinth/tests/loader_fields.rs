@@ -581,6 +581,7 @@ async fn get_available_loader_fields() {
 					"game_versions",
 					"environment",
 					"test_shroudforge_optional",
+					"modpack_loaders",
 					"blueprint_format_version",
 					"world_editor_version",
 					"blueprint_width",

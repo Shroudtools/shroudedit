@@ -228,28 +228,26 @@ pub async fn setup_search_projects(
 			USER_USER_PAT,
 		)
 		.await;
-	let modify_json = serde_json::from_value(json!([
-		{
-			"op": "add",
-			"path": "/dependencies",
-			"value": [
-				{
-					"project_id": project_1.id,
-					"dependency_type": "required"
-				}
-			]
-		}
-	]))
-	.unwrap();
-	api.add_public_version(
-		project_7.id,
-		"1.0.0",
-		TestFile::build_random_mod_zip(),
-		None,
-		Some(modify_json),
-		USER_USER_PAT,
-	)
-	.await;
+	let file = TestFile::build_random_mod_zip().with_mod_manifest_data(json!({
+		"id": project_7.slug.as_deref().unwrap().to_ascii_lowercase(),
+		"name": "Search dependency fixture",
+		"version": "1.0.0",
+		"dependencies": [{
+			"id": project_1.slug.as_deref().unwrap(),
+			"version": "*"
+		}]
+	}));
+	let response = api
+		.add_public_version(
+			project_7.id,
+			"1.0.0",
+			file,
+			None,
+			None,
+			USER_USER_PAT,
+		)
+		.await;
+	assert_status!(&response, StatusCode::OK);
 
 	// Forcibly reset the search index
 	let resp = api.reset_search_index().await;

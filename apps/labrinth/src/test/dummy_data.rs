@@ -53,6 +53,15 @@ impl TestFile {
 	/// Adds a publication manifest to legacy mod fixtures.
 	/// Existing manifests are preserved for validation and mismatch tests.
 	pub fn with_mod_manifest(&self, slug: &str, version: &str) -> Self {
+		self.with_mod_manifest_data(json!({
+			"id": slug.to_ascii_lowercase(),
+			"name": format!("Test Mod {slug}"),
+			"version": version,
+		}))
+	}
+
+	/// Adds the supplied manifest while preserving existing package manifests.
+	pub fn with_mod_manifest_data(&self, manifest: serde_json::Value) -> Self {
 		if matches!(self, Self::BasicZip | Self::BasicModpackRandom { .. }) {
 			return self.clone();
 		}
@@ -73,11 +82,6 @@ impl TestFile {
 				.compression_method(CompressionMethod::Stored),
 		)
 		.unwrap();
-		let manifest = json!({
-			"id": slug.to_ascii_lowercase(),
-			"name": format!("Test Mod {slug}"),
-			"version": version,
-		});
 		zip.write_all(manifest.to_string().as_bytes()).unwrap();
 		Self::BasicModRandom {
 			filename: self.filename(),

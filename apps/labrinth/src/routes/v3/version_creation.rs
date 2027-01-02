@@ -4,6 +4,7 @@ use crate::database::PgPool;
 use crate::database::PgTransaction;
 use crate::database::models::loader_fields::{
 	LoaderField, LoaderFieldEnumValue, VersionField,
+	field_applies_to_project_type,
 };
 use crate::database::models::notification_item::NotificationBuilder;
 use crate::database::models::version_item::{
@@ -46,15 +47,6 @@ use xredis::RedisPool;
 fn default_requested_status() -> VersionStatus {
 	VersionStatus::Listed
 }
-
-const BLUEPRINT_VERSION_FIELDS: [&str; 6] = [
-	"blueprint_format_version",
-	"world_editor_version",
-	"blueprint_width",
-	"blueprint_height",
-	"blueprint_depth",
-	"blueprint_installation",
-];
 
 #[derive(Serialize, Deserialize, Validate, Clone)]
 pub struct InitialVersionData {
@@ -1564,11 +1556,7 @@ pub fn try_create_version_fields(
 	let applicable_loader_fields = loader_fields
 		.iter()
 		.filter(|loader_field| {
-			(project_type == "blueprint"
-				|| !BLUEPRINT_VERSION_FIELDS
-					.contains(&loader_field.field.as_str()))
-				&& (project_type == "modpack"
-					|| loader_field.field != "modpack_loaders")
+			field_applies_to_project_type(&loader_field.field, project_type)
 		})
 		.cloned()
 		.collect::<Vec<_>>();
