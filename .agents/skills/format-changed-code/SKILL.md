@@ -7,7 +7,7 @@ description: Write, change, fix, and refactor ShroudEdit code in the formatting 
 
 ## Before writing code
 
-Read the affected project's instructions and inspect its existing code style. Follow `.github/workflows/turbo-ci.yml` and the package's `package.json` to identify the actual tools. Read the applicable `eslint.config.mjs`, its shared configuration, the referenced Prettier configuration, and `.editorconfig`. For Rust, also read `rust-toolchain.toml` and `rustfmt.toml`.
+Read the affected project's instructions and inspect its existing code style. Follow the affected checks and build workflows and the package's `package.json` to identify the actual tools. Start with `.github/workflows/turbo-ci.yml`. For Labrinth build failures, also inspect `.github/workflows/labrinth-build.yml`. Read the applicable `eslint.config.mjs`, its shared configuration, the referenced Prettier configuration, and `.editorconfig`. For Rust, also read `rust-toolchain.toml` and `rustfmt.toml`.
 
 Check `git status --short`. Keep an explicit list of files edited for this task and preserve existing user changes.
 
@@ -35,6 +35,8 @@ rustfmt --config-path rustfmt.toml --config skip_children=true apps/labrinth/src
 ```
 
 Check toolchain availability before claiming parity with CI. If `PATH` selects an older standalone compiler while rustup already has the pinned toolchain installed, put rustup's existing `.cargo/bin` proxies first for that command. Preserve the project's pinned version. Report missing dependencies instead of installing a different formatter or changing lint rules.
+
+When changing SQLx query literals, including whitespace or renamed values, keep the generated query metadata in `apps/labrinth/.sqlx` in sync. Generate metadata against the migrated development or isolated test schema. SQLx keys entries by the SHA-256 of the exact query text, so replacing text inside cached JSON while preserving its old filename and `hash` leaves an invalid entry. Labrinth's API build uses `SQLX_OFFLINE=true`, so verify compilation with that setting and no reachable database. A successful online lint or test run does not verify the offline query cache.
 
 ## Before completing implementation
 
