@@ -80,6 +80,13 @@ export const sortedCategories = (tags, formatCategoryName, locale) => {
 			return headerCompare
 		}
 
+		if (a.project_type === 'blueprint' || b.project_type === 'blueprint') {
+			if (a.project_type !== b.project_type) {
+				return a.project_type === 'blueprint' ? -1 : 1
+			}
+			return tags.categories.indexOf(a) - tags.categories.indexOf(b)
+		}
+
 		if (a.header === 'performance impact' && b.header === 'performance impact') {
 			const x = ['potato', 'low', 'medium', 'high', 'screenshot']
 			return x.indexOf(a.name) - x.indexOf(b.name)

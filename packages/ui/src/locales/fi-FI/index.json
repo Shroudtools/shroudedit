@@ -204,6 +204,16 @@
   "settings.display.theme.title": "Väriteema",
   "settings.language.title": "Kieli",
   "settings.sessions.title": "Istunnot",
+  "tag.category.bridge": "Silta",
+  "tag.category.castle": "Linna",
+  "tag.category.decoration": "Koristelu",
+  "tag.category.dungeon": "Tyrmä",
+  "tag.category.garden": "Puutarha",
+  "tag.category.house": "Talo",
+  "tag.category.other": "Muu",
   "tag.category.sparkworks": "Sparkworks",
+  "tag.category.terrain": "Maasto",
+  "tag.category.tower": "Torni",
+  "tag.category.village": "Kylä",
   "ui.component.unsaved-changes-popup.body": "Sinulla on tallentamattomia muutoksia."
 }

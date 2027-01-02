@@ -86,7 +86,14 @@ import _NoSearchResultIllustration from './illustrations/no-search-result.svg?co
 import _NoTasksIllustration from './illustrations/no-tasks.svg?component'
 
 const CATEGORY_ICON_ALIASES: Record<string, string> = {
+	decoration: 'sparkles',
+	dungeon: 'skull',
+	garden: 'flower-2',
 	home: 'house',
+	other: 'shapes',
+	terrain: 'mountain',
+	tower: 'chess-rook',
+	village: 'houses',
 }
 
 export const ShroudEditIcon = _ShroudEditIcon

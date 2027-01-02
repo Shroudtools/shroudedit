@@ -24,8 +24,8 @@ use std::fmt::{Debug, Display};
 use std::hash::Hash;
 use xredis::RedisPool;
 
-pub const PROJECTS_NAMESPACE: &str = "projects:v5";
-pub const PROJECTS_SLUGS_NAMESPACE: &str = "projects_slugs:v5";
+pub const PROJECTS_NAMESPACE: &str = "projects:v6";
+pub const PROJECTS_SLUGS_NAMESPACE: &str = "projects_slugs:v6";
 const PROJECTS_DEPENDENCIES_NAMESPACE: &str = "projects_dependencies:v4";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
