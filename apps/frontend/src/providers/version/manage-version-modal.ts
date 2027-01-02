@@ -348,7 +348,9 @@ export function createManageVersionContext(
 		if (projectV2.value.actualProjectType !== 'project') {
 			return projectV2.value.actualProjectType
 		}
-		return projectV2.value.project_type
+		const projectTypes = projectV3.value?.project_types ?? []
+		if (projectTypes.includes('modpack')) return 'modpack'
+		return projectTypes[0] ?? projectV2.value.project_type
 	})
 
 	// Computed state
@@ -622,16 +624,7 @@ export function createManageVersionContext(
 		keptProjectName.value = undefined
 		draftVersion.value = cloneDraftVersion(version)
 		originalDependencies.value = cloneReactiveValue(draftVersion.value.dependencies ?? [])
-		if (
-			!version &&
-			(projectV2.value.project_type === 'mod' || projectV2.value.actualProjectType === 'mod')
-		) {
-			draftVersion.value.loaders = ['shroudforge']
-		} else if (
-			!version &&
-			(projectV2.value.project_type === 'modpack' ||
-				projectV2.value.actualProjectType === 'modpack')
-		) {
+		if (!version && ['mod', 'modpack'].includes(projectType.value)) {
 			draftVersion.value.loaders = ['shroudforge']
 		}
 		draftVersion.value.project_id = projectId
