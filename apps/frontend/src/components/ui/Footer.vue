@@ -72,7 +72,7 @@ const socialLinks: {
 }[] = [
 	{
 		label: defineMessage({ id: 'layout.footer.social.discord', defaultMessage: 'Discord' }),
-		href: 'https://discord.gg/xPWBxzg7d',
+		href: 'https://discord.gg/XM3TbqM5GB',
 		icon: DiscordIcon,
 	},
 ]

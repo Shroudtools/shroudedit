@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { Button, Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="Project ownership transferred"
-		:manual-links="[
-			{ link: 'https://shroudedit.com/project/{project.id}', label: 'Project page' },
-			{ link: 'https://shroudedit.com/dashboard/notifications', label: 'Notification dashboard' },
-		]"
+		title="{project.name} has a new owner"
+		:manual-links="[{ link: 'https://shroudedit.com/project/{project.id}', label: 'View project' }]"
 	>
 		<Section class="mb-4 mt-2">
 			<Img
@@ -21,26 +19,23 @@ import StyledEmail from '../shared/StyledEmail.vue'
 				class="block h-auto rounded-lg"
 			/>
 		</Section>
-		<Heading as="h1" class="mb-2 text-2xl font-bold">Project ownership transferred</Heading>
+
+		<Heading as="h1" class="mb-2 text-2xl font-bold">{project.name} has a new owner</Heading>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
-		<Text class="text-base">
-			The ownership of
-			<b>
-				<VLink href="https://shroudedit.com/project/{project.id}" class="text-mail-brand underline">
-					{project.name}
-				</VLink>
-			</b>
-			has been successfully transferred to the ShroudEdit {new_owner.type_capitalized}
-			<b
-				><VLink
-					href="https://shroudedit.com/{new_owner.type}/{new_owner.name}"
-					class="text-mail-brand underline"
-					>{new_owner.name}</VLink
-				></b
-			>.
-		</Text>
+		<Text class="text-base"
+			>Ownership of <b>{project.name}</b> has been transferred to <b>{new_owner.name}</b>.</Text
+		>
+
+		<Text class="text-base">You can head over to the project page to view it.</Text>
+
+		<Text class="text-base"
+			>If this transfer doesn’t look right, contact us straight away at
+			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
+				>support@shroudedit.com</VLink
+			>.</Text
+		>
 
 		<Button
 			href="https://shroudedit.com/project/{project.id}"
@@ -50,11 +45,6 @@ import StyledEmail from '../shared/StyledEmail.vue'
 			View project
 		</Button>
 
-		<Text class="text-base">
-			If you did not initiate this transfer, please contact support immediately at
-			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-				>support@shroudedit.com</VLink
-			>.
-		</Text>
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

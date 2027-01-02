@@ -1,68 +1,47 @@
 <script setup lang="ts">
-import { Button, Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
+import { Button, Heading, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="You've been invited to a project"
+		title="You’re invited to join {teaminvite.project.name}!"
 		:manual-links="[
-			{ link: 'https://shroudedit.com/project/{project.id}', label: 'Project page' },
-			{ link: 'https://shroudedit.com/dashboard/notifications', label: 'Notification dashboard' },
+			{ link: 'https://shroudedit.com/dashboard/notifications', label: 'View invitation' },
 		]"
 	>
-		<Section class="mb-4 mt-2">
-			<Img
-				src="{project.icon_url}"
-				alt="project icon"
-				width="64"
-				height="64"
-				class="block h-auto rounded-lg"
-			/>
-		</Section>
-		<Heading as="h1" class="mb-2 text-2xl font-bold">You've been invited to a project</Heading>
+		<Heading as="h1" class="mb-2 text-2xl font-bold"
+			>You’re invited to join {teaminvite.project.name}!</Heading
+		>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
-		<Text class="text-base">
-			ShroudEdit user
-			<b
-				><VLink href="https://shroudedit.com/user/{inviter.name}" class="text-mail-brand underline">
-					{inviter.name}
-				</VLink></b
-			>
-			has invited you to join the project
-			<b>
-				<VLink href="https://shroudedit.com/project/{project.id}" class="text-mail-brand underline">
-					{project.name}
-				</VLink>
-			</b>
-			on ShroudEdit.
-		</Text>
+		<Text class="text-base"
+			><b>{teaminvite.inviter.name}</b> has invited you to join <b>{teaminvite.project.name}</b> on
+			ShroudEdit as <b>{teaminvite.role.name}</b>.</Text
+		>
 
-		<Section class="bg-bg-super mb-4 mt-4 rounded-lg border border-divider pb-4 pl-4 pr-4 pt-4">
-			<Text class="m-0 text-base">
-				As a project member you may be able to manage versions, edit project details, configure
-				settings, and collaborate with other maintainers depending on the permissions assigned to
-				you.
-			</Text>
-		</Section>
+		<Text class="text-base"
+			>Take a look at the invitation to get started. What you can manage depends on the permissions
+			assigned to you.</Text
+		>
+
+		<Text class="text-base">Turns out “just a small project” can become a team sport.</Text>
+
+		<Text class="text-base"
+			>Not expecting an invite? You can decline it from your notifications.</Text
+		>
 
 		<Button
 			href="https://shroudedit.com/dashboard/notifications"
 			target="_blank"
 			class="text-accentContrast bg-mail-brand inline-block rounded-[12px] pb-3 pl-4 pr-4 pt-3 text-[14px] font-bold"
 		>
-			Review invitation
+			View invitation
 		</Button>
 
-		<Text class="text-base">
-			If you were not expecting this invitation you should reject the invitation. If you believe
-			this was sent in error or is abusive, please contact support at
-			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-				>support@shroudedit.com</VLink
-			>.
-		</Text>
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

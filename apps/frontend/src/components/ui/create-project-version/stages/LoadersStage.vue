@@ -40,7 +40,7 @@
 			</div>
 		</div>
 		<PackageValidationSummary />
-		<ButtonLink href="https://discord.gg/xPWBxzg7d" target="_blank" type="outlined">
+		<ButtonLink href="https://discord.gg/XM3TbqM5GB" target="_blank" type="outlined">
 			<DiscordIcon aria-hidden="true" />
 			{{ formatMessage(messages.suggestLoader) }}
 		</ButtonLink>

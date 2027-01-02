@@ -44,7 +44,7 @@ Please bear with me while I learn, improve things, and help the platform grow. Y
 
 Whether you’re a player, a modder, a builder, or someone who has simply noticed something that could be better, **I’d love to hear from you**. Your ideas and feedback have already helped shape this project, and I’m excited to see where we can take it together.
 
-For general questions and quick help, come join us on [Discord](https://discord.gg/xPWBxzg7d). If you need help with the website, your account, your data, or your files, please email [support@shroudedit.com](mailto:support@shroudedit.com).
+For general questions and quick help, come join us on [Discord](https://discord.gg/XM3TbqM5GB). If you need help with the website, your account, your data, or your files, please email [support@shroudedit.com](mailto:support@shroudedit.com).
 
 Thank you for being such a kind and supportive community. Without you, your creativity, and your encouragement, ShroudEdit wouldn’t be here.
 
