@@ -11,7 +11,7 @@
 				<span class="font-semibold text-contrast">
 					{{ formatMessage(messages.addedLoaders) }}
 				</span>
-				<Button v-if="projectType !== 'modpack'" type="quiet" @click="onClearAll()">
+				<Button type="quiet" @click="onClearAll()">
 					{{ formatMessage(messages.clearAll) }}
 				</Button>
 			</div>
@@ -39,9 +39,7 @@
 				</div>
 			</div>
 		</div>
-		<p v-if="showNoPackageCheck" class="m-0 text-sm text-secondary">
-			{{ formatMessage(messages.noPackageCheck) }}
-		</p>
+		<PackageValidationSummary />
 		<ButtonLink href="https://discord.gg/xPWBxzg7d" target="_blank" type="outlined">
 			<DiscordIcon aria-hidden="true" />
 			{{ formatMessage(messages.suggestLoader) }}
@@ -56,6 +54,7 @@ import { Button, ButtonLink, defineMessages, FormattedTag, TagItem, useVIntl } f
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
 import LoaderPicker from '../components/LoaderPicker.vue'
+import PackageValidationSummary from '../components/PackageValidationSummary.vue'
 
 const generatedState = useGeneratedState()
 
@@ -70,10 +69,6 @@ const messages = defineMessages({
 		id: 'create-project-version.create-modal.stage.loaders.clear-all',
 		defaultMessage: 'Clear all',
 	},
-	noPackageCheck: {
-		id: 'create-project-version.create-modal.stage.loaders.no-package-check',
-		defaultMessage: 'Für diesen Loader gibt es keine Paketprüfung.',
-	},
 	suggestLoader: {
 		id: 'create-project-version.create-modal.stage.loaders.suggest-loader',
 		defaultMessage: 'Modloader vorschlagen',
@@ -82,23 +77,17 @@ const messages = defineMessages({
 
 const loaders = computed(() => generatedState.value.loaders)
 
-const { draftVersion, projectType, unvalidatedPackageLoaders } = injectManageVersionContext()
+const { draftVersion, projectType } = injectManageVersionContext()
 
 const selectedLoaders = computed({
-	get: () => (projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders),
+	get: () => draftVersion.value.loaders,
 	set: (selected) => {
-		if (projectType.value !== 'modpack') draftVersion.value.loaders = selected
+		draftVersion.value.loaders = selected
 	},
 })
 
-const showNoPackageCheck = computed(() => unvalidatedPackageLoaders.value.length > 0)
-
 const availableLoaders = computed(() => {
-	if (projectType.value === 'modpack') {
-		return loaders.value.filter((loader) => loader.name === 'shroudforge')
-	}
-
-	if (!['mod', 'blueprint', 'project'].includes(projectType.value)) return []
+	if (!['mod', 'modpack', 'blueprint', 'project'].includes(projectType.value)) return []
 
 	return loaders.value.filter((loader) =>
 		loader.supported_project_types.includes(projectType.value),
@@ -106,8 +95,6 @@ const availableLoaders = computed(() => {
 })
 
 const toggleLoader = (loader: string) => {
-	if (projectType.value === 'modpack') return
-
 	if (draftVersion.value.loaders.includes(loader)) {
 		draftVersion.value.loaders = draftVersion.value.loaders.filter((l) => l !== loader)
 	} else {
@@ -116,8 +103,6 @@ const toggleLoader = (loader: string) => {
 }
 
 const onClearAll = () => {
-	if (projectType.value === 'modpack') return
-
 	draftVersion.value.loaders = []
 }
 </script>

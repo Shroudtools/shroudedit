@@ -287,7 +287,6 @@ async fn version_create_inner(
 							"An invalid project id was supplied".to_string(),
 						)
 					})?;
-				let is_blueprint_project = project.inner.project_type == "blueprint";
 				project_type = Some(project.inner.project_type.clone());
                 project_slug = project.inner.slug.clone();
 
@@ -388,7 +387,7 @@ async fn version_create_inner(
                     &version_create_data.fields,
                     &loader_fields,
                     &mut loader_field_enum_values,
-					is_blueprint_project,
+					&project.inner.project_type,
                 )?;
 
                 let dependencies = version_create_data
@@ -799,7 +798,7 @@ async fn upload_file_to_version_inner(
 			"An invalid project id was supplied".to_string(),
 		)
 	})?;
-	if version.loaders.iter().any(|loader| loader == "sfpack") {
+	if version.project_types.iter().any(|kind| kind == "modpack") {
 		return Err(CreateError::InvalidInput(
 			"publish a new modpack version to change its files".into(),
 		));
@@ -996,8 +995,14 @@ pub async fn upload_file(
 ) -> Result<(), CreateError> {
 	let (file_name, file_extension) = get_name_ext(content_disposition)?;
 	let file_extension = file_extension.to_ascii_lowercase();
-	let package_validator =
-		crate::validate::package_validator_for(project_type, &loaders);
+	let mut package_validators =
+		crate::validate::package_validators_for(project_type, &loaders);
+	if project_type == "modpack"
+		&& loaders.iter().any(|loader| loader.0 == "kiln")
+	{
+		package_validators.retain(|validator| validator.id == "kiln-modpack");
+	}
+	let package_validator = package_validators.first();
 	let package_primary_candidate = force_primary
 		|| total_files_len == 1
 		|| (!ignore_primary
@@ -1085,6 +1090,47 @@ pub async fn upload_file(
 
 	let data = data.freeze();
 	if project_type == "modpack" {
+		if file_extension == "kilnpack"
+			&& !loaders.iter().any(|loader| loader.0 == "kiln")
+		{
+			return Err(CreateError::InvalidInput(
+				"kilnpack requires the kiln loader".into(),
+			));
+		}
+		if file_extension == "sfpack"
+			&& !loaders.iter().any(|loader| loader.0 == "sfpack")
+		{
+			return Err(CreateError::InvalidInput(
+				"sfpack requires the sfpack loader".into(),
+			));
+		}
+		if !["sfpack", "kilnpack", "zip"].contains(&file_extension.as_str()) {
+			return Err(CreateError::InvalidInput(
+				"a modpack requires a supported ZIP package".into(),
+			));
+		}
+
+		if total_files_len != 1 {
+			return Err(CreateError::InvalidInput(
+				"a modpack must contain exactly one package file".into(),
+			));
+		}
+		if loaders.iter().any(|loader| loader.0 == "kiln") {
+			let pack = crate::validate::kiln_pack::validate_package(
+				data.clone(),
+				expected_project_slug,
+				expected_version_number,
+			)
+			.map_err(CreateError::InvalidInput)?;
+			*pack_contents = Some(pack["mods"].as_array().into_iter().flatten().map(|item| serde_json::json!({"path": item["path"], "optional": item["dep"] == "optional"})).collect());
+		} else if !loaders.iter().any(|loader| loader.0 == "sfpack") {
+			crate::validate::archive::validate(data.clone())
+				.map_err(CreateError::InvalidInput)?;
+		}
+	}
+	if project_type == "modpack"
+		&& loaders.iter().any(|loader| loader.0 == "sfpack")
+	{
 		if let Some(exact_file_count) = package_validator
 			.as_ref()
 			.and_then(|validator| validator.exact_file_count)
@@ -1313,43 +1359,39 @@ pub async fn upload_file(
 				.collect(),
 		);
 	}
-	if package_validator
-		.as_ref()
-		.is_some_and(|validator| validator.id == "shroudforge-mod")
-	{
-		let primary_candidate = force_primary
-			|| total_files_len == 1
-			|| (!ignore_primary
-				&& file_type.is_none()
-				&& version_files.iter().all(|file| !file.primary));
-		let package = if primary_candidate {
-			if !package_validator.as_ref().is_some_and(|validator| {
-				validator.accepts_extension(&file_extension)
-			}) {
-				let accepted_formats = package_validator
-					.as_ref()
-					.map(|validator| {
-						validator
-							.file_extensions
-							.iter()
-							.map(|extension| format!("`.{extension}`"))
-							.collect::<Vec<_>>()
-							.join(", ")
-					})
-					.unwrap_or_default();
+	if project_type == "mod" && package_primary_candidate {
+		let mut package = None;
+		for validator in &package_validators {
+			if !validator.accepts_extension(&file_extension) {
 				return Err(CreateError::InvalidInput(format!(
-					"`shroudforge` mod packages must use {accepted_formats}"
+					"the package file does not match validator `{}`",
+					validator.id
 				)));
 			}
-			crate::validate::shroudforge::validate_package(
+			let validate_package = match validator.id.as_str() {
+				"shroudforge-mod" => {
+					crate::validate::shroudforge::validate_package
+				}
+				"eml-mod" => crate::validate::eml::validate_package,
+				"kiln-mod" => crate::validate::kiln::validate_package,
+				"shroudtopia-mod" => {
+					crate::validate::shroudtopia::validate_package
+				}
+				_ => {
+					return Err(CreateError::InvalidInput(format!(
+						"unsupported mod package validator `{}`",
+						validator.id
+					)));
+				}
+			};
+			let validated = validate_package(
 				data.clone(),
 				expected_project_slug,
 				expected_version_number,
 			)
-			.map_err(CreateError::InvalidInput)?
-		} else {
-			None
-		};
+			.map_err(CreateError::InvalidInput)?;
+			package = package.or(validated);
+		}
 		if let Some(package) = package {
 			// mod.json is the author's dependency list. The catalog links are derived from it.
 			dependencies.clear();
@@ -1395,22 +1437,20 @@ pub async fn upload_file(
 						project_id: Some(project.inner.id),
 						version_id: Some(version.inner.id),
 						file_name: None,
-						dependency_type: if dependency.optional {
-							"optional"
-						} else {
-							"required"
-						}
-						.into(),
+						dependency_type:
+							if dependency.optional.unwrap_or(false) {
+								"optional"
+							} else {
+								"required"
+							}
+							.into(),
 					});
 				}
 			}
 		}
 	}
 
-	let validation_result = if project_type == "modpack"
-		|| (project_type == "blueprint"
-			&& !loaders.iter().any(|loader| loader.0 == "shroudforge"))
-	{
+	let validation_result = if project_type == "modpack" {
 		ValidationResult::Pass
 	} else {
 		validate_file(
@@ -1518,15 +1558,17 @@ pub fn try_create_version_fields(
 		models::LoaderFieldId,
 		Vec<LoaderFieldEnumValue>,
 	>,
-	is_blueprint_project: bool,
+	project_type: &str,
 ) -> Result<Vec<VersionField>, CreateError> {
 	let mut version_fields = vec![];
 	let applicable_loader_fields = loader_fields
 		.iter()
 		.filter(|loader_field| {
-			is_blueprint_project
+			(project_type == "blueprint"
 				|| !BLUEPRINT_VERSION_FIELDS
-					.contains(&loader_field.field.as_str())
+					.contains(&loader_field.field.as_str()))
+				&& (project_type == "modpack"
+					|| loader_field.field != "modpack_loaders")
 		})
 		.cloned()
 		.collect::<Vec<_>>();

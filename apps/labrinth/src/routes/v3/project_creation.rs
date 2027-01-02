@@ -1211,7 +1211,7 @@ async fn create_initial_version(
 		&version_data.fields,
 		&loader_fields,
 		&mut loader_field_enum_values,
-		project_type == "blueprint",
+		project_type,
 	)?;
 
 	let dependencies = version_data

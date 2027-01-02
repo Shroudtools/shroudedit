@@ -3,6 +3,7 @@ import { SaveIcon, SpinnerIcon } from '@shroudedit/assets'
 import {
 	type ComboboxOption,
 	createContext,
+	DEFAULT_MOD_LOADERS,
 	defineMessage,
 	injectNotificationManager,
 	injectProjectPageContext,
@@ -14,6 +15,7 @@ import {
 	type StageConfigInput,
 	useVIntl,
 } from '@shroudedit/ui'
+import { isAdmin, TeamMemberPermission } from '@shroudedit/utils'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 import type { ComponentExposed } from 'vue-component-type-helpers'
 
@@ -21,8 +23,8 @@ import {
 	type InferredVersionInfo,
 	inferVersionInfo,
 	InvalidModManifestError,
-	UnsupportedPackageValidatorError,
 } from '~/helpers/infer'
+import { validateArchive } from '~/helpers/infer/infer'
 import { InvalidSfpackError } from '~/helpers/infer/sfpack'
 
 import { stageConfigs } from './stages'
@@ -97,7 +99,6 @@ export interface PrimaryFile {
 }
 
 export type ComparableField =
-	| 'name'
 	| 'version_number'
 	| 'version_type'
 	| 'game_versions'
@@ -118,6 +119,14 @@ export interface ManageVersionContextValue {
 	filesToAdd: Ref<Labrinth.Versions.v3.DraftVersionFile[]>
 	existingFilesToDelete: Ref<Labrinth.Versions.v3.VersionFileHash['sha1'][]>
 	inferredVersionData: Ref<InferredVersionInfo | undefined>
+	projectName: ComputedRef<string>
+	inferredProjectName: ComputedRef<string | undefined>
+	projectNameDiffers: ComputedRef<boolean>
+	projectNameKept: ComputedRef<boolean>
+	canAdoptProjectName: ComputedRef<boolean>
+	isUpdatingProjectName: Ref<boolean>
+	adoptProjectName: () => Promise<void>
+	keepProjectName: () => void
 	projectType: Ref<Labrinth.Projects.v2.ProjectType | undefined>
 	dependencyProjects: Ref<Record<string, Labrinth.Projects.v3.Project>>
 	dependencyVersions: Ref<Record<string, Labrinth.Versions.v3.Version>>
@@ -131,6 +140,9 @@ export interface ManageVersionContextValue {
 	visibleSuggestedDependencies: ComputedRef<SuggestedDependency[]>
 	primaryFile: ComputedRef<PrimaryFile | null>
 	activePackageValidator: ComputedRef<Labrinth.Tags.v2.PackageValidator | undefined>
+	activePackageValidators: ComputedRef<Labrinth.Tags.v2.PackageValidator[]>
+	manifestFilename: ComputedRef<string>
+	packageRulesStatus: Ref<'idle' | 'loading' | 'ready' | 'failed'>
 	unvalidatedPackageLoaders: ComputedRef<string[]>
 	packageIdMismatch: ComputedRef<boolean>
 	packageVersionMismatch: ComputedRef<boolean>
@@ -138,6 +150,8 @@ export interface ManageVersionContextValue {
 	packageDifferences: ComputedRef<PackageDifference[]>
 	unresolvedPackageDifferences: ComputedRef<PackageDifference[]>
 	publicationReady: ComputedRef<boolean>
+	versionDetailsValid: ComputedRef<boolean>
+	compatibilityReady: ComputedRef<boolean>
 	publicationDecisions: Ref<Partial<Record<ComparableField, 'package' | 'publication'>>>
 	packageValidationStatus: Ref<'idle' | 'checking' | 'passed' | 'failed' | 'unavailable'>
 	packageValidationErrors: Ref<string[]>
@@ -181,7 +195,7 @@ export interface ManageVersionContextValue {
 }
 
 const PROJECT_TYPE_LOADERS: Record<string, readonly string[]> = {
-	mod: ['shroudtopia', 'shroudforge', 'eml'],
+	mod: DEFAULT_MOD_LOADERS,
 } as const
 
 export const fileTypeLabels: Record<Labrinth.Versions.v3.FileType | 'primary', string> = {
@@ -224,13 +238,6 @@ export const fileTypeMessages: Record<
 }
 
 const comparableFields: { key: ComparableField; label: MessageDescriptor }[] = [
-	{
-		key: 'name',
-		label: defineMessage({
-			id: 'create-project-version.publication.field.subtitle',
-			defaultMessage: 'Version subtitle',
-		}),
-	},
 	{
 		key: 'version_number',
 		label: defineMessage({
@@ -281,8 +288,18 @@ const invalidModManifestMessage = defineMessage({
 })
 
 const missingModManifestMessage = defineMessage({
-	id: 'create-project-version.missing-mod-manifest',
-	defaultMessage: 'Upload a package with a valid mod.json file.',
+	id: 'create-project-version.missing-package-manifest',
+	defaultMessage: 'Upload a package with a valid {manifestFile} file.',
+})
+
+const packageRulesUnavailableMessage = defineMessage({
+	id: 'create-project-version.package-rules-unavailable',
+	defaultMessage: 'The package validation rules could not be loaded. Please try again.',
+})
+
+const missingPackageRulesMessage = defineMessage({
+	id: 'create-project-version.missing-package-rules',
+	defaultMessage: 'The backend did not provide the required package schema for: {loaders}.',
 })
 
 export const [injectManageVersionContext, provideManageVersionContext] =
@@ -293,9 +310,9 @@ export function createManageVersionContext(
 	onSave?: () => void,
 ): ManageVersionContextValue {
 	const { labrinth } = injectShroudEditClient()
-	const generatedState = useGeneratedState()
 	const { addNotification } = injectNotificationManager()
-	const { invalidate, projectV2 } = injectProjectPageContext()
+	const { invalidate, projectV2, projectV3, currentMember, patchProjectV3 } =
+		injectProjectPageContext()
 	const { formatMessage } = useVIntl()
 
 	// State
@@ -313,6 +330,7 @@ export function createManageVersionContext(
 		'idle',
 	)
 	const packageValidationErrors = ref<string[]>([])
+	const packageRulesStatus = ref<'idle' | 'loading' | 'ready' | 'failed'>('idle')
 	const isPreparingPackage = ref(false)
 	const newDependencyProjectId = ref<string>()
 	const newDependencyType = ref<Labrinth.Versions.v2.DependencyType>('required')
@@ -323,9 +341,7 @@ export function createManageVersionContext(
 	const isUploading = ref(false)
 	const uploadProgress = ref<UploadProgress>({ loaded: 0, total: 0, progress: 0 })
 	const originalDependencies = ref<Labrinth.Versions.v3.Dependency[]>([])
-	const packageValidatorLoaders = shallowRef<Labrinth.Tags.v2.Loader[]>(
-		generatedState.value.loaders,
-	)
+	const packageValidatorLoaders = shallowRef<Labrinth.Tags.v2.Loader[]>([])
 
 	const projectType = computed<Labrinth.Projects.v2.ProjectType>(() => {
 		if (projectV2.value.project_type === 'server') return 'server'
@@ -339,29 +355,56 @@ export function createManageVersionContext(
 	const editingVersion = computed(() => Boolean(draftVersion.value.version_id))
 	const packageIdStatus = computed<'unavailable' | 'matches' | 'mismatch'>(() => {
 		const packageId = inferredVersionData.value?.mod_id
-		const projectSlug = projectV2.value.slug?.toLowerCase()
-		if (!packageId || !projectSlug) return 'unavailable'
+		const projectSlug = (projectV3.value?.slug ?? projectV2.value.slug)?.toLowerCase()
+		if (packageId === undefined || !projectSlug) return 'unavailable'
 		return packageId === projectSlug ? 'matches' : 'mismatch'
 	})
 	const packageIdMismatch = computed(() => packageIdStatus.value === 'mismatch')
 	const packageVersionMismatch = computed(() =>
 		Boolean(
+			activePackageValidators.value.some((validator) => validator.id !== 'shroudtopia-mod') &&
 			inferredVersionData.value?.version_number &&
 			inferredVersionData.value.version_number !== draftVersion.value.version_number,
 		),
 	)
 	const selectedLoaderNames = computed(() =>
-		projectType.value === 'modpack' ? ['shroudforge'] : draftVersion.value.loaders,
+		projectType.value === 'modpack' && draftVersion.value.loaders.includes('sfpack')
+			? (draftVersion.value.modpack_loaders ?? ['shroudforge'])
+			: draftVersion.value.loaders,
 	)
-	const activePackageValidator = computed(() => {
-		if (!projectType.value) return undefined
-		return packageValidatorLoaders.value
+	const activePackageValidators = computed(() => {
+		if (!projectType.value) return []
+		const all = packageValidatorLoaders.value
+			.flatMap((loader) => loader.package_validators ?? [])
+			.filter((validator) => validator.project_type === projectType.value)
+		let validators = packageValidatorLoaders.value
 			.filter((loader) => selectedLoaderNames.value.includes(loader.name))
 			.flatMap((loader) => loader.package_validators ?? [])
-			.find((validator) => validator.project_type === projectType.value)
+			.filter((validator) => validator.project_type === projectType.value)
+		if (projectType.value === 'modpack') {
+			const file = filesToAdd.value[0]?.file.name.toLowerCase()
+			const packaged = all.find((validator) =>
+				validator.file_extensions.some(
+					(extension) => extension !== 'zip' && file?.endsWith(`.${extension}`),
+				),
+			)
+			if (packaged) validators = [packaged]
+			else if (selectedLoaderNames.value.includes('kiln'))
+				validators = validators.filter((validator) => validator.id === 'kiln-modpack')
+		}
+		validators.sort((a, b) => {
+			const priority = (id: string) =>
+				id === 'shroudforge-mod' ? 0 : id === 'shroudtopia-mod' ? 2 : 1
+			return priority(a.id) - priority(b.id)
+		})
+		return [...new Map(validators.map((validator) => [validator.id, validator])).values()]
 	})
+	const activePackageValidator = computed(() => activePackageValidators.value[0])
+	const manifestFilename = computed(
+		() => activePackageValidator.value?.manifest_filename ?? 'mod.json',
+	)
 	const unvalidatedPackageLoaders = computed(() => {
-		if (!projectType.value) return []
+		if (!projectType.value || packageRulesStatus.value !== 'ready') return []
 		return selectedLoaderNames.value.filter((loaderName) => {
 			const loader = packageValidatorLoaders.value.find((item) => item.name === loaderName)
 			return !loader?.package_validators?.some(
@@ -370,9 +413,100 @@ export function createManageVersionContext(
 		})
 	})
 	const hasPackageValidator = computed(() => Boolean(activePackageValidator.value))
+	const missingRequiredPackageLoaders = computed(() => {
+		if (projectType.value === 'modpack') {
+			const file = filesToAdd.value[0]?.file.name.toLowerCase()
+			const required = file?.endsWith('.sfpack')
+				? ['shroudforge']
+				: file?.endsWith('.kilnpack') || selectedLoaderNames.value.includes('kiln')
+					? ['kiln']
+					: selectedLoaderNames.value.filter((loader) => loader === 'shroudforge')
+			return required.filter(
+				(loader) =>
+					!packageValidatorLoaders.value.some(
+						(item) =>
+							item.name === loader &&
+							item.package_validators?.some((rule) => rule.project_type === 'modpack'),
+					),
+			)
+		}
+		return ['mod', 'blueprint'].includes(projectType.value)
+			? unvalidatedPackageLoaders.value.filter((loader) =>
+					PROJECT_TYPE_LOADERS.mod.includes(loader),
+				)
+			: []
+	})
+	const packageValidationRevision = ref(0)
+	const preparedPackageRevision = ref(-1)
+	const isUpdatingProjectName = ref(false)
+	const keptProjectName = ref<string>()
+	let automaticallyFilledFields: Record<string, unknown> = {}
+	let packageOperationId = 0
+	let packageRulesRequestId = 0
+	watch(
+		[
+			() => filesToAdd.value[0]?.file,
+			() => draftVersion.value.project_id,
+			() => projectV2.value.id,
+			() => projectV3.value?.id,
+			() => projectV3.value?.slug,
+			() => projectV2.value.slug,
+			() => projectType.value,
+			() => selectedLoaderNames.value.join(','),
+			() => activePackageValidators.value.map((validator) => validator.id).join(','),
+		],
+		() => {
+			packageValidationRevision.value++
+			keptProjectName.value = undefined
+			packageValidationStatus.value = 'idle'
+			packageValidationErrors.value = []
+		},
+		{ flush: 'sync' },
+	)
+	function beginPackageOperation() {
+		const operationId = ++packageOperationId
+		const revision = packageValidationRevision.value
+		isPreparingPackage.value = true
+		return {
+			isCurrent: () =>
+				operationId === packageOperationId && revision === packageValidationRevision.value,
+			finish: () => {
+				if (operationId === packageOperationId) isPreparingPackage.value = false
+			},
+		}
+	}
+	const projectName = computed(() => projectV3.value?.name ?? projectV2.value.title)
+	const inferredProjectName = computed(() =>
+		preparedPackageRevision.value === packageValidationRevision.value
+			? inferredVersionData.value?.project_name?.trim() || undefined
+			: undefined,
+	)
+	const projectNameDiffers = computed(() =>
+		Boolean(inferredProjectName.value && inferredProjectName.value !== projectName.value),
+	)
+	const projectNameKept = computed(() => keptProjectName.value === inferredProjectName.value)
+	const canEditProjectName = computed(() =>
+		Boolean(
+			isAdmin(currentMember.value?.user) ||
+			(currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS,
+		),
+	)
+	const canAdoptProjectName = computed(
+		() =>
+			projectNameDiffers.value &&
+			!isUpdatingProjectName.value &&
+			!isPreparingPackage.value &&
+			!isSubmitting.value &&
+			!packageIdMismatch.value &&
+			projectV2.value.id === draftVersion.value.project_id &&
+			projectV3.value?.id === draftVersion.value.project_id &&
+			canEditProjectName.value,
+	)
+
 	const modpackGameVersionsMismatch = computed(
 		() =>
 			projectType.value === 'modpack' &&
+			inferredVersionData.value?.game_versions !== undefined &&
 			JSON.stringify(inferredVersionData.value?.game_versions ?? []) !==
 				JSON.stringify(draftVersion.value.game_versions ?? []),
 	)
@@ -394,8 +528,56 @@ export function createManageVersionContext(
 			(difference) => publicationDecisions.value[difference.key] === undefined,
 		),
 	)
+	const versionDetailsValid = computed(() => {
+		const version = draftVersion.value
+		const number =
+			publicationDecisions.value.version_number === 'package'
+				? (inferredVersionData.value?.version_number ?? version.version_number)
+				: version.version_number
+		if (
+			!/^[a-zA-Z0-9!@$()`.+,_"-]+$/.test(number) ||
+			number.length > 32 ||
+			(version.name?.trim().length ?? 0) > 120
+		)
+			return false
+		if (projectType.value !== 'blueprint') return true
+		const format = version.blueprint_format_version
+		return Boolean(
+			typeof format === 'number' &&
+			Number.isInteger(format) &&
+			format >= 1 &&
+			format <= 2147483647 &&
+			[version.blueprint_width, version.blueprint_height, version.blueprint_depth].every(
+				(value) =>
+					typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65536,
+			),
+		)
+	})
+	const compatibilityReady = computed(() => {
+		const draft = draftVersion.value
+		const loaders =
+			publicationDecisions.value.loaders === 'package'
+				? (inferredVersionData.value?.loaders ?? draft.loaders)
+				: draft.loaders
+		const games =
+			publicationDecisions.value.game_versions === 'package'
+				? (inferredVersionData.value?.game_versions ?? draft.game_versions)
+				: draft.game_versions
+		const environment =
+			publicationDecisions.value.environment === 'package'
+				? (inferredVersionData.value?.environment ?? draft.environment)
+				: draft.environment
+		return Boolean(loaders.length && games.length && (noEnvironmentProject.value || environment))
+	})
 	const publicationReady = computed(
 		() =>
+			packageRulesStatus.value === 'ready' &&
+			versionDetailsValid.value &&
+			compatibilityReady.value &&
+			!isUpdatingProjectName.value &&
+			projectV2.value.id === draftVersion.value.project_id &&
+			projectV3.value?.id === draftVersion.value.project_id &&
+			missingRequiredPackageLoaders.value.length === 0 &&
 			(packageValidationStatus.value === 'passed' ||
 				packageValidationStatus.value === 'unavailable') &&
 			!packageIdMismatch.value &&
@@ -434,6 +616,10 @@ export function createManageVersionContext(
 		projectId: string,
 		version: Labrinth.Versions.v3.DraftVersion | null = null,
 	) {
+		packageOperationId++
+		packageValidationRevision.value++
+		automaticallyFilledFields = {}
+		keptProjectName.value = undefined
 		draftVersion.value = cloneDraftVersion(version)
 		originalDependencies.value = cloneReactiveValue(draftVersion.value.dependencies ?? [])
 		if (
@@ -450,6 +636,7 @@ export function createManageVersionContext(
 		}
 		draftVersion.value.project_id = projectId
 		filesToAdd.value = []
+		handlingNewFiles.value = false
 		existingFilesToDelete.value = []
 		inferredVersionData.value = undefined
 		publicationDecisions.value = {}
@@ -470,11 +657,39 @@ export function createManageVersionContext(
 	}
 
 	async function loadPackageValidators() {
+		const requestId = ++packageRulesRequestId
+		packageRulesStatus.value = 'loading'
+		packageValidatorLoaders.value = []
+		packageValidationStatus.value = 'idle'
 		try {
-			packageValidatorLoaders.value = await labrinth.tags_v2.getLoaders({
+			const loaders = await labrinth.tags_v2.getLoaders({
 				includeSchemas: true,
 			})
+			if (requestId !== packageRulesRequestId) return
+			if (
+				!loaders.length ||
+				loaders.some(
+					(loader) =>
+						!Array.isArray(loader.package_validators) ||
+						loader.package_validators.some(
+							(validator) =>
+								!Array.isArray(validator.schemas) ||
+								!validator.schemas.length ||
+								typeof validator.name !== 'string' ||
+								typeof validator.manifest_filename !== 'string' ||
+								!['manifest', 'identity', 'archive', 'blueprint'].includes(validator.check_scope) ||
+								!(
+									validator.schema_version === null || typeof validator.schema_version === 'string'
+								),
+						),
+				)
+			)
+				throw new Error('The loader response does not contain package validation schemas.')
+			packageValidatorLoaders.value = loaders
+			packageRulesStatus.value = 'ready'
 		} catch (error) {
+			if (requestId !== packageRulesRequestId) return
+			packageRulesStatus.value = 'failed'
 			console.error('Error fetching package validator rules', error)
 		}
 	}
@@ -483,7 +698,8 @@ export function createManageVersionContext(
 		if (handlingNewFiles.value || newFiles.length === 0) return
 		const acceptedFiles = newFiles.filter(isFileWithinSizeLimit)
 		if (acceptedFiles.length === 0) return
-		const exactFileCount = activePackageValidator.value?.exact_file_count
+		const exactFileCount =
+			projectType.value === 'modpack' ? 1 : activePackageValidator.value?.exact_file_count
 		if (
 			exactFileCount &&
 			(acceptedFiles.length + filesToAdd.value.length !== exactFileCount || editingVersion.value)
@@ -499,18 +715,20 @@ export function createManageVersionContext(
 		const primaryFileIndex = primaryFile.value
 			? null
 			: detectPrimaryFileIndex(acceptedFiles, activePackageValidator.value)
+		const addedFiles = filesToAdd.value
 
 		handlingNewFiles.value = true
 		try {
 			if (primaryFileIndex !== null) {
 				const file = acceptedFiles[primaryFileIndex]
-				filesToAdd.value.push({ file })
-				if (activePackageValidator.value) await preparePackageMetadata()
+				addedFiles.push({ file })
 			}
 
 			acceptedFiles.forEach((file, index) => {
-				if (index !== primaryFileIndex) filesToAdd.value.push({ file })
+				if (index !== primaryFileIndex) addedFiles.push({ file })
 			})
+			if (primaryFileIndex !== null && activePackageValidator.value) await preparePackageMetadata()
+			if (filesToAdd.value !== addedFiles) return
 
 			if (
 				primaryFileIndex !== null &&
@@ -521,7 +739,7 @@ export function createManageVersionContext(
 				modal.value.nextStage()
 			}
 		} finally {
-			handlingNewFiles.value = false
+			if (filesToAdd.value === addedFiles) handlingNewFiles.value = false
 		}
 	}
 
@@ -574,27 +792,38 @@ export function createManageVersionContext(
 		inferred.loaders = inferred.loaders?.filter((loader) =>
 			PROJECT_TYPE_LOADERS.mod.includes(loader),
 		)
-		if (inferred.loaders?.length) {
+		if (
+			inferred.loaders?.length &&
+			!draftVersion.value.loaders.includes('kiln') &&
+			validator.id !== 'kiln-mod' &&
+			!inferred.requires_environment_selection
+		) {
 			inferred.environment ??= await inferEnvironmentFromVersions(project.id, inferred.loaders)
 		}
-
-		inferredVersionData.value = inferred
 
 		return inferred
 	}
 
 	// Stage visibility computeds (inlined)
 	const noEnvironmentProject = computed(() => {
-		const hasModLoaders = draftVersion.value.loaders.some((loader) =>
-			PROJECT_TYPE_LOADERS.mod.includes(loader),
-		)
+		const loaders =
+			publicationDecisions.value.loaders === 'package'
+				? (inferredVersionData.value?.loaders ?? draftVersion.value.loaders)
+				: draftVersion.value.loaders
+		const hasModLoaders = loaders.some((loader) => PROJECT_TYPE_LOADERS.mod.includes(loader))
 		return !hasModLoaders && projectType.value !== 'modpack'
 	})
 	const noDependenciesProject = computed(
 		() =>
-			projectType.value === 'modpack' ||
-			Boolean(inferredVersionData.value?.mod_id) ||
+			activePackageValidator.value?.id === 'shroudforge-modpack' ||
 			Boolean(
+				inferredVersionData.value?.mod_id &&
+				activePackageValidators.value.some((validator) =>
+					['shroudforge-mod', 'eml-mod'].includes(validator.id),
+				),
+			) ||
+			Boolean(
+				['shroudforge-mod', 'eml-mod'].includes(activePackageValidator.value?.id ?? '') &&
 				activePackageValidator.value?.file_extensions.some((extension) =>
 					draftVersion.value.existing_files?.[0]?.filename
 						.toLowerCase()
@@ -700,68 +929,124 @@ export function createManageVersionContext(
 		return 0
 	}
 
-	async function preparePackageMetadata(file?: File) {
+	function applyInferredMetadata(inferredData: InferredVersionInfo) {
+		const draftFields = draftVersion.value as unknown as Record<string, unknown>
+		const updatedFields: Record<string, unknown> = {}
+		const nextAutomaticFields: Record<string, unknown> = {}
+		const fields = [
+			...comparableFields.map(({ key }) => key),
+			'blueprint_format_version',
+			'blueprint_width',
+			'blueprint_height',
+			'blueprint_depth',
+		] as const
+		for (const key of fields) {
+			const current = draftFields[key]
+			const value = inferredData[key]
+			const wasAutomatic =
+				key in automaticallyFilledFields &&
+				JSON.stringify(current) === JSON.stringify(automaticallyFilledFields[key])
+			const empty =
+				current === undefined ||
+				current === null ||
+				current === '' ||
+				(Array.isArray(current) && current.length === 0) ||
+				(key === 'version_type' && current === 'release')
+			if (value !== undefined && (wasAutomatic || empty)) {
+				updatedFields[key] = cloneReactiveValue(value)
+				nextAutomaticFields[key] = cloneReactiveValue(value)
+			} else if (wasAutomatic && value === undefined) {
+				updatedFields[key] =
+					key === 'version_type'
+						? 'release'
+						: key === 'loaders' || key === 'game_versions'
+							? []
+							: key === 'changelog' || key === 'version_number'
+								? ''
+								: undefined
+			}
+		}
+		automaticallyFilledFields = nextAutomaticFields
+		draftVersion.value = { ...draftVersion.value, ...updatedFields }
+		preparedPackageRevision.value = packageValidationRevision.value
+		inferredVersionData.value = inferredData
+	}
+
+	async function preparePackageMetadata(file?: File, forValidation = false) {
 		if (editingVersion.value) return
 		const primaryFileData = file ?? filesToAdd.value[0]?.file
 		if (!primaryFileData) return
 
-		const previousInferred = inferredVersionData.value
 		inferredVersionData.value = undefined
-		packageValidationStatus.value = 'idle'
+		packageValidationStatus.value = forValidation ? 'checking' : 'idle'
 		packageValidationErrors.value = []
 		publicationDecisions.value = {}
 
 		const validator = activePackageValidator.value
-		if (!validator) return
-
-		isPreparingPackage.value = true
+		if (!validator) {
+			applyInferredMetadata({})
+			return
+		}
+		const operation = beginPackageOperation()
 		try {
 			const inferredData = await setInferredVersionData(primaryFileData, projectV2.value)
-			const draftFields = draftVersion.value as unknown as Record<string, unknown>
-			const previousFields = previousInferred as Record<string, unknown> | undefined
-			const detectedFields = Object.fromEntries(
-				Object.entries(inferredData).filter(([key, value]) => {
-					if (
-						key === 'mod_id' ||
-						key === 'package_fields' ||
-						key === 'modpack_contents' ||
-						key === 'hasModManifest' ||
-						key === 'hasExtendedModManifest' ||
-						value === undefined
-					)
-						return false
-					const current = draftFields[key]
-					if (previousFields && previousFields[key] !== undefined) {
-						return JSON.stringify(current) === JSON.stringify(previousFields[key])
-					}
-					return (
-						current === undefined ||
-						current === null ||
-						current === '' ||
-						(Array.isArray(current) && current.length === 0) ||
-						(key === 'version_type' && current === 'release')
-					)
-				}),
-			)
-
-			const updatedDraftVersion = { ...draftVersion.value, ...detectedFields }
-			draftVersion.value = {
-				...updatedDraftVersion,
-				loaders: updatedDraftVersion.loaders ?? [],
-			}
-			inferredVersionData.value = inferredData
+			if (!operation.isCurrent()) return
+			applyInferredMetadata(inferredData)
 		} catch (error) {
-			console.error('Error reading version package metadata', error)
+			if (operation.isCurrent()) {
+				applyInferredMetadata({})
+				console.error('Error reading version package metadata', error)
+			}
 		} finally {
-			isPreparingPackage.value = false
+			operation.finish()
 		}
 	}
 
 	async function checkPackage() {
+		const revision = packageValidationRevision.value
+		if (preparedPackageRevision.value !== revision && !editingVersion.value) {
+			await preparePackageMetadata(undefined, true)
+			if (revision !== packageValidationRevision.value) return
+		}
 		packageValidationErrors.value = []
+		if (packageRulesStatus.value !== 'ready') {
+			packageValidationStatus.value = 'failed'
+			packageValidationErrors.value = [formatMessage(packageRulesUnavailableMessage)]
+			return
+		}
+		if (missingRequiredPackageLoaders.value.length) {
+			packageValidationStatus.value = 'failed'
+			packageValidationErrors.value = [
+				formatMessage(missingPackageRulesMessage, {
+					loaders: missingRequiredPackageLoaders.value.join(', '),
+				}),
+			]
+			return
+		}
 		const validator = activePackageValidator.value
 		if (!validator) {
-			packageValidationStatus.value = 'unavailable'
+			if (projectType.value !== 'modpack') {
+				packageValidationStatus.value = 'unavailable'
+				return
+			}
+			const operation = beginPackageOperation()
+			packageValidationStatus.value = 'checking'
+			try {
+				const file = filesToAdd.value[0]?.file
+				if (!file) throw new Error('A primary package file is required.')
+				await validateArchive(file)
+				if (operation.isCurrent()) {
+					inferredVersionData.value = undefined
+					packageValidationStatus.value = 'unavailable'
+				}
+			} catch (error) {
+				if (operation.isCurrent()) {
+					packageValidationStatus.value = 'failed'
+					packageValidationErrors.value = [error instanceof Error ? error.message : String(error)]
+				}
+			} finally {
+				operation.finish()
+			}
 			return
 		}
 
@@ -773,13 +1058,49 @@ export function createManageVersionContext(
 		}
 
 		packageValidationStatus.value = 'checking'
-		isPreparingPackage.value = true
+		const validators = [...activePackageValidators.value]
+		const operation = beginPackageOperation()
 		try {
-			const inferred = await inferVersionInfo(primaryFileData, validator, true)
+			let inferred: InferredVersionInfo = {}
+			const checkedManifests: { validator: string; data: InferredVersionInfo }[] = []
+			for (const packageValidator of validators) {
+				const checked = await inferVersionInfo(primaryFileData, packageValidator, true)
+				if (!operation.isCurrent()) return
+				checkedManifests.push({ validator: packageValidator.id, data: checked })
+				if (packageValidator.id === validator.id) inferred = checked
+			}
+			if (
+				checkedManifests.some(
+					({ data }) => data.mod_id !== undefined && data.mod_id !== inferred.mod_id,
+				)
+			) {
+				throw new InvalidModManifestError(undefined, [
+					'The package manifests declare different mod IDs.',
+				])
+			}
+			if (
+				checkedManifests.some(
+					({ validator, data }) =>
+						validator !== 'shroudtopia-mod' &&
+						data.version_number !== undefined &&
+						data.version_number !== inferred.version_number,
+				)
+			) {
+				throw new InvalidModManifestError(undefined, [
+					'The package manifests declare different version numbers.',
+				])
+			}
+			if (!operation.isCurrent()) return
 			inferredVersionData.value = inferred
-			if (validator.id === 'shroudforge-blueprint') {
+			preparedPackageRevision.value = packageValidationRevision.value
+			if (validator.project_type === 'blueprint') {
 				const blueprintMismatches = (
 					[
+						[
+							'format',
+							inferred.blueprint_format_version,
+							draftVersion.value.blueprint_format_version,
+						],
 						['width', inferred.blueprint_width, draftVersion.value.blueprint_width],
 						['height', inferred.blueprint_height, draftVersion.value.blueprint_height],
 						['depth', inferred.blueprint_depth, draftVersion.value.blueprint_depth],
@@ -788,24 +1109,26 @@ export function createManageVersionContext(
 					.filter(([_, packageValue, publicationValue]) => packageValue !== publicationValue)
 					.map(
 						([field, packageValue, publicationValue]) =>
-							`SFBP ${field} ${packageValue} does not match the published value ${publicationValue}.`,
+							`Blueprint ${field} ${packageValue} does not match the published value ${publicationValue}.`,
 					)
-				if (draftVersion.value.game_versions.length !== 1) {
+				if (!draftVersion.value.game_versions.length)
+					blueprintMismatches.push('A blueprint needs a game version.')
+				if (
+					validator.id === 'shroudforge-blueprint' &&
+					draftVersion.value.game_versions.length !== 1
+				) {
 					blueprintMismatches.push('SFBP blueprints must target exactly one game version.')
 				}
 				packageValidationErrors.value = blueprintMismatches
 			}
 			packageValidationStatus.value = packageValidationErrors.value.length ? 'failed' : 'passed'
 		} catch (error) {
-			if (error instanceof UnsupportedPackageValidatorError) {
-				packageValidationStatus.value = 'unavailable'
-				return
-			}
+			if (!operation.isCurrent()) return
 			if (error instanceof InvalidModManifestError) {
 				packageValidationErrors.value = [
 					error.filename
 						? formatMessage(invalidModManifestMessage, { filename: error.filename })
-						: formatMessage(missingModManifestMessage),
+						: formatMessage(missingModManifestMessage, { manifestFile: manifestFilename.value }),
 					...error.validationErrors,
 				]
 			} else {
@@ -819,8 +1142,41 @@ export function createManageVersionContext(
 			}
 			packageValidationStatus.value = 'failed'
 		} finally {
-			isPreparingPackage.value = false
+			operation.finish()
 		}
+	}
+
+	async function adoptProjectName() {
+		if (!canAdoptProjectName.value) return
+		const name = inferredProjectName.value
+		const previousName = projectName.value
+		const revision = packageValidationRevision.value
+		const projectId = draftVersion.value.project_id
+		if (!name) return
+		isUpdatingProjectName.value = true
+		try {
+			await checkPackage()
+			if (
+				revision !== packageValidationRevision.value ||
+				projectId !== projectV2.value.id ||
+				projectId !== projectV3.value?.id ||
+				projectId !== draftVersion.value.project_id ||
+				projectName.value !== previousName ||
+				inferredProjectName.value !== name ||
+				!canEditProjectName.value ||
+				packageIdMismatch.value ||
+				packageValidationStatus.value !== 'passed'
+			)
+				return
+			await patchProjectV3({ name })
+		} finally {
+			isUpdatingProjectName.value = false
+		}
+	}
+
+	function keepProjectName() {
+		if (isUpdatingProjectName.value) return
+		keptProjectName.value = inferredProjectName.value
 	}
 
 	function usePackageValue(key: ComparableField) {
@@ -855,22 +1211,26 @@ export function createManageVersionContext(
 		{ immediate: true, deep: true },
 	)
 
-	watch(newDependencyProjectId, async () => {
+	watch(newDependencyProjectId, async (projectId, _previous, onCleanup) => {
+		let canceled = false
+		onCleanup(() => {
+			canceled = true
+		})
 		newDependencyVersionId.value = null
 		newDependencyType.value = 'required'
+		newDependencyVersions.value = []
 
-		if (!newDependencyProjectId.value) {
-			newDependencyVersions.value = []
-			return
-		}
+		if (!projectId) return
 
 		try {
-			const versions = await labrinth.versions_v3.getProjectVersions(newDependencyProjectId.value)
+			const versions = await labrinth.versions_v3.getProjectVersions(projectId)
+			if (canceled) return
 			newDependencyVersions.value = versions.map((version) => ({
 				label: version.version_number,
 				value: version.id,
 			}))
 		} catch (error: any) {
+			if (canceled) return
 			addNotification({
 				title: 'An error occurred',
 				text: error.data ? error.data.description : error,
@@ -881,77 +1241,81 @@ export function createManageVersionContext(
 
 	// Watch loaders to infer environment if not set
 	watch(
-		() => draftVersion.value.loaders,
-		async (loaders) => {
-			if (noEnvironmentProject.value) return
+		[() => draftVersion.value.project_id, () => [...draftVersion.value.loaders]],
+		async ([projectId, loaders], _previous, onCleanup) => {
+			let canceled = false
+			onCleanup(() => {
+				canceled = true
+			})
+			if (noEnvironmentProject.value || hasPackageValidator.value) return
+			if (loaders.includes('kiln')) return
 			if (draftVersion.value.environment) return
 			if (!loaders?.length) return
 
-			const projectId = draftVersion.value.project_id
 			if (!projectId) return
 
 			const environment = await inferEnvironmentFromVersions(projectId, loaders)
-			if (environment && !draftVersion.value.environment) {
+			if (
+				!canceled &&
+				projectId === draftVersion.value.project_id &&
+				environment &&
+				!draftVersion.value.environment
+			) {
 				draftVersion.value.environment = environment
 				inferredVersionData.value = { ...inferredVersionData.value, environment }
 			}
 		},
 	)
 
-	// Watch loaders to fetch suggested dependencies
-	// Gets the most recent version that matches loaders and suggests its dependencies
 	watch(
-		() => draftVersion.value.loaders,
-		async (loaders) => {
-			if (noDependenciesProject.value) return
+		[
+			() => draftVersion.value.project_id,
+			() => [...draftVersion.value.loaders],
+			noDependenciesProject,
+		],
+		async ([projectId, loaders, noDependencies], _previous, onCleanup) => {
+			let canceled = false
+			onCleanup(() => {
+				canceled = true
+			})
+			suggestedDependencies.value = null
+			if (noDependencies || !projectId) return
 			try {
-				const projectId = draftVersion.value.project_id
-				if (!projectId) return
-
-				try {
-					let versions = await labrinth.versions_v3.getProjectVersions(projectId, {
-						loaders,
-					})
-					if (!versions || versions.length === 0) {
-						versions = await labrinth.versions_v3.getProjectVersions(projectId)
-					}
-
-					// Get the most recent matching version and extract its dependencies
-					if (versions.length > 0) {
-						suggestedDependencies.value = []
-						const mostRecentVersion = versions[0]
-						for (const dep of mostRecentVersion.dependencies) {
-							suggestedDependencies.value.push({
-								project_id: dep.project_id,
-								version_id: dep.version_id,
-								dependency_type: dep.dependency_type,
-								file_name: dep.file_name,
-							})
-						}
-					} else {
-						suggestedDependencies.value = null
-					}
-				} catch (error: any) {
-					console.error(`Failed to get versions for project ${projectId}:`, error)
+				let versions = await labrinth.versions_v3.getProjectVersions(projectId, { loaders })
+				if (canceled) return
+				if (!versions?.length) {
+					versions = await labrinth.versions_v3.getProjectVersions(projectId)
 				}
-
-				for (const dep of suggestedDependencies.value ?? []) {
+				if (canceled) return
+				const suggestions: SuggestedDependency[] =
+					versions[0]?.dependencies.map((dep) => ({
+						project_id: dep.project_id,
+						version_id: dep.version_id,
+						dependency_type: dep.dependency_type,
+						file_name: dep.file_name,
+					})) ?? []
+				for (const dep of suggestions) {
 					try {
 						if (dep.project_id) {
 							const proj = await getProject(dep.project_id)
+							if (canceled) return
 							dep.name = proj.name
 							dep.icon = proj.icon_url
 						}
 
 						if (dep.version_id) {
 							const version = await getVersion(dep.version_id)
+							if (canceled) return
 							dep.versionNumber = version.version_number
 						}
 					} catch (error: any) {
+						if (canceled) return
 						console.error(`Failed to fetch project/version data for dependency:`, error)
 					}
 				}
+				if (!canceled) suggestedDependencies.value = versions.length ? suggestions : null
 			} catch (error: any) {
+				if (canceled) return
 				addNotification({
 					title: 'Could not fetch suggested dependencies',
 					text: error.data ? error.data.description : error,
@@ -964,6 +1328,7 @@ export function createManageVersionContext(
 
 	// Submission handlers
 	async function handleCreateVersion() {
+		if (isSubmitting.value || isUpdatingProjectName.value) return
 		const version = cloneDraftVersion(draftVersion.value)
 		const files = toRaw(filesToAdd.value)
 		if (!publicationReady.value) {
@@ -1058,6 +1423,7 @@ export function createManageVersionContext(
 	}
 
 	async function handleSaveVersionEdits() {
+		if (isSubmitting.value || isUpdatingProjectName.value || !versionDetailsValid.value) return
 		const version = toRaw(draftVersion.value)
 		const files = toRaw(filesToAdd.value)
 		const filesToDelete = toRaw(existingFilesToDelete.value)
@@ -1076,7 +1442,7 @@ export function createManageVersionContext(
 			if (!version.version_id) throw new Error('Version ID is required to save edits.')
 
 			const data: Labrinth.Versions.v3.ModifyVersionRequest = {
-				name: version.name || version.version_number,
+				name: version.name?.trim() || version.version_number,
 				version_number: version.version_number,
 				changelog: version.changelog,
 				version_type: version.version_type,
@@ -1084,7 +1450,7 @@ export function createManageVersionContext(
 				loaders: version.loaders,
 				environment: version.environment,
 				blueprint_format_version: version.blueprint_format_version,
-				world_editor_version: version.world_editor_version,
+				world_editor_version: version.world_editor_version?.trim() || undefined,
 				blueprint_width: version.blueprint_width,
 				blueprint_height: version.blueprint_height,
 				blueprint_depth: version.blueprint_depth,
@@ -1096,6 +1462,15 @@ export function createManageVersionContext(
 						hash: file.hashes.sha1,
 						file_type: file.file_type ?? null,
 					})),
+			}
+			if (
+				projectType.value === 'modpack' &&
+				version.existing_files?.some(
+					(file) => file.primary && file.filename.toLowerCase().endsWith('.sfpack'),
+				)
+			) {
+				delete data.loaders
+				delete data.game_versions
 			}
 			if (
 				JSON.stringify(version.dependencies ?? []) !== JSON.stringify(originalDependencies.value)
@@ -1183,7 +1558,7 @@ export function createManageVersionContext(
 		iconPosition: 'before',
 		iconClass: isSubmitting.value ? 'animate-spin' : undefined,
 		color: 'brand',
-		disabled: isSubmitting.value,
+		disabled: isSubmitting.value || isUpdatingProjectName.value || !versionDetailsValid.value,
 		onClick: () => handleSaveVersionEdits(),
 	})
 
@@ -1193,6 +1568,14 @@ export function createManageVersionContext(
 		filesToAdd,
 		existingFilesToDelete,
 		inferredVersionData,
+		projectName,
+		inferredProjectName,
+		projectNameDiffers,
+		projectNameKept,
+		canAdoptProjectName,
+		isUpdatingProjectName,
+		adoptProjectName,
+		keepProjectName,
 		projectType,
 		dependencyProjects,
 		dependencyVersions,
@@ -1206,6 +1589,9 @@ export function createManageVersionContext(
 		visibleSuggestedDependencies,
 		primaryFile,
 		activePackageValidator,
+		activePackageValidators,
+		manifestFilename,
+		packageRulesStatus,
 		unvalidatedPackageLoaders,
 		packageIdMismatch,
 		packageVersionMismatch,
@@ -1213,6 +1599,8 @@ export function createManageVersionContext(
 		packageDifferences,
 		unresolvedPackageDifferences,
 		publicationReady,
+		versionDetailsValid,
+		compatibilityReady,
 		publicationDecisions,
 		packageValidationStatus,
 		packageValidationErrors,

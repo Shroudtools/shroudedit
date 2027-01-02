@@ -7,6 +7,47 @@
 		@change="setEditTab"
 	/>
 	<div class="flex w-full flex-col gap-6">
+		<div
+			class="flex flex-col gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+		>
+			<div class="flex flex-col gap-1">
+				<span class="text-sm font-semibold text-secondary">{{
+					formatMessage(messages.projectName, { projectType })
+				}}</span>
+				<span class="break-words font-semibold text-contrast">{{ projectName }}</span>
+			</div>
+			<template v-if="projectNameDiffers">
+				<div class="flex flex-col gap-1">
+					<span class="text-sm font-semibold text-secondary">{{
+						formatMessage(messages.detectedName, { projectType, file: manifestFilename })
+					}}</span>
+					<span class="break-words text-contrast">{{ inferredProjectName }}</span>
+				</div>
+				<p class="m-0 text-sm text-secondary">
+					{{ formatMessage(projectNameKept ? messages.nameKept : messages.renameDescription) }}
+				</p>
+				<div v-if="!projectNameKept" class="flex flex-wrap gap-2">
+					<Button :disabled="!canAdoptProjectName" @click="adoptProjectName">
+						<SpinnerIcon
+							v-if="isUpdatingProjectName"
+							class="size-4 animate-spin"
+							aria-hidden="true"
+						/>
+						{{ formatMessage(messages.adoptName, { projectType }) }}
+					</Button>
+					<Button type="outlined" :disabled="isUpdatingProjectName" @click="keepProjectName">
+						{{ formatMessage(messages.keepName) }}
+					</Button>
+				</div>
+				<Button
+					v-if="packageValidationStatus === 'failed'"
+					type="quiet"
+					@click="modal?.setStage('publication')"
+				>
+					{{ formatMessage(messages.reviewCheck) }}
+				</Button>
+			</template>
+		</div>
 		<div class="flex flex-col gap-2">
 			<span class="font-semibold text-contrast">
 				{{ formatMessage(messages.versionType) }} <span class="text-red">*</span>
@@ -16,7 +57,7 @@
 				:items="['release', 'beta', 'alpha']"
 				:never-empty="true"
 				:capitalize="true"
-				:disabled="isUploading"
+				:disabled="isUploading || isUpdatingProjectName"
 				hide-checkmark-icon
 			/>
 		</div>
@@ -27,7 +68,7 @@
 			<Input
 				id="version-number"
 				v-model="draftVersion.version_number"
-				:disabled="isUploading"
+				:disabled="isUploading || isUpdatingProjectName"
 				:placeholder="formatMessage(messages.versionNumberPlaceholder)"
 				autocomplete="off"
 				:maxlength="32"
@@ -35,15 +76,18 @@
 			<span>{{ formatMessage(messages.versionNumberDescription) }}</span>
 		</div>
 		<div class="flex flex-col gap-2">
-			<span class="font-semibold text-contrast">{{ formatMessage(messages.versionSubtitle) }}</span>
+			<span class="font-semibold text-contrast">{{ formatMessage(messages.versionTitle) }}</span>
 			<Input
-				id="version-number"
+				id="version-title"
 				v-model="draftVersion.name"
-				:placeholder="formatMessage(messages.versionSubtitlePlaceholder)"
+				:placeholder="formatMessage(messages.versionTitlePlaceholder)"
 				autocomplete="off"
 				:maxlength="120"
-				:disabled="isUploading"
+				:disabled="isUploading || isUpdatingProjectName"
 			/>
+			<span class="text-sm text-secondary">{{
+				formatMessage(messages.versionTitleDescription)
+			}}</span>
 		</div>
 		<div v-if="projectType === 'blueprint'" class="flex flex-col gap-5">
 			<div class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
@@ -63,19 +107,18 @@
 						id="blueprint-format-version"
 						v-model="draftVersion.blueprint_format_version"
 						type="number"
-						:min="8"
-						:max="8"
+						:min="1"
 						:disabled="true"
 					/>
 				</div>
 				<div class="flex flex-col gap-2">
 					<span class="font-semibold text-contrast">
-						{{ formatMessage(messages.worldEditorVersion) }} <span class="text-red">*</span>
+						{{ formatMessage(messages.worldEditorVersion) }}
 					</span>
 					<Input
 						id="world-editor-version"
 						v-model="draftVersion.world_editor_version"
-						:disabled="isUploading"
+						:disabled="isUploading || isUpdatingProjectName"
 						:placeholder="formatMessage(messages.worldEditorVersionPlaceholder)"
 						:maxlength="64"
 					/>
@@ -92,7 +135,7 @@
 						type="number"
 						:min="1"
 						:max="65536"
-						:disabled="isUploading"
+						:disabled="true"
 					/>
 				</div>
 			</div>
@@ -101,7 +144,7 @@
 				<Textarea
 					id="blueprint-installation"
 					v-model="draftVersion.blueprint_installation"
-					:disabled="isUploading"
+					:disabled="isUploading || isUpdatingProjectName"
 					:placeholder="formatMessage(messages.installationPlaceholder)"
 					:maxlength="4096"
 				/>
@@ -118,7 +161,7 @@
 					v-model="draftVersion.changelog"
 					:on-image-upload="onImageUpload"
 					:min-height="150"
-					:disabled="isUploading"
+					:disabled="isUploading || isUpdatingProjectName"
 				/>
 			</div>
 		</div>
@@ -126,7 +169,9 @@
 </template>
 
 <script lang="ts" setup>
+import { SpinnerIcon } from '@shroudedit/assets'
 import {
+	Button,
 	Chips,
 	defineMessages,
 	Input,
@@ -140,11 +185,63 @@ import {
 import { useImageUpload } from '~/composables/image-upload.ts'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
-const { draftVersion, isUploading, editingVersion, modal, projectType } =
-	injectManageVersionContext()
+const {
+	draftVersion,
+	isUploading,
+	editingVersion,
+	modal,
+	projectType,
+	projectName,
+	inferredProjectName,
+	projectNameDiffers,
+	projectNameKept,
+	canAdoptProjectName,
+	isUpdatingProjectName,
+	adoptProjectName,
+	keepProjectName,
+	manifestFilename,
+	packageValidationStatus,
+} = injectManageVersionContext()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
+	projectName: {
+		id: 'create-project-version.project-name',
+		defaultMessage:
+			'{projectType, select, mod {Mod name on ShroudEdit} modpack {Modpack name on ShroudEdit} blueprint {Blueprint name on ShroudEdit} other {Project name on ShroudEdit}}',
+	},
+	detectedName: {
+		id: 'create-project-version.detected-project-name',
+		defaultMessage:
+			'{projectType, select, mod {Mod name in {file}} modpack {Modpack name in {file}} blueprint {Blueprint name in the uploaded file} other {Project name in the uploaded file}}',
+	},
+	adoptName: {
+		id: 'create-project-version.adopt-project-name',
+		defaultMessage:
+			'{projectType, select, mod {Use mod name from file} modpack {Use modpack name from file} blueprint {Use blueprint name from file} other {Use project name from file}}',
+	},
+	keepName: {
+		id: 'create-project-version.keep-project-name',
+		defaultMessage: 'Keep name on ShroudEdit',
+	},
+	nameKept: {
+		id: 'create-project-version.project-name-kept',
+		defaultMessage: 'The name on ShroudEdit is kept. The name in the uploaded file may differ.',
+	},
+	renameDescription: {
+		id: 'create-project-version.rename-description',
+		defaultMessage:
+			'Using the name from the file updates the name of the entire project. You need permission to edit project details. The project slug stays the same.',
+	},
+	reviewCheck: {
+		id: 'create-project-version.review-name-package-check',
+		defaultMessage: 'Review failed package check',
+	},
+	versionTitleDescription: {
+		id: 'create-project-version.version-title-description',
+		defaultMessage:
+			'A title for this release. The mod, modpack or blueprint name is shown separately above.',
+	},
 	versionType: {
 		id: 'create-project-version.create-modal.stage.details.version-type',
 		defaultMessage: 'Version type',
@@ -161,13 +258,13 @@ const messages = defineMessages({
 		id: 'create-project-version.create-modal.stage.details.version-number-description',
 		defaultMessage: 'The version number differentiates this specific version from others.',
 	},
-	versionSubtitle: {
-		id: 'create-project-version.create-modal.stage.details.version-subtitle',
-		defaultMessage: 'Version subtitle',
+	versionTitle: {
+		id: 'create-project-version.version-title',
+		defaultMessage: 'Version title (optional)',
 	},
-	versionSubtitlePlaceholder: {
-		id: 'create-project-version.create-modal.stage.details.version-subtitle-placeholder',
-		defaultMessage: 'Enter subtitle...',
+	versionTitlePlaceholder: {
+		id: 'create-project-version.version-title-placeholder',
+		defaultMessage: 'For example, new recipes and bug fixes',
 	},
 	versionChangelog: {
 		id: 'create-project-version.create-modal.stage.details.version-changelog',
@@ -178,17 +275,17 @@ const messages = defineMessages({
 		defaultMessage: 'Blueprint information',
 	},
 	blueprintMetadataDescription: {
-		id: 'create-project-version.sfbp.metadata-description',
+		id: 'create-project-version.blueprint.metadata-description',
 		defaultMessage:
-			'The .sfbp file is uploaded unchanged. These details describe the ShroudForge World Editor blueprint on ShroudEdit.',
+			'The blueprint file is uploaded unchanged. Format and dimensions are read from the file. Compatibility is selected separately.',
 	},
 	blueprintFormatVersion: {
 		id: 'create-project-version.blueprint.format-version',
 		defaultMessage: 'Format version',
 	},
 	worldEditorVersion: {
-		id: 'create-project-version.blueprint.world-editor-version',
-		defaultMessage: 'World Editor version',
+		id: 'create-project-version.blueprint.editor-version',
+		defaultMessage: 'Editor version (optional)',
 	},
 	worldEditorVersionPlaceholder: {
 		id: 'create-project-version.blueprint.world-editor-version-placeholder',
@@ -212,7 +309,7 @@ const messages = defineMessages({
 	},
 	installationPlaceholder: {
 		id: 'create-project-version.blueprint.installation-placeholder',
-		defaultMessage: 'Explain how to import this file with the World Editor...',
+		defaultMessage: 'Explain how to import this blueprint with its compatible loader...',
 	},
 	previewDescription: {
 		id: 'create-project-version.blueprint.preview-description',
@@ -237,14 +334,6 @@ const dimensions = [
 	{ key: 'blueprint_height' as const, label: messages.blueprintHeight },
 	{ key: 'blueprint_depth' as const, label: messages.blueprintDepth },
 ]
-
-watch(
-	projectType,
-	(type) => {
-		if (type === 'blueprint') draftVersion.value.blueprint_format_version ??= 8
-	},
-	{ immediate: true },
-)
 
 const editTabs = computed<TabsTab[]>(() => [
 	{ label: formatMessage(messages.metadataTab), value: 'metadata' },

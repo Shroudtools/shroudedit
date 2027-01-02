@@ -47,7 +47,7 @@
 					<div class="backed-svg" :class="{ raised: raised }">
 						<VersionIcon />
 					</div>
-					<span class="title">{{ report.version.name }}</span>
+					<span class="title">{{ formatVersionLabel(report.version) }}</span>
 				</nuxt-link>
 				of
 				<nuxt-link :to="`/project/${report.project.slug}`" class="iconified-stacked-link">
@@ -139,6 +139,7 @@ import {
 	CopyCode,
 	defineMessages,
 	formatReportType,
+	formatVersionLabel,
 	useFormatDateTime,
 	useRelativeTime,
 	useVIntl,

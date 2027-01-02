@@ -7,8 +7,11 @@
 			<h1 class="my-0 truncate text-nowrap text-base font-extrabold leading-none text-contrast">
 				{{ version.version_number }}
 			</h1>
-			<p class="m-0 truncate text-nowrap text-xs font-semibold text-secondary">
-				{{ version.name }}
+			<p
+				v-if="getVersionTitle(version)"
+				class="m-0 truncate text-nowrap text-xs font-semibold text-secondary"
+			>
+				{{ getVersionTitle(version) }}
 			</p>
 		</div>
 		<ButtonLink
@@ -40,6 +43,7 @@ import { computed } from 'vue'
 
 import { ButtonLink, IconButton } from '#ui/components/base/buttons'
 
+import { getVersionTitle } from '../../utils/version-display'
 import { VersionChannelIndicator } from '../index'
 
 const props = defineProps<{

@@ -117,7 +117,6 @@ impl Loader {
 		self.supported_project_types
 			.iter()
 			.any(|supported| supported == project_type)
-			&& (project_type != "modpack" || self.loader == "sfpack")
 	}
 
 	pub async fn get_id<'a, E>(

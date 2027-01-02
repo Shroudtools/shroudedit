@@ -49,9 +49,11 @@
 				</span>
 
 				<Button
-					v-tooltip="isModpack ? formatMessage(messages.modpackLoadersTooltip) : undefined"
+					v-tooltip="
+						modpackLoadersLocked ? formatMessage(messages.modpackLoadersTooltip) : undefined
+					"
 					type="quiet"
-					:disabled="isModpack"
+					:disabled="modpackLoadersLocked"
 					@click="editLoaders"
 				>
 					<EditIcon />
@@ -103,9 +105,11 @@
 				</span>
 
 				<Button
-					v-tooltip="isModpack ? formatMessage(messages.modpackVersionsTooltip) : undefined"
+					v-tooltip="
+						modpackVersionsLocked ? formatMessage(messages.modpackVersionsTooltip) : undefined
+					"
 					type="quiet"
-					:disabled="isModpack"
+					:disabled="modpackVersionsLocked"
 					@click="editVersions"
 				>
 					<EditIcon />
@@ -139,7 +143,19 @@
 						<span class="font-semibold text-contrast">{{
 							formatMessage(messages.environment)
 						}}</span>
-						<UnknownIcon v-tooltip="formatMessage(messages.prefilledEnvironmentTooltip)" />
+						<UnknownIcon
+							v-if="
+								inferredVersionData?.environment &&
+								inferredVersionData.environment === draftVersion.environment
+							"
+							v-tooltip="
+								formatMessage(
+									inferredVersionData.package_fields?.includes('environment')
+										? messages.manifestEnvironmentTooltip
+										: messages.prefilledEnvironmentTooltip,
+								)
+							"
+						/>
 					</div>
 
 					<Button type="quiet" @click="editEnvironment">
@@ -247,7 +263,10 @@ function setEditTab(tab: TabsTab) {
 const isModpack = computed(() => projectType.value === 'modpack')
 
 const draftVersionLoaders = computed(() =>
-	isModpack.value ? ['shroudforge'] : draftVersion.value.loaders,
+	isModpack.value
+		? (draftVersion.value.modpack_loaders ??
+			draftVersion.value.loaders.filter((loader) => loader !== 'sfpack'))
+		: draftVersion.value.loaders,
 )
 
 const editLoaders = () => {
@@ -267,7 +286,7 @@ const addDependency = () => {
 }
 
 const usingDetectedVersions = computed(() => {
-	if (!inferredVersionData.value?.game_versions) return false
+	if (!inferredVersionData.value?.game_versions?.length) return false
 
 	const versionsMatch =
 		draftVersion.value.game_versions.length === inferredVersionData.value.game_versions.length &&
@@ -279,7 +298,7 @@ const usingDetectedVersions = computed(() => {
 })
 
 const usingDetectedLoaders = computed(() => {
-	if (!inferredVersionData.value?.loaders) return false
+	if (!inferredVersionData.value?.loaders?.length) return false
 
 	const loadersMatch =
 		draftVersion.value.loaders.length === inferredVersionData.value.loaders.length &&
@@ -289,6 +308,16 @@ const usingDetectedLoaders = computed(() => {
 
 	return loadersMatch
 })
+
+const modpackLoadersLocked = computed(
+	() => isModpack.value && (usingDetectedLoaders.value || editingVersion.value),
+)
+const modpackVersionsLocked = computed(
+	() =>
+		isModpack.value &&
+		(usingDetectedVersions.value ||
+			(editingVersion.value && draftVersion.value.loaders.includes('sfpack'))),
+)
 
 interface PrimaryFile {
 	name: string
@@ -337,6 +366,10 @@ const supplementaryExistingFiles = computed(() => {
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
+	manifestEnvironmentTooltip: {
+		id: 'create-project-version.metadata.manifest-environment',
+		defaultMessage: 'Read from the uploaded manifest',
+	},
 	uploadedFiles: {
 		id: 'create-project-version.create-modal.stage.metadata.uploaded-files',
 		defaultMessage: 'Uploaded files',

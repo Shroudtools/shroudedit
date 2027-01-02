@@ -1941,6 +1941,10 @@ export namespace Labrinth {
 			}
 
 			export interface PackageValidator {
+				name: string
+				schema_version: string | null
+				manifest_filename: string
+				check_scope: 'manifest' | 'identity' | 'archive' | 'blueprint'
 				id: string
 				project_type: string
 				file_extensions: string[]

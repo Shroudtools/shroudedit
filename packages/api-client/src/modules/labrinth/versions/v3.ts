@@ -181,7 +181,7 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 		const data: Labrinth.Versions.v3.CreateVersionRequest = {
 			project_id: draftVersion.project_id,
 			version_number: draftVersion.version_number,
-			name: draftVersion.name || draftVersion.version_number,
+			name: draftVersion.name?.trim() || draftVersion.version_number,
 			changelog: draftVersion.changelog,
 			dependencies: draftVersion.dependencies || [],
 			game_versions: draftVersion.game_versions,
@@ -193,7 +193,7 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 			environment: draftVersion.environment,
 			loaders: draftVersion.loaders,
 			blueprint_format_version: draftVersion.blueprint_format_version,
-			world_editor_version: draftVersion.world_editor_version,
+			world_editor_version: draftVersion.world_editor_version?.trim() || undefined,
 			blueprint_width: draftVersion.blueprint_width,
 			blueprint_height: draftVersion.blueprint_height,
 			blueprint_depth: draftVersion.blueprint_depth,
@@ -201,8 +201,11 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 		}
 
 		if (projectType === 'modpack') {
-			data.modpack_loaders = ['shroudforge']
-			data.loaders = ['sfpack']
+			data.modpack_loaders = [...draftVersion.loaders]
+			if (files[0]?.name.toLowerCase().endsWith('.sfpack')) data.loaders = ['sfpack']
+			else if (files[0]?.name.toLowerCase().endsWith('.kilnpack'))
+				data.loaders = [...new Set(['kiln', ...draftVersion.loaders])]
+			else data.loaders = draftVersion.loaders
 		}
 
 		formData.append('data', JSON.stringify(data))

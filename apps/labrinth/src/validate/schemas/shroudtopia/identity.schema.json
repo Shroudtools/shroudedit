@@ -1,0 +1,9 @@
+{
+	"$schema": "https://json-schema.org/draft/2020-12/schema",
+	"$id": "https://github.com/s0t7x/shroudtopia/blob/main/shroudtopia/dllmain.cpp",
+	"title": "Shroudtopia mod.json ID check",
+	"description": "ShroudEdit's identity check for an optional mod.json. Only id is required when the file is present. Other fields are used as suggestions without enforcing an EML or ShroudForge manifest contract.",
+	"type": "object",
+	"required": ["id"],
+	"properties": { "id": { "type": "string" } }
+}

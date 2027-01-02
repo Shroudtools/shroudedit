@@ -56,7 +56,7 @@ async fn get_tags() {
 				loaders.into_iter().map(|x| x.name).collect::<HashSet<_>>();
 			assert_eq!(
 				loader_names,
-				["shroudforge", "eml", "shroudtopia",]
+				["shroudforge", "eml", "shroudtopia", "kiln"]
 					.iter()
 					.map(|s| s.to_string())
 					.collect()

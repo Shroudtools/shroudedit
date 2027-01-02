@@ -18,6 +18,10 @@ pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 		Vec::new()
 	};
 	super::PackageValidatorInfo {
+		name: "ShroudForge · Modpack".to_string(),
+		schema_version: Some("1.8.2".to_string()),
+		manifest_filename: "modpack.json".to_string(),
+		check_scope: "archive".to_string(),
 		id: "shroudforge-modpack".to_string(),
 		project_type: "modpack".to_string(),
 		file_extensions: vec!["sfpack".to_string()],
@@ -29,13 +33,11 @@ pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 const SCHEMA: &str =
 	include_str!("schemas/shroudforge-1.8.2/modpack.schema.json");
 const MOD_SCHEMA: &str =
-	include_str!("schemas/shroudforge-1.8.2/manifest.schema.json");
+	include_str!("schemas/shroudforge-1.9.0/manifest.schema.json");
 const EXTENSION_SCHEMA: &str =
-	include_str!("schemas/shroudforge-1.8.2/extended.mod.schema.json");
-const MAX_ARCHIVE_BYTES: usize = 95 * 1024 * 1024;
+	include_str!("schemas/shroudforge-1.9.0/extended.mod.schema.json");
 const MAX_MANIFEST_BYTES: u64 = 1024 * 1024;
 const MAX_EXPANDED_BYTES: u64 = 512 * 1024 * 1024;
-const MAX_ENTRIES: usize = 10_000;
 
 fn make_validator(schema: &str) -> jsonschema::Validator {
 	jsonschema::validator_for(
@@ -131,14 +133,7 @@ pub fn validate_package(
 	expected_slug: Option<&str>,
 	expected_version: Option<&str>,
 ) -> Result<Pack, String> {
-	if data.len() > MAX_ARCHIVE_BYTES {
-		return Err("the .sfpack archive exceeds 95 MiB".into());
-	}
-	let mut archive = ZipArchive::new(Cursor::new(data))
-		.map_err(|error| format!("invalid .sfpack ZIP: {error}"))?;
-	if archive.len() > MAX_ENTRIES {
-		return Err("the .sfpack archive contains too many entries".into());
-	}
+	let mut archive = super::archive::open(data)?;
 	let manifest = read_json(&mut archive, "modpack.json")?;
 	VALIDATOR.validate(&manifest).map_err(|error| {
 		format!("invalid modpack.json at {}: {error}", error.instance_path)
@@ -192,34 +187,8 @@ pub fn validate_package(
 			.map_err(|error| format!("invalid ZIP entry: {error}"))?;
 		let name = entry.name().to_owned();
 		let path = name.trim_end_matches('/');
-		if name.starts_with('/')
-			|| name.len() > 4096
-			|| name.contains('\\')
-			|| name.chars().any(|character| {
-				character.is_control()
-					|| matches!(
-						character,
-						':' | '<' | '>' | '"' | '?' | '*' | '|'
-					)
-			}) || path
-			.split('/')
-			.any(|part| part.is_empty() || matches!(part, "." | ".."))
-			|| path
-				.split('/')
-				.any(|part| part.ends_with(' ') || part.ends_with('.'))
-			|| path_util::SafeRelativeUtf8UnixPathBuf::try_from(path.to_owned())
-				.is_err()
-			|| !names.insert(path.to_ascii_lowercase())
-			|| entry
-				.unix_mode()
-				.is_some_and(|mode| mode & 0o170000 == 0o120000)
-			|| !matches!(
-				entry.compression(),
-				zip::CompressionMethod::Stored
-					| zip::CompressionMethod::Deflated
-			) {
-			return Err(format!("invalid .sfpack entry {name}"));
-		}
+		super::archive::check_entry(&entry, &mut names)?;
+
 		let owner = bundled.iter().find(|root| {
 			path == **root
 				|| path

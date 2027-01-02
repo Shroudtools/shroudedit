@@ -4,11 +4,19 @@ use bytes::Bytes;
 use thiserror::Error;
 use xredis::RedisPool;
 
+pub mod archive;
 mod blueprint;
 mod blueprint_v8;
+pub mod eml;
+mod jsonc;
+pub mod kiln;
+pub mod kiln_blueprint;
+pub mod kiln_pack;
+pub mod mod_package;
 pub mod project;
 pub mod sfpack;
 pub mod shroudforge;
+pub mod shroudtopia;
 
 #[derive(
 	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
@@ -23,6 +31,10 @@ pub struct PackageValidatorSchema {
 	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
 )]
 pub struct PackageValidatorInfo {
+	pub name: String,
+	pub schema_version: Option<String>,
+	pub manifest_filename: String,
+	pub check_scope: String,
 	pub id: String,
 	pub project_type: String,
 	pub file_extensions: Vec<String>,
@@ -41,12 +53,32 @@ const PACKAGE_VALIDATORS: &[PackageValidatorRegistration] = &[
 		build: shroudforge::package_validator,
 	},
 	PackageValidatorRegistration {
-		loaders: &["shroudforge"],
+		loaders: &["eml"],
+		build: eml::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["shroudtopia"],
+		build: shroudtopia::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["kiln"],
+		build: kiln::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["shroudforge", "eml", "shroudtopia"],
 		build: blueprint::package_validator,
 	},
 	PackageValidatorRegistration {
-		loaders: &["sfpack"],
+		loaders: &["sfpack", "shroudforge"],
 		build: sfpack::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["kiln"],
+		build: kiln_pack::package_validator,
+	},
+	PackageValidatorRegistration {
+		loaders: &["kiln"],
+		build: kiln_blueprint::package_validator,
 	},
 ];
 
@@ -89,10 +121,10 @@ pub fn package_validators_for_loader(
 		.collect()
 }
 
-pub fn package_validator_for(
+pub fn package_validators_for(
 	project_type: &str,
 	loaders: &[Loader],
-) -> Option<PackageValidatorInfo> {
+) -> Vec<PackageValidatorInfo> {
 	PACKAGE_VALIDATORS
 		.iter()
 		.filter(|registration| {
@@ -101,7 +133,8 @@ pub fn package_validator_for(
 			})
 		})
 		.map(|registration| (registration.build)(false))
-		.find(|validator| validator.project_type == project_type)
+		.filter(|validator| validator.project_type == project_type)
+		.collect()
 }
 
 #[derive(Error, Debug)]
@@ -141,6 +174,12 @@ pub async fn validate_file(
 	_transaction: &mut PgTransaction<'_>,
 	_redis: &RedisPool,
 ) -> Result<ValidationResult, ValidationError> {
+	if kiln_blueprint::package_validator(false)
+		.accepts_extension(&file_extension)
+	{
+		return kiln_blueprint::validate_file(data, loaders, version_fields)
+			.await;
+	}
 	if blueprint::package_validator(false).accepts_extension(&file_extension) {
 		return blueprint::validate_file(data, loaders, version_fields).await;
 	}

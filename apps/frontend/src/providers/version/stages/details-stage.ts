@@ -6,29 +6,13 @@ import DetailsStage from '~/components/ui/create-project-version/stages/DetailsS
 
 import type { ManageVersionContextValue } from '../manage-version-modal'
 
-function hasValidBlueprintMetadata(ctx: ManageVersionContextValue) {
-	if (ctx.projectType.value !== 'blueprint') return true
-
-	const version = ctx.draftVersion.value
-	const formatVersion = Number(version.blueprint_format_version)
-	return Boolean(
-		Number.isInteger(formatVersion) &&
-		formatVersion >= 1 &&
-		formatVersion <= 2147483647 &&
-		version.world_editor_version?.trim() &&
-		version.blueprint_width &&
-		version.blueprint_height &&
-		version.blueprint_depth,
-	)
-}
-
 export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	id: 'add-details',
 	stageContent: markRaw(DetailsStage),
 	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Details'),
 	maxWidth: '744px',
 	disableClose: (ctx) => ctx.isUploading.value,
-	cannotNavigateForward: (ctx) => !hasValidBlueprintMetadata(ctx),
+	cannotNavigateForward: (ctx) => !ctx.versionDetailsValid.value,
 	leftButtonConfig: (ctx) =>
 		ctx.editingVersion.value
 			? {
@@ -50,7 +34,10 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 				iconPosition: 'before',
 				iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,
 				color: 'brand',
-				disabled: ctx.isSubmitting.value || !hasValidBlueprintMetadata(ctx),
+				disabled:
+					ctx.isSubmitting.value ||
+					ctx.isUpdatingProjectName.value ||
+					!ctx.versionDetailsValid.value,
 				onClick: () => ctx.handleSaveVersionEdits(),
 			}
 		}
@@ -61,7 +48,10 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			iconPosition: 'after',
 			iconClass: ctx.isPreparingPackage.value ? 'animate-spin' : undefined,
 			disabled:
-				ctx.isSubmitting.value || ctx.isPreparingPackage.value || !hasValidBlueprintMetadata(ctx),
+				ctx.isSubmitting.value ||
+				ctx.isUpdatingProjectName.value ||
+				ctx.isPreparingPackage.value ||
+				!ctx.versionDetailsValid.value,
 			onClick: async () => {
 				await ctx.checkPackage()
 				ctx.modal.value?.nextStage()

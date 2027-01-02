@@ -73,11 +73,11 @@
 		<template #cell-name="{ row: version }">
 			<div class="flex min-w-0 flex-col gap-2">
 				<AutoLink
-					v-tooltip="`${version.version_number} - ${version.name}`"
+					v-tooltip="formatVersionLabel(version)"
 					:to="versionLink?.(version)"
 					class="flex min-w-0 flex-col gap-1 w-fit"
 					:link-class="versionLink ? 'focus-visible:underline' : ''"
-					:title="`${version.version_number} - ${version.name}`"
+					:title="formatVersionLabel(version)"
 				>
 					<div class="flex min-w-0 items-center gap-2">
 						<div
@@ -279,7 +279,7 @@
 					<AutoLink
 						:to="versionLink(version)"
 						class="rounded-xl outline-none no-click-animation custom-focus-indicator"
-						:title="`${version.version_number} - ${version.name}`"
+						:title="formatVersionLabel(version)"
 					></AutoLink>
 				</template>
 				<div
@@ -488,6 +488,7 @@ import { Button } from '#ui/components/base/buttons'
 import { useRelativeTime } from '../../composables'
 import { defineMessages, useVIntl } from '../../composables/i18n'
 import { formatTag } from '../../utils/tag-messages'
+import { formatVersionLabel } from '../../utils/version-display'
 import FloatingMenu from '../floating/FloatingMenu.vue'
 import { getEnvironmentFilterValue, getEnvironmentTags } from './settings/environment/environments'
 

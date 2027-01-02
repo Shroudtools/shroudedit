@@ -1,14 +1,16 @@
 import type { Labrinth } from '@shroudedit/api-client'
 
+import { validateArchiveEntries } from './archive'
 import { UnsupportedPackageValidatorError } from './errors'
+import { inferKilnPack } from './kiln-pack'
+import { inferKschemMetadata } from './kschem'
+import { inferModVersion } from './mod-package'
 import { inferSfbpMetadata } from './sfbp'
 import { inferSfpackVersion, InvalidSfpackError } from './sfpack'
-import { inferShroudForgeVersion } from './shroudforge'
 
 export type InferredVersionInfo = Partial<
 	Pick<
 		Labrinth.Versions.v3.DraftVersion,
-		| 'name'
 		| 'version_number'
 		| 'version_type'
 		| 'loaders'
@@ -21,6 +23,9 @@ export type InferredVersionInfo = Partial<
 		| 'blueprint_depth'
 	>
 > & {
+	project_name?: string
+	requires_environment_selection?: boolean
+	package_format_version?: number
 	mod_id?: string
 	package_fields?: string[]
 	modpack_contents?: Labrinth.Versions.v3.ModpackContent[]
@@ -46,15 +51,16 @@ export async function inferVersionInfo(
 		)
 	}
 
+	if (validator.id === 'kiln-blueprint') return inferKschemMetadata(file, validator, validate)
 	if (validator.id === 'shroudforge-blueprint') {
 		return inferSfbpMetadata(file, validator, validate)
 	}
-	if (validator.id === 'shroudforge-mod') {
+	if (['shroudforge-mod', 'eml-mod', 'shroudtopia-mod', 'kiln-mod'].includes(validator.id)) {
 		const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
 		const reader = new ZipReader(new BlobReader(file))
 		try {
 			const entries = await reader.getEntries()
-			return await inferShroudForgeVersion(
+			return await inferModVersion(
 				entries.filter((entry) => !entry.directory),
 				validator,
 				validate,
@@ -63,7 +69,7 @@ export async function inferVersionInfo(
 			await reader.close()
 		}
 	}
-	if (validator.id !== 'shroudforge-modpack') {
+	if (!['shroudforge-modpack', 'kiln-modpack'].includes(validator.id)) {
 		if (validate) throw new UnsupportedPackageValidatorError(validator.id)
 		return {}
 	}
@@ -81,7 +87,21 @@ export async function inferVersionInfo(
 			if (validate) throw new InvalidSfpackError(`The ${formatName} package is not a valid ZIP.`)
 			throw error
 		})
-		return inferSfpackVersion(entries, validator, validate)
+		return validator.id === 'kiln-modpack'
+			? inferKilnPack(entries, validator, validate)
+			: inferSfpackVersion(entries, validator, validate)
+	} finally {
+		await reader.close()
+	}
+}
+
+export async function validateArchive(file: File) {
+	if (!file.name.toLowerCase().endsWith('.zip') || file.size > 95 * 1024 * 1024)
+		throw new Error('A modpack requires a ZIP package of at most 95 MiB.')
+	const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
+	const reader = new ZipReader(new BlobReader(file))
+	try {
+		validateArchiveEntries(await reader.getEntries())
 	} finally {
 		await reader.close()
 	}

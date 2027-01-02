@@ -120,7 +120,7 @@
 				<template v-if="version">
 					version
 					<nuxt-link :to="getVersionLink(project, version)" class="title-link">
-						{{ version.name }}
+						{{ formatVersionLabel(version) }}
 					</nuxt-link>
 					of project
 				</template>
@@ -161,7 +161,7 @@
 						:to="getVersionLink(notif.extra_data.project, notif.extra_data.version)"
 						class="text-link"
 					>
-						{{ notif.extra_data.version.name }}
+						{{ formatVersionLabel(notif.extra_data.version) }}
 					</nuxt-link>
 					<span class="version-info">
 						for
@@ -319,6 +319,7 @@ import {
 	Categories,
 	CopyCode,
 	DoubleIcon,
+	formatVersionLabel,
 	IconButton,
 	injectNotificationManager,
 	injectShroudEditClient,

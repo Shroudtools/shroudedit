@@ -25,7 +25,10 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 		label: ctx.getNextLabel(),
 		icon: RightArrowIcon,
 		iconPosition: 'after',
-		disabled: !ctx.draftVersion.value.environment,
+		disabled:
+			ctx.isSubmitting.value ||
+			ctx.isUpdatingProjectName.value ||
+			!ctx.draftVersion.value.environment,
 		onClick: () => ctx.modal.value?.nextStage(),
 	}),
 }
@@ -38,20 +41,26 @@ export const fromDetailsStageConfig: StageConfigInput<ManageVersionContextValue>
 	leftButtonConfig: (ctx) => ({
 		label: 'Back',
 		icon: LeftArrowIcon,
-		disabled: !ctx.draftVersion.value.environment,
+		disabled:
+			ctx.isSubmitting.value ||
+			ctx.isUpdatingProjectName.value ||
+			!ctx.draftVersion.value.environment,
 		onClick: () => ctx.modal.value?.setStage('metadata'),
 	}),
 	rightButtonConfig: (ctx) =>
 		ctx.editingVersion.value
 			? {
 					...ctx.saveButtonConfig(),
-					disabled: !ctx.draftVersion.value.environment,
+					disabled: ctx.saveButtonConfig().disabled || !ctx.draftVersion.value.environment,
 				}
 			: {
 					label: 'Add details',
 					icon: RightArrowIcon,
 					iconPosition: 'after',
-					disabled: !ctx.draftVersion.value.environment,
+					disabled:
+						ctx.isSubmitting.value ||
+						ctx.isUpdatingProjectName.value ||
+						!ctx.draftVersion.value.environment,
 					onClick: () => ctx.modal.value?.setStage('add-details'),
 				},
 }

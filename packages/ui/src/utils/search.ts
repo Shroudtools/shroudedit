@@ -165,7 +165,7 @@ export type EnvironmentSearchOverride =
 	| { mode: 'include'; values: string[] }
 	| { mode: 'exclude'; values: string[] }
 
-export const LOADER_FILTER_TYPES = ['mod_loader', 'modpack_loader'] as const
+export const LOADER_FILTER_TYPES = ['mod_loader', 'modpack_loader', 'blueprint_loader'] as const
 
 export interface GameVersion {
 	version: string
@@ -553,6 +553,31 @@ export function useSearch(
 				searchable: false,
 				options: tags.value.loaders
 					.filter((loader) => loader.supported_project_types.includes('modpack'))
+					.map((loader) => {
+						return {
+							id: loader.name,
+							formatted_name: formatLoader(formatMessage, loader.name),
+							icon: getLoaderIcon(loader.name),
+							method: 'or',
+							value: `categories:${loader.name}`,
+						}
+					}),
+			},
+			{
+				id: 'blueprint_loader',
+				formatted_name: formatMessage(
+					defineMessage({
+						id: 'search.filter_type.blueprint_loader',
+						defaultMessage: 'Loader',
+					}),
+				),
+				supported_project_types: ['blueprint'],
+				display: 'all',
+				query_param: 'g',
+				supports: ['include', 'exclude'],
+				searchable: false,
+				options: tags.value.loaders
+					.filter((loader) => loader.supported_project_types.includes('blueprint'))
 					.map((loader) => {
 						return {
 							id: loader.name,
