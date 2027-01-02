@@ -589,7 +589,6 @@
   "moderation.page.reports": "Rapporteringer",
   "moderation.page.technicalReview": "Teknologigjennomgang",
   "moderation.virusTotal.approval.details": "Åpne teknisk gjennomgang",
-  "moderation.virusTotal.approval.waiting": "VirusTotal-kontroll kreves før prosjektet kan godkjennes",
   "moderation.virusTotal.notifications.reviewCompleted": "Teknisk gjennomgang fullført",
   "moderation.virusTotal.notifications.submitError": "Kunne ikke sende inn gjennomgangen.",
   "moderation.virusTotal.project.clearanceUnavailable": "API-et viser ennå ikke om enkelte filer er godkjent for nedlasting.",
@@ -805,7 +804,6 @@
   "report.note.copyright.community-report": "Dette skjemaet sender en fellesskapsrapport om innhold som er lastet opp på nytt, ikke et formelt juridisk varsel.",
   "report.note.copyright.formal-notice": "Følg vår <copyright-policy-link>opphavsrettspolicy</copyright-policy-link> for å sende et formelt varsel om opphavsrettsbrudd.",
   "report.note.malicious.1": "Rapportering for støtende eller villedende innhold må inkluderer nok bevis på oppførselen, sånn som kodeprøver.",
-  "report.note.malicious.2": "Oppsummeringer fra Microsoft Sikkerhet, VirusTotal, eller skadelig programvareoppdaging fra AI er ikke nok bevis og kommer ikke til å bli akseptert.",
   "report.please-report": "Vær så snill å rapporter:",
   "report.question.content-id": "Hva er IDen til {item}?",
   "report.question.content-type": "Hvilken type innhold rapporterer du?",
@@ -1068,14 +1066,7 @@
   "version.environment.none.title": "Intet miljø sett",
   "version.environment.unknown.description": "Miljøet: \"{environment}\" is ikke kjent.",
   "version.environment.unknown.title": "Ukjent miljø",
-  "version.malware.blocked": "Funn hos VirusTotal. Nedlasting blokkert",
-  "version.malware.failed": "VirusTotal-kontroll mislyktes",
-  "version.malware.manually-approved": "Godkjent manuelt av moderatorene",
-  "version.malware.passed": "VirusTotal-kontroll bestått",
-  "version.malware.pending": "Venter på VirusTotal-kontroll",
-  "version.malware.reports": "VirusTotal-rapporter",
   "version.blueprint.sfbp-installation": "Last ned .sfbp-filen, åpne ShroudForge World Editor, velg Importer blueprint og velg den nedlastede filen.",
   "version.supplementary-resources.copy-hash-sha1": "Kopier SHA-1",
-  "version.supplementary-resources.copy-hash-sha512": "Kopier SHA-512",
-  "create-project-version.sfbp.metadata-description": ".sfbp-filen lastes opp uendret. Disse opplysningene beskriver blueprintet fra ShroudForge World Editor på ShroudEdit."
+  "version.supplementary-resources.copy-hash-sha512": "Kopier SHA-512"
 }

@@ -664,7 +664,6 @@
   "moderation.page.projects": "Projetos",
   "moderation.page.reports": "Denúncias",
   "moderation.virusTotal.approval.details": "Abrir a revisão técnica",
-  "moderation.virusTotal.approval.waiting": "É necessária uma análise do VirusTotal antes de aprovar o projeto",
   "moderation.virusTotal.notifications.reviewCompleted": "Análise técnica concluída",
   "moderation.virusTotal.notifications.submitError": "Não foi possível enviar a análise.",
   "moderation.virusTotal.project.clearanceUnavailable": "A API ainda não indica se a transferência de alguns ficheiros está autorizada.",
@@ -878,7 +877,6 @@
   "report.note.copyright.community-report": "Este formulário envia uma denúncia da comunidade sobre conteúdo carregado novamente, não uma notificação jurídica formal.",
   "report.note.copyright.formal-notice": "Para enviar uma notificação formal de violação de direitos de autor, siga a nossa <copyright-policy-link>Política de Direitos de Autor</copyright-policy-link>.",
   "report.note.malicious.1": "Denúncias de conteúdo malicioso ou enganoso devem incluir evidências substanciais do seu comportamento, como amostras do código.",
-  "report.note.malicious.2": "Sumários do Microsoft Defender, VirusTotal, ou deteção de malware por IA não são formas suficientes de evidência e não serão aceites.",
   "report.please-report": "Por favor denuncia:",
   "report.question.content-type": "Que tipo de conteúdo estás a denunciar?",
   "report.report-content": "Denunciar conteúdo aos moderadores",
@@ -1117,12 +1115,5 @@
   "version.environment.none.title": "Nenhum ambiente definido",
   "version.environment.unknown.description": "O ambiente: “{environment}” não é reconhecido.",
   "version.environment.unknown.title": "Ambiente desconhecido",
-  "create-project-version.sfbp.metadata-description": "O ficheiro .sfbp é carregado sem alterações. Estes dados descrevem o blueprint do ShroudForge World Editor no ShroudEdit.",
-  "version.malware.blocked": "Deteção do VirusTotal. Transferência bloqueada",
-  "version.malware.failed": "A análise do VirusTotal falhou",
-  "version.malware.manually-approved": "Aprovado manualmente pela moderação",
-  "version.malware.passed": "Aprovado na análise do VirusTotal",
-  "version.malware.pending": "A aguardar análise do VirusTotal",
-  "version.malware.reports": "Relatórios do VirusTotal",
   "version.blueprint.sfbp-installation": "Transfira o ficheiro .sfbp, abra o ShroudForge World Editor, escolha Importar blueprint e selecione o ficheiro transferido."
 }

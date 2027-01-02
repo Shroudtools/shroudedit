@@ -583,7 +583,6 @@
   "moderation.page.projects": "Projekty",
   "moderation.page.reports": "Hlášení",
   "moderation.virusTotal.approval.details": "Otevřít technickou kontrolu",
-  "moderation.virusTotal.approval.waiting": "Před schválením projektu je nutná kontrola VirusTotal",
   "moderation.virusTotal.notifications.reviewCompleted": "Technická kontrola byla dokončena",
   "moderation.virusTotal.notifications.submitError": "Technickou kontrolu se nepodařilo odeslat.",
   "moderation.virusTotal.project.clearanceUnavailable": "API zatím u některých souborů neposkytuje stav schválení ke stažení.",
@@ -754,7 +753,6 @@
   "report.note.copyright.community-report": "Upozorňujeme, že tento formulář slouží k podání komunitního hlášení o znovu nahraném obsahu, nikoli formálního právního oznámení.",
   "report.note.copyright.formal-notice": "Formální oznámení o porušení autorských práv podejte podle našich <copyright-policy-link>zásad autorských práv</copyright-policy-link>.",
   "report.note.malicious.1": "Hlášení o podvodném nebo klamném obsahu musí obashovat značné důkazy o takovém chování, jako například části kódu.",
-  "report.note.malicious.2": "Shrnutí z Microsot Defenderu, VirusTotalu, nebo AI malware deketčního programu nejsou dostatečné formy důkazů a nebudou akceptovány.",
   "report.please-report": "Prosím nahlaste:",
   "report.question.content-id": "Jaké je ID {item}?",
   "report.question.content-type": "Jaký druh obsahu nahlašujete?",
@@ -898,16 +896,9 @@
   "version.environment.none.title": "Není nastaveno žádné prostředí",
   "version.environment.unknown.description": "Prostředí „{environment}“ není rozpoznáno.",
   "version.environment.unknown.title": "Neznámé prostředí",
-  "version.malware.blocked": "Nález VirusTotal. Stahování je zablokováno",
-  "version.malware.failed": "Kontrola VirusTotal selhala",
-  "version.malware.manually-approved": "Ručně schváleno moderátory",
-  "version.malware.passed": "Kontrola VirusTotal úspěšná",
-  "version.malware.pending": "Čeká na kontrolu VirusTotal",
-  "version.malware.reports": "Zprávy VirusTotal",
   "version.blueprint.sfbp-installation": "Stáhněte soubor .sfbp, otevřete ShroudForge World Editor, zvolte Importovat blueprint a vyberte stažený soubor.",
   "version.supplementary-resources.copy-hash-sha1": "Zkopírovat SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Zkopírovat SHA-512",
   "version.unknown-embedded-content.description": "Tato verze je momentálně zadržena a není veřejně uvedena. Doložte prosím, že máte oprávnění k redistribuci některých zahrnutých souborů.",
-  "version.unknown-embedded-content.title": "Zadrženo z důvodu neznámého vloženého obsahu",
-  "create-project-version.sfbp.metadata-description": "Soubor .sfbp se nahraje beze změn. Tyto údaje popisují blueprint z ShroudForge World Editoru na ShroudEdit."
+  "version.unknown-embedded-content.title": "Zadrženo z důvodu neznámého vloženého obsahu"
 }

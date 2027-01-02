@@ -323,7 +323,6 @@
   "moderation.page.projects": "Proiecte",
   "moderation.page.reports": "Rapoarte",
   "moderation.virusTotal.approval.details": "Deschide verificarea tehnică",
-  "moderation.virusTotal.approval.waiting": "Verificarea VirusTotal este necesară înainte de aprobarea proiectului",
   "moderation.virusTotal.notifications.reviewCompleted": "Revizuirea tehnică a fost finalizată",
   "moderation.virusTotal.notifications.submitError": "Revizuirea nu a putut fi trimisă.",
   "moderation.virusTotal.project.clearanceUnavailable": "API-ul nu indică încă dacă este permisă descărcarea anumitor fișiere.",
@@ -454,7 +453,6 @@
   "report.note.copyright.community-report": "Acest formular trimite o sesizare a comunității despre conținut reîncărcat, nu o notificare juridică oficială.",
   "report.note.copyright.formal-notice": "Pentru o notificare oficială privind încălcarea drepturilor de autor, urmează <copyright-policy-link>Politica noastră privind drepturile de autor</copyright-policy-link>.",
   "report.note.malicious.1": "Rapoartele pentru conținut malițios sau înșelător trebuie să includă dovezi consistente ale comportamentului, cum ar fi exemple de cod.",
-  "report.note.malicious.2": "Rezumatelor provenite de la Microsoft Defender, VirusTotal sau de la sisteme AI de detectare a malware-ului nu li se acordă suficientă valoare ca dovezi și nu vor fi acceptate.",
   "report.please-report": "Te rugăm să raportezi:",
   "report.question.content-type": "Ce tip de conținut raportezi?",
   "report.report-content": "Raportează conținutul moderatorilor",
@@ -586,12 +584,5 @@
   "settings.sessions.unknown-platform": "Platformă necunoscută",
   "ui.latest-news-row.latest-news": "Cele mai recente noutăți de pe ShroudEdit",
   "ui.latest-news-row.view-all": "Vedeți toate noutățile",
-  "create-project-version.sfbp.metadata-description": "Fișierul .sfbp este încărcat fără modificări. Aceste detalii descriu blueprintul din ShroudForge World Editor pe ShroudEdit.",
-  "version.malware.blocked": "Detecție VirusTotal. Descărcarea este blocată",
-  "version.malware.failed": "Verificarea VirusTotal a eșuat",
-  "version.malware.manually-approved": "Aprobat manual de moderatori",
-  "version.malware.passed": "Verificarea VirusTotal a fost trecută",
-  "version.malware.pending": "În așteptarea verificării VirusTotal",
-  "version.malware.reports": "Rapoarte VirusTotal",
   "version.blueprint.sfbp-installation": "Descarcă fișierul .sfbp, deschide ShroudForge World Editor, alege Importă blueprint și selectează fișierul descărcat."
 }

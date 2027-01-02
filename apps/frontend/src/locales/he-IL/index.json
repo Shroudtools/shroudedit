@@ -373,7 +373,6 @@
   "moderation.page.projects": "פרויקטים",
   "moderation.page.reports": "דיווחים",
   "moderation.virusTotal.approval.details": "פתיחת הבדיקה הטכנית",
-  "moderation.virusTotal.approval.waiting": "נדרשת בדיקת VirusTotal לפני אישור הפרויקט",
   "moderation.virusTotal.notifications.reviewCompleted": "הבדיקה הטכנית הושלמה",
   "moderation.virusTotal.notifications.submitError": "לא ניתן לשלוח את הבדיקה.",
   "moderation.virusTotal.project.clearanceUnavailable": "ממשק ה־API עדיין לא מציין אם אפשר להוריד חלק מהקבצים.",
@@ -536,7 +535,6 @@
   "report.note.copyright.community-report": "שימו לב: הטופס הזה שולח דיווח קהילתי על תוכן שהועלה מחדש, ולא הודעה משפטית רשמית.",
   "report.note.copyright.formal-notice": "לשליחת הודעה רשמית על הפרת זכויות יוצרים, פעלו לפי <copyright-policy-link>מדיניות זכויות היוצרים</copyright-policy-link> שלנו.",
   "report.note.malicious.1": "דיווחים על תוכן זדוני או מטעה חייבים לכלול ראיות משמעותיות להתנהגות זו, כגון דגימות קוד.",
-  "report.note.malicious.2": "סיכומים מ-Microsoft Defender, VirusTotal או זיהוי נוזקות מבוסס בינה מלאכותית (AI) אינם מהווים ראיה מספקת ולא יתקבלו.",
   "report.please-report": "נא לדווח על:",
   "report.question.content-type": "מהו סוג התוכן שברצונך לדווח עליו?",
   "report.report-content": "דיווח על תוכן למנהלים",
@@ -599,12 +597,5 @@
   "settings.display.banner.developer-mode.description": "<strong>מצב מפתח</strong> פעיל. הוא מאפשר להציג מזהים פנימיים שונים ברחבי ShroudEdit, שעשויים לסייע למפתחים המשתמשים ב-API של ShroudEdit. לחצו על סמל ShroudEdit בתחתית העמוד 5 פעמים כדי להפעיל או לכבות את מצב המפתח.",
   "settings.pats.modal.create.expires.label": "פג תוקף",
   "settings.pats.modal.create.name.label": "שם",
-  "create-project-version.sfbp.metadata-description": "קובץ ‎.sfbp‎ מועלה ללא שינוי. הפרטים האלה מתארים את ה־blueprint שנוצר ב־ShroudForge World Editor ב־ShroudEdit.",
-  "version.malware.blocked": "ממצא של VirusTotal. ההורדה חסומה",
-  "version.malware.failed": "בדיקת VirusTotal נכשלה",
-  "version.malware.manually-approved": "הקובץ אושר ידנית על ידי צוות הניהול",
-  "version.malware.passed": "בדיקת VirusTotal עברה בהצלחה",
-  "version.malware.pending": "ממתין לבדיקת VirusTotal",
-  "version.malware.reports": "דוחות VirusTotal",
   "version.blueprint.sfbp-installation": "הורידו את קובץ ‎.sfbp‎, פתחו את ShroudForge World Editor, בחרו בייבוא blueprint ובחרו את הקובץ שהורדתם."
 }

@@ -1304,6 +1304,7 @@
   "search.filter_type.advanced.disclosure.paid_features": "Paid features",
   "search.filter_type.advanced.disclosure.system_interactions": "External system interactions",
   "search.filter_type.advanced.disclosure.telemetry": "Telemetry",
+  "search.filter_type.blueprint_loader": "Loader",
   "search.filter_type.compatible_dependency_project_ids": "Depends on",
   "search.filter_type.environment": "Environment",
   "search.filter_type.environment.client": "Client",
@@ -1700,5 +1701,6 @@
   "version.section.supplementary-resources": "Supplementary resources",
   "version.supplementary-resources.file": "File",
   "version.supplementary-resources.size": "Size",
-  "version.supplementary-resources.type": "Type"
+  "version.supplementary-resources.type": "Type",
+  "version.title-label": "Version title: {title}"
 }

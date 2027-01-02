@@ -446,7 +446,6 @@
   "moderation.page.reports": "Mga Sumbong",
   "moderation.page.technicalReview": "Tech review",
   "moderation.virusTotal.approval.details": "Buksan ang teknikal na pagsusuri",
-  "moderation.virusTotal.approval.waiting": "Kailangan ang pagsusuri ng VirusTotal bago aprubahan ang proyekto",
   "moderation.virusTotal.notifications.reviewCompleted": "Nakumpleto na ang teknikal na pagsusuri",
   "moderation.virusTotal.notifications.submitError": "Hindi maisumite ang pagsusuri.",
   "moderation.virusTotal.project.clearanceUnavailable": "Hindi pa ipinapakita ng API kung puwedeng i-download ang ilang file.",
@@ -652,7 +651,6 @@
   "report.note.copyright.community-report": "Pakitandaan na nagsusumite ang form na ito ng ulat ng komunidad tungkol sa muling na-upload na content, hindi ng pormal na legal na abiso.",
   "report.note.copyright.formal-notice": "Para sa pormal na abiso ng paglabag sa copyright, sundin ang aming <copyright-policy-link>Patakaran sa Copyright</copyright-policy-link>.",
   "report.note.malicious.1": "Ang mga sumbong sa malisyoso o mapanlinlang na kontento ay dapat may matibay na ebidensiya sa naturang pag-uugali, katulad ng code sample.",
-  "report.note.malicious.2": "Mga buod galing sa Microsoft Defender, VirusTotal, o AI malware detection ay hindi sapat na patunay at hindi tinatanggap.",
   "report.please-report": "Pakisumbong:",
   "report.question.content-type": "Anong uri ng kontento ang iyong isusumbong?",
   "report.report-content": "Isumbong ang kontento sa mga moderator",
@@ -835,12 +833,5 @@
   "version.environment.none.title": "Walang itinakdang environment",
   "version.environment.unknown.description": "Ang environment na \"{environment}\" ay hindi kinikilala.",
   "version.environment.unknown.title": "Hindi kilalang environment",
-  "create-project-version.sfbp.metadata-description": "Ina-upload ang .sfbp file nang walang pagbabago. Inilalarawan ng mga detalyeng ito ang blueprint mula sa ShroudForge World Editor sa ShroudEdit.",
-  "version.malware.blocked": "May natukoy ang VirusTotal. Naka-block ang pag-download",
-  "version.malware.failed": "Nabigo ang pagsusuri ng VirusTotal",
-  "version.malware.manually-approved": "Manu-manong inaprubahan ng mga moderator",
-  "version.malware.passed": "Nakapasa sa pagsusuri ng VirusTotal",
-  "version.malware.pending": "Naghihintay ng pagsusuri ng VirusTotal",
-  "version.malware.reports": "Mga ulat ng VirusTotal",
   "version.blueprint.sfbp-installation": "I-download ang .sfbp file, buksan ang ShroudForge World Editor, piliin ang Import blueprint, at piliin ang na-download na file."
 }

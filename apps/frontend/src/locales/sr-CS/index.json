@@ -316,7 +316,6 @@
   "moderation.page.projects": "Projekti",
   "moderation.page.reports": "Izvještaji",
   "moderation.virusTotal.approval.details": "Otvori tehničku proveru",
-  "moderation.virusTotal.approval.waiting": "VirusTotal provera je obavezna pre odobravanja projekta",
   "moderation.virusTotal.notifications.reviewCompleted": "Tehnički pregled je završen",
   "moderation.virusTotal.notifications.submitError": "Slanje pregleda nije uspelo.",
   "moderation.virusTotal.project.clearanceUnavailable": "API još ne prikazuje da li je dozvoljeno preuzimanje pojedinih datoteka.",
@@ -403,7 +402,6 @@
   "report.note.copyright.community-report": "Ovaj obrazac šalje prijavu zajednice o ponovo otpremljenom sadržaju, a ne zvanično pravno obaveštenje.",
   "report.note.copyright.formal-notice": "Za zvanično obaveštenje o kršenju autorskih prava pratite našu <copyright-policy-link>Politiku autorskih prava</copyright-policy-link>.",
   "report.note.malicious.1": "Prijave za maliciozan ili obmanjujući sadržaj moraju sadržati značajne dokaze, kao što su primeri koda.",
-  "report.note.malicious.2": "Sažeci iz Microsoft Defender-a, VirusTotal-a ili AI detekcije malvera nisu dovoljni i neće biti prihvaćeni.",
   "report.please-report": "Molimo prijavi:",
   "report.question.content-type": "Koju vrstu sadržaja prijavljuješ?",
   "report.report-content": "Prijavi sadržaj moderatorima",
@@ -541,16 +539,9 @@
   "version.edit.files": "Promeni datoteke",
   "version.edit.metadata": "Promeni meta datoteke",
   "version.environment.unknown.title": "Nepoznato okruže",
-  "version.malware.blocked": "VirusTotal nalaz. Preuzimanje je blokirano",
-  "version.malware.failed": "VirusTotal provera nije uspela",
-  "version.malware.manually-approved": "Moderatori su ručno odobrili",
-  "version.malware.passed": "VirusTotal provera je uspešno završena",
-  "version.malware.pending": "Čeka se VirusTotal provera",
-  "version.malware.reports": "VirusTotal izveštaji",
   "version.blueprint.sfbp-installation": "Preuzmite .sfbp fajl, otvorite ShroudForge World Editor, izaberite Uvezi blueprint i odaberite preuzeti fajl.",
   "version.supplementary-resources.copy-hash-sha1": "Kopiraj SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Kopiraj SHA-512",
   "version.unknown-embedded-content.description": "Ova verzija je trenutno zadržana i nije javno objavljena. Molimo te da dostaviš dokaz da imaš dozvolu za redistribuciju određenih uključenih datoteka.",
-  "version.unknown-embedded-content.title": "Zadržan sadržaj zbog nepoznatog ugrađenog sadržaja",
-  "create-project-version.sfbp.metadata-description": ".sfbp fajl se otprema bez izmena. Ovi podaci opisuju blueprint iz ShroudForge World Editor-a na ShroudEdit-u."
+  "version.unknown-embedded-content.title": "Zadržan sadržaj zbog nepoznatog ugrađenog sadržaja"
 }
