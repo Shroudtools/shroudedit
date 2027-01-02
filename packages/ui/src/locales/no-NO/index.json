@@ -725,5 +725,8 @@
   "tag.category.world-resets": "Omstart av Verdener",
   "tag.category.worldgen": "Verdensgenerering",
   "tag.loader.sfpack": "Modpakke",
-  "ui.component.unsaved-changes-popup.body": "Du har ulagrede endringer."
+  "ui.component.unsaved-changes-popup.body": "Du har ulagrede endringer.",
+  "label.modpack": "Modpack",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}"
 }

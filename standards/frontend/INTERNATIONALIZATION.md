@@ -1,13 +1,14 @@
 - [Internationalization](#internationalization)
-	- [Translatable strings](#translatable-strings)
-	- [Message definitions](#message-definitions)
-	- [Render messages](#render-messages)
-	- [ICU message format](#icu-message-format)
-	- [Write strings for translation](#write-strings-for-translation)
-	- [Rich-text messages](#rich-text-messages)
-	- [Vue and ICU delimiter conflicts](#vue-and-icu-delimiter-conflicts)
-	- [Imports](#imports)
-	- [Reference examples](#reference-examples)
+  - [Translatable strings](#translatable-strings)
+  - [Message definitions](#message-definitions)
+  - [Render messages](#render-messages)
+  - [ICU message format](#icu-message-format)
+  - [Write strings for translation](#write-strings-for-translation)
+  - [Protected terminology](#protected-terminology)
+  - [Rich-text messages](#rich-text-messages)
+  - [Vue and ICU delimiter conflicts](#vue-and-icu-delimiter-conflicts)
+  - [Imports](#imports)
+  - [Reference examples](#reference-examples)
 
 # Internationalization
 
@@ -105,6 +106,16 @@ The translator can map each key to the correct form.
 5. Test the UI with long strings.
 
 Some translated words can be two or three times longer than the English words. Make sure that the layout remains correct.
+
+## Protected Terminology
+
+Keep the product and content names `Blueprint`, `Mod`, `Modpack`, and `Server` unchanged in every language. Do not translate them into synonyms such as `Bauplan`, `modification`, or a localized word for `Server`. Translate the surrounding sentence, articles, and verbs. Use the unchanged name or its English `s` plural. Casing and ICU plural categories may follow the language. For example, German can use `Server` in both singular and plural branches.
+
+Keep brand, loader, tool, and format names unchanged, including `ShroudEdit`, `Enshrouded`, `ShroudForge`, `Kiln`, `EML`, `Shroudtopia`, `.sfbp`, `.kschem`, and `.sfpack`.
+
+Use the existing `project-type.*` messages and common labels for standalone content names. `pnpm scripts i18n-icu-contract prune-local --check` validates these protected labels in every locale. The same command without `--check` restores missing or translated labels from the English source while preserving valid localized plurals.
+
+For complete sentences, keep ICU `select` and plural branches so translators can adapt grammar around the protected names. Do not concatenate translated fragments or replace words after formatting a message.
 
 ## Rich-Text Messages
 

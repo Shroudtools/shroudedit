@@ -433,9 +433,9 @@
   "project-type.mod.capital": "{count, plural, other {Mod}}",
   "project-type.mod.category": "mods",
   "project-type.mod.lowercase": "{count, plural, other {mod}}",
-  "project-type.modpack.capital": "{count, plural, other {Paket Mod}}",
+  "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
   "project-type.modpack.category": "modpacks",
-  "project-type.modpack.lowercase": "{count, plural, other {paket mod}}",
+  "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
   "project-type.project.capital": "{count, plural, other {Proyek}}",
   "project-type.project.category": "Proyek",
   "project-type.project.lowercase": "{count, plural, other {proyek}}",
@@ -817,5 +817,8 @@
   "tag.category.world-resets": "Peresetan Dunia",
   "tag.category.worldgen": "Pembuatan Dunia",
   "tag.loader.sfpack": "Paket Mod",
-  "ui.component.unsaved-changes-popup.body": "Anda memiliki perubahan yang belum tersimpan."
+  "ui.component.unsaved-changes-popup.body": "Anda memiliki perubahan yang belum tersimpan.",
+  "label.modpack": "Modpack",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}"
 }

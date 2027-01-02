@@ -590,8 +590,8 @@
   "project-type.collection.singular": "Koleksi",
   "project-type.mod.plural": "Mod",
   "project-type.mod.singular": "Mod",
-  "project-type.modpack.plural": "Paket Mod",
-  "project-type.modpack.singular": "Paket Mod",
+  "project-type.modpack.plural": "Modpacks",
+  "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Proyek",
   "project-type.project.singular": "Proyek",
   "project-type.server.plural": "Server",
@@ -855,5 +855,11 @@
   "version.environment.none.title": "Lingkungan tidak ditentukan",
   "version.environment.unknown.description": "Lingkungan \"{environment}\" tidak dikenal.",
   "version.environment.unknown.title": "Lingkungan tidak dikenal",
-  "version.blueprint.sfbp-installation": "Unduh file .sfbp, buka ShroudForge World Editor, pilih Impor blueprint, lalu pilih file yang telah diunduh."
+  "version.blueprint.sfbp-installation": "Unduh file .sfbp, buka ShroudForge World Editor, pilih Impor blueprint, lalu pilih file yang telah diunduh.",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

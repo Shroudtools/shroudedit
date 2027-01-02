@@ -631,7 +631,7 @@
   "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Projekter",
   "project-type.project.singular": "Projekt",
-  "project-type.server.plural": "Servere",
+  "project-type.server.plural": "Servers",
   "project-type.server.singular": "Server",
   "project.actions.edit-project": "Rediger projekt",
   "project.collections.create-new": "Opret ny samling",
@@ -889,5 +889,11 @@
   "version.blueprint.sfbp-installation": "Download .sfbp-filen, åbn ShroudForge World Editor, vælg Importér blueprint, og vælg den downloadede fil.",
   "version.supplementary-resources.copy-hash-sha1": "Kopier SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Kopier SHA-512",
-  "layout.banner.dev.title": "Du ser ShroudEdits Dev-miljø"
+  "layout.banner.dev.title": "Du ser ShroudEdits Dev-miljø",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

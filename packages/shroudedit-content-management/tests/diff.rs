@@ -388,7 +388,8 @@ fn modpack_link_unlink_and_update_have_directional_version_ids() {
 	] {
 		let before =
 			configuration(before_id, "0.1.0", "shroudforge", Some("0.16.0"));
-		let after = configuration(after_id, "0.1.0", "shroudforge", Some("0.16.0"));
+		let after =
+			configuration(after_id, "0.1.0", "shroudforge", Some("0.16.0"));
 
 		assert_eq!(
 			diff_configuration(&before, &after),
@@ -400,7 +401,8 @@ fn modpack_link_unlink_and_update_have_directional_version_ids() {
 #[test]
 fn configuration_normalization_does_not_create_false_changes() {
 	let empty = configuration(None, "0.1.0", "shroudforge", None);
-	let explicit_empty = configuration(Some(""), "0.1.0", "ShroudForge", Some(""));
+	let explicit_empty =
+		configuration(Some(""), "0.1.0", "ShroudForge", Some(""));
 	let linked =
 		configuration(Some("pack-v1"), "0.1.0", "ShroudForge", Some("1.0.1"));
 	let canonical =
@@ -434,7 +436,8 @@ fn loader_version_changes_include_added_and_removed_optional_versions() {
 		(None, Some("0.16.0")),
 		(Some("0.16.0"), None),
 	] {
-		let before = configuration(None, "0.1.0", "shroudforge", before_version);
+		let before =
+			configuration(None, "0.1.0", "shroudforge", before_version);
 		let after = configuration(None, "0.1.0", "shroudforge", after_version);
 
 		assert_eq!(

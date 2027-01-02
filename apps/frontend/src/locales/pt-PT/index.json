@@ -808,8 +808,8 @@
   "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Projetos",
   "project-type.project.singular": "Projeto",
-  "project-type.server.plural": "Servidores",
-  "project-type.server.singular": "Servidor",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server",
   "project.actions.review-project": "Rever projeto",
   "project.collections.create-new": "Criar nova coleção",
   "project.collections.none-found": "Nenhuma coleção encontrada.",
@@ -1115,5 +1115,11 @@
   "version.environment.none.title": "Nenhum ambiente definido",
   "version.environment.unknown.description": "O ambiente: “{environment}” não é reconhecido.",
   "version.environment.unknown.title": "Ambiente desconhecido",
-  "version.blueprint.sfbp-installation": "Transfira o ficheiro .sfbp, abra o ShroudForge World Editor, escolha Importar blueprint e selecione o ficheiro transferido."
+  "version.blueprint.sfbp-installation": "Transfira o ficheiro .sfbp, abra o ShroudForge World Editor, escolha Importar blueprint e selecione o ficheiro transferido.",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

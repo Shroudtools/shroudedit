@@ -1656,5 +1656,7 @@
   "version.section.supplementary-resources": "Aanvullende bronnen",
   "version.supplementary-resources.file": "Bestand",
   "version.supplementary-resources.size": "Grootte",
-  "version.supplementary-resources.type": "Type"
+  "version.supplementary-resources.type": "Type",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}"
 }

@@ -284,7 +284,7 @@
   "label.search": "Søg",
   "label.select-all": "Vælg alle",
   "label.server": "Server",
-  "label.servers": "Servere",
+  "label.servers": "Servers",
   "label.settings": "Indstillinger",
   "label.singleplayer": "Singleplayer",
   "label.success": "Succes",
@@ -389,7 +389,7 @@
   "project-type.all": "Alle",
   "project-type.mod.capital": "{count, plural, one {Mod} other {Mods}}",
   "project-type.mod.category": "mods",
-  "project-type.mod.lowercase": "{count, plural, one {modifikation} other {modifikationer}}",
+  "project-type.mod.lowercase": "{count, plural, one {mod} other {mods}}",
   "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
   "project-type.modpack.category": "modpacks",
   "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
@@ -397,9 +397,9 @@
   "project-type.project.category": "Projekter",
   "project-type.project.lowercase": "{count, plural, one {projekt} other {projekter}}",
   "project-type.blueprint.category": "blueprints",
-  "project-type.server.capital": "{count, plural, one {Server} other {Servere}}",
+  "project-type.server.capital": "{count, plural, one {Server} other {Servers}}",
   "project-type.server.category": "servers",
-  "project-type.server.lowercase": "{count, plural, one {server} other {servere}}",
+  "project-type.server.lowercase": "{count, plural, one {server} other {servers}}",
   "project.about.compatibility.environments": "Understøttede systemer",
   "project.about.compatibility.environments.client-and-server": "Klient og server",
   "project.about.compatibility.environments.client-side": "Klient-side",
@@ -624,5 +624,7 @@
   "tag.category.tower": "Tårn",
   "tag.category.village": "Landsby",
   "ui.component.unsaved-changes-popup.body": "Du har ændringer, der ikke er gemt.",
-  "ui.confirm-leave-modal.header": "Du har ændringer, der ikke er gemt"
+  "ui.confirm-leave-modal.header": "Du har ændringer, der ikke er gemt",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}"
 }

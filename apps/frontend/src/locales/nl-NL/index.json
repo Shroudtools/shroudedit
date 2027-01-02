@@ -1492,5 +1492,11 @@
   "version.supplementary-resources.copy-hash-sha1": "SHA-1 kopiëren",
   "version.supplementary-resources.copy-hash-sha512": "SHA-512 kopiëren",
   "version.unknown-embedded-content.description": "Deze versie is momenteel niet beschikbaar en wordt niet openbaar aangeboden. Toon alsjeblieft aan dat je toestemming hebt om bepaalde bijgevoegde bestanden te verspreiden.",
-  "version.unknown-embedded-content.title": "Niet weergegeven vanwege onbekende ingesloten inhoud"
+  "version.unknown-embedded-content.title": "Niet weergegeven vanwege onbekende ingesloten inhoud",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

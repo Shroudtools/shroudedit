@@ -301,8 +301,10 @@
 				</svg>
 
 				<div class="flex flex-col items-center gap-2 text-center">
-					<div class="text-2xl font-semibold text-contrast">No versions created</div>
-					<div>Create your first project version.</div>
+					<div class="text-2xl font-semibold text-contrast">
+						{{ formatMessage(messages.noVersions) }}
+					</div>
+					<div>{{ formatMessage(messages.createFirstVersion) }}</div>
 					<br />
 					<Button
 						type="colored"
@@ -503,6 +505,11 @@ const withheldVersions = computed(() =>
 )
 
 const messages = defineMessages({
+	noVersions: { id: 'project.versions.empty.title', defaultMessage: 'No versions created' },
+	createFirstVersion: {
+		id: 'project.versions.empty.description',
+		defaultMessage: 'Create your first project version.',
+	},
 	uploadBlueprint: { id: 'project.versions.upload-blueprint', defaultMessage: 'Upload blueprint' },
 	createVersion: { id: 'project.versions.create-version', defaultMessage: 'Create version' },
 	withheldVersionsWarningTitle: {

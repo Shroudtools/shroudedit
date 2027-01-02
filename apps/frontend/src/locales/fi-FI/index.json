@@ -233,10 +233,10 @@
   "project-moderation-nags.warning": "Varoitus",
   "project-type.collection.plural": "Kokoelmat",
   "project-type.collection.singular": "Kokoelma",
-  "project-type.mod.plural": "Modit",
+  "project-type.mod.plural": "Mods",
   "project-type.mod.singular": "Mod",
-  "project-type.modpack.plural": "Modipaketit",
-  "project-type.modpack.singular": "Modipaketti",
+  "project-type.modpack.plural": "Modpacks",
+  "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Projektit",
   "project-type.project.singular": "Projekti",
   "project.description.title": "Kuvaus",
@@ -267,5 +267,13 @@
   "layout.banner.dev.title": "Katselet ShroudEditin Dev-ympäristöä",
   "report.note.copyright.community-report": "Huomaa, että tällä lomakkeella lähetetään yhteisön ilmoitus uudelleen ladatusta sisällöstä, ei virallista oikeudenhaltijan ilmoitusta.",
   "report.note.copyright.formal-notice": "Tee virallinen tekijänoikeusloukkausilmoitus <copyright-policy-link>tekijänoikeuskäytäntömme</copyright-policy-link> mukaisesti.",
-  "version.blueprint.sfbp-installation": "Lataa .sfbp-tiedosto, avaa ShroudForge World Editor, valitse Tuo blueprint ja valitse ladattu tiedosto."
+  "version.blueprint.sfbp-installation": "Lataa .sfbp-tiedosto, avaa ShroudForge World Editor, valitse Tuo blueprint ja valitse ladattu tiedosto.",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server"
 }

@@ -949,8 +949,8 @@
   "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Projets",
   "project-type.project.singular": "Projet",
-  "project-type.server.plural": "Serveurs",
-  "project-type.server.singular": "Serveur",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server",
   "project.actions.edit-project": "Modifier le projet",
   "project.actions.project-page": "Page du projet",
   "project.actions.review-project": "Vérifier le projet",
@@ -1511,5 +1511,11 @@
   "version.supplementary-resources.copy-hash-sha1": "Copier SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Copier SHA-512",
   "version.unknown-embedded-content.description": "Cette version est actuellement retenue et ne figure pas dans la liste publique. Veuillez fournir la preuve que vous êtes autorisé à redistribuer certains des fichiers inclus.",
-  "version.unknown-embedded-content.title": "Masqué en raison d'un contenu intégré inconnu"
+  "version.unknown-embedded-content.title": "Masqué en raison d'un contenu intégré inconnu",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

@@ -944,8 +944,8 @@
   "project-type.collection.singular": "Raccolta",
   "project-type.mod.plural": "Mod",
   "project-type.mod.singular": "Mod",
-  "project-type.modpack.plural": "Pacchetti di mod",
-  "project-type.modpack.singular": "Pacchetto di mod",
+  "project-type.modpack.plural": "Modpacks",
+  "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Progetti",
   "project-type.project.singular": "Progetto",
   "project-type.server.plural": "Server",
@@ -1500,5 +1500,11 @@
   "version.supplementary-resources.copy-hash-sha1": "Copia SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Copia SHA-512",
   "version.unknown-embedded-content.description": "Questa versione è attualmente sospesa e non elencata pubblicamente. Devi dimostrare di avere il permesso di ridistribuire alcuni dei file presenti.",
-  "version.unknown-embedded-content.title": "Sospesa per attribuzioni incomplete"
+  "version.unknown-embedded-content.title": "Sospesa per attribuzioni incomplete",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

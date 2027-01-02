@@ -39,9 +39,13 @@
 			class="flex flex-wrap items-center justify-between gap-2"
 		>
 			<span>
-				Showing {{ (currentPage - 1) * pageSize + 1 }} to
-				{{ Math.min(currentPage * pageSize, filteredVersions.length) }} of
-				{{ filteredVersions.length }}
+				{{
+					formatMessage(messages.showingRange, {
+						start: (currentPage - 1) * pageSize + 1,
+						end: Math.min(currentPage * pageSize, filteredVersions.length),
+						total: filteredVersions.length,
+					})
+				}}
 			</span>
 
 			<Pagination
@@ -182,7 +186,7 @@
 			<div class="flex min-w-0 w-full max-w-[12rem] flex-wrap gap-1">
 				<template v-if="version.noModLoader">
 					<TagItem class="w-fit max-w-full truncate border !border-solid border-surface-5">
-						<span class="min-w-0 truncate">No mod loader</span>
+						<span class="min-w-0 truncate">{{ formatMessage(messages.noModLoader) }}</span>
 					</TagItem>
 				</template>
 				<template v-else>
@@ -241,7 +245,7 @@
 					:action="() => toggleEnvironmentFilter(version.environment)"
 				>
 					<component :is="tag.icon" />
-					<span class="min-w-0 truncate">{{ formatMessage(tag.label).replace('and', '&') }}</span>
+					<span class="min-w-0 truncate">{{ formatMessage(tag.label) }}</span>
 				</TagItem>
 			</div>
 		</template>
@@ -258,7 +262,7 @@
 
 		<template #cell-downloads="{ row: version }">
 			<div
-				v-tooltip="`${version.downloads} downloads`"
+				v-tooltip="formatMessage(commonMessages.projectDownloads, { count: version.downloads })"
 				class="flex items-center gap-1 font-medium w-max text-nowrap cursor-default"
 				data-no-row-click
 			>
@@ -384,7 +388,9 @@
 								</template>
 							</FloatingMenu>
 							<template v-if="version.noModLoader">
-								<TagItem class="border !border-solid border-surface-5"> No mod loader </TagItem>
+								<TagItem class="border !border-solid border-surface-5">{{
+									formatMessage(messages.noModLoader)
+								}}</TagItem>
 							</template>
 							<template v-else>
 								<TagItem
@@ -432,7 +438,7 @@
 									:action="() => toggleEnvironmentFilter(version.environment)"
 								>
 									<component :is="tag.icon" />
-									{{ formatMessage(tag.label).replace('and', '&') }}
+									{{ formatMessage(tag.label) }}
 								</TagItem>
 							</template>
 						</div>
@@ -484,6 +490,7 @@ import {
 import {
 	AutoLink,
 	Combobox,
+	commonMessages,
 	Pagination,
 	SmartClickable,
 	Table,
@@ -589,17 +596,17 @@ const versionColumns = computed<TableColumn<VersionTableColumn>[]>(() => {
 		},
 		{
 			key: 'name',
-			label: 'Version',
+			label: formatMessage(commonMessages.versionLabel),
 			cellClass: '!overflow-visible py-3 pr-4 min-w-[7rem]',
 		},
 		{
 			key: 'gameVersions',
-			label: isBlueprint.value ? formatMessage(messages.format) : 'Game version',
+			label: formatMessage(isBlueprint.value ? messages.format : commonMessages.gameVersionLabel),
 			cellClass: '!overflow-visible py-3 align-middle pr-2.5 min-w-0 max-w-[12rem]',
 		},
 		{
 			key: 'platforms',
-			label: 'Platform',
+			label: formatMessage(commonMessages.platformLabel),
 			cellClass: '!overflow-visible py-3 align-middle pr-2.5 min-w-0 max-w-[12rem]',
 		},
 	]
@@ -607,7 +614,7 @@ const versionColumns = computed<TableColumn<VersionTableColumn>[]>(() => {
 	if (props.showEnvironmentColumn) {
 		columns.push({
 			key: 'environment',
-			label: 'Environment',
+			label: formatMessage(messages.environment),
 			cellClass: `${visibleCellClass} min-w-0 max-w-[12rem]`,
 		})
 	}
@@ -615,13 +622,13 @@ const versionColumns = computed<TableColumn<VersionTableColumn>[]>(() => {
 	columns.push(
 		{
 			key: 'published',
-			label: 'Published',
+			label: formatMessage(messages.published),
 			cellClass: '!overflow-visible align-middle pr-2.5 w-max',
 			width: '12%',
 		},
 		{
 			key: 'downloads',
-			label: 'Downloads',
+			label: formatMessage(messages.downloads),
 			cellClass: '!overflow-visible align-middle',
 			width: '12%',
 		},
@@ -823,6 +830,17 @@ function updateQuery(newQueries: Record<string, string | string[] | undefined | 
 }
 
 const messages = defineMessages({
+	showingRange: {
+		id: 'project.versions.showing-range',
+		defaultMessage: 'Showing {start, number} to {end, number} of {total, number}',
+	},
+	noModLoader: {
+		id: 'version.section.no-modpack-mod-loader',
+		defaultMessage: 'No mod loader',
+	},
+	environment: { id: 'project.versions.column.environment', defaultMessage: 'Environment' },
+	published: { id: 'project.versions.column.published', defaultMessage: 'Published' },
+	downloads: { id: 'project.versions.column.downloads', defaultMessage: 'Downloads' },
 	allFormats: { id: 'project.versions.all-blueprint-formats', defaultMessage: 'All formats' },
 	format: { id: 'project.versions.blueprint-format', defaultMessage: 'Format' },
 	formatVersion: {

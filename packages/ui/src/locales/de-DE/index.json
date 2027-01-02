@@ -1663,5 +1663,17 @@
   "version.section.supplementary-resources": "Ergänzende Ressourcen",
   "version.supplementary-resources.file": "Datei",
   "version.supplementary-resources.size": "Größe",
-  "version.supplementary-resources.type": "Typ"
+  "version.supplementary-resources.type": "Typ",
+  "project.versions.all-blueprint-formats": "Alle Formate",
+  "project.versions.blueprint-format": "Format",
+  "project.versions.blueprint-format-unknown": "Format nicht erfasst",
+  "project.versions.blueprint-format-version": "Formatversion {version}",
+  "project.versions.column.downloads": "Downloads",
+  "project.versions.column.environment": "Umgebung",
+  "project.versions.column.published": "Veröffentlicht",
+  "project.versions.create-version": "Version erstellen",
+  "project.versions.showing-range": "{start, number} bis {end, number} von {total, number}",
+  "project.versions.upload-blueprint": "Blueprint hochladen",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {Blueprint} other {Blueprints}}"
 }

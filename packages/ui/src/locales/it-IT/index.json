@@ -695,7 +695,7 @@
   "label.installing-content": "Installazione dei contenuti",
   "label.loading": "Caricamento...",
   "label.moderation": "Moderazione",
-  "label.modpack": "Pacchetto di mod",
+  "label.modpack": "Modpack",
   "label.move-failed": "Errore nello spostamento",
   "label.no": "No",
   "label.no-items": "Non c'è nulla",
@@ -946,9 +946,9 @@
   "project-type.mod.capital": "Mod",
   "project-type.mod.category": "mods",
   "project-type.mod.lowercase": "mod",
-  "project-type.modpack.capital": "Pacchett{count, plural, one {o} other {i}} di mod",
+  "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
   "project-type.modpack.category": "modpacks",
-  "project-type.modpack.lowercase": "pacchett{count, plural, one {o} other {i}} di mod",
+  "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
   "project-type.project.capital": "Progett{count, plural, one {o} other {i}}",
   "project-type.project.category": "Progetti",
   "project-type.project.lowercase": "progett{count, plural, one {o} other {i}}",
@@ -1638,5 +1638,7 @@
   "version.section.supplementary-resources": "Risorse aggiuntive",
   "version.supplementary-resources.file": "File",
   "version.supplementary-resources.size": "Dimensione",
-  "version.supplementary-resources.type": "Tipo"
+  "version.supplementary-resources.type": "Tipo",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}"
 }

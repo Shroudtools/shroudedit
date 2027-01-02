@@ -231,5 +231,17 @@
   "report.not-for.copyright-notice.description": "ดู<policy-link>นโยบายลิขสิทธิ์</policy-link>ของเรา",
   "report.note.copyright.community-report": "โปรดทราบว่าแบบฟอร์มนี้ใช้ส่งรายงานจากชุมชนเกี่ยวกับเนื้อหาที่อัปโหลดซ้ำ ไม่ใช่หนังสือแจ้งทางกฎหมายอย่างเป็นทางการ",
   "report.note.copyright.formal-notice": "หากต้องการส่งหนังสือแจ้งการละเมิดลิขสิทธิ์อย่างเป็นทางการ โปรดทำตาม<copyright-policy-link>นโยบายลิขสิทธิ์</copyright-policy-link>ของเรา",
-  "version.blueprint.sfbp-installation": "ดาวน์โหลดไฟล์ .sfbp เปิด ShroudForge World Editor เลือกนำเข้า blueprint แล้วเลือกไฟล์ที่ดาวน์โหลด"
+  "version.blueprint.sfbp-installation": "ดาวน์โหลดไฟล์ .sfbp เปิด ShroudForge World Editor เลือกนำเข้า blueprint แล้วเลือกไฟล์ที่ดาวน์โหลด",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.mod.plural": "Mods",
+  "project-type.mod.singular": "Mod",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.modpack.plural": "Modpacks",
+  "project-type.modpack.singular": "Modpack",
+  "project-type.server.category": "Servers",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server"
 }

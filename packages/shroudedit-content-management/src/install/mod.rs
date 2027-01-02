@@ -60,12 +60,8 @@ async fn resolve_primary_version<P: ContentMetadataProvider>(
 		return Err(Error::ProjectNotFound(request.project_id.clone()));
 	}
 
-	select_newest_matching_version(
-		versions,
-		&request.selected,
-		&request.target,
-	)
-	.ok_or_else(|| Error::NoCompatibleVersion(request.project_id.clone()))
+	select_newest_matching_version(versions, &request.selected, &request.target)
+		.ok_or_else(|| Error::NoCompatibleVersion(request.project_id.clone()))
 }
 
 struct InstallResolver<'a, P> {

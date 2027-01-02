@@ -803,8 +803,8 @@
   "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Dự án",
   "project-type.project.singular": "Dự án",
-  "project-type.server.plural": "Các máy chủ",
-  "project-type.server.singular": "Máy chủ",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server",
   "project.actions.review-project": "Xem xét dự án",
   "project.collections.create-new": "Tạo bộ sưu tập mới",
   "project.collections.none-found": "Không tìm thấy bộ sưu tập nào.",
@@ -1144,5 +1144,11 @@
   "version.environment.none.title": "Chưa đặt môi trường",
   "version.environment.unknown.description": "Môi trường “{environment}” không được nhận diện.",
   "version.environment.unknown.title": "Môi trường không xác định",
-  "version.blueprint.sfbp-installation": "Tải tệp .sfbp xuống, mở ShroudForge World Editor, chọn Nhập blueprint rồi chọn tệp vừa tải xuống."
+  "version.blueprint.sfbp-installation": "Tải tệp .sfbp xuống, mở ShroudForge World Editor, chọn Nhập blueprint rồi chọn tệp vừa tải xuống.",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

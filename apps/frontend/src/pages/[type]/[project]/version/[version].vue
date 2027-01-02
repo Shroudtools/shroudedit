@@ -79,7 +79,7 @@
 								isStaff(auth.user) &&
 								modSettings.get(moderationSettings.General.SlicerButtonInVersions)
 							"
-							v-tooltip="`Open in Slicer`"
+							v-tooltip="formatMessage(messages.openInSlicer)"
 							target="_blank"
 							:href="`https://slicer.run/?url=${encodeURIComponent(decoratedPrimaryFileUrl)}`"
 						>
@@ -187,7 +187,7 @@
 						<ButtonLink
 							:href="decoratedPrimaryFileUrl ? decorateDownloadUrl(file.url) : ''"
 							:disabled="!decoratedPrimaryFileUrl"
-							:title="`Download ${file.filename}`"
+							:title="formatMessage(messages.downloadFile, { filename: file.filename })"
 							:download="file.filename"
 							tabindex="0"
 						>
@@ -386,7 +386,7 @@
 				</section>
 			</template>
 			<template v-else-if="versionError">
-				Uh oh, something went wrong.
+				{{ formatMessage(messages.loadError) }}
 				<pre>
 					{{ versionError }}
 				</pre
@@ -438,6 +438,7 @@ import {
 	commonMessages,
 	commonProjectSettingsMessages,
 	ConfirmModal,
+	defineMessage,
 	defineMessages,
 	IconButton,
 	injectNotificationManager,
@@ -713,15 +714,23 @@ const title = computed(() =>
 const description = computed(() => {
 	if (!version.value) return ''
 
-	return `Download ${project.value.title} ${
-		version.value.version_number
-	} on ShroudEdit. Supports ${(data as any).$formatVersion(version.value.game_versions)} ${(
-		version.value.loaders ?? []
+	return formatMessage(
+		defineMessage({
+			id: 'version.meta.description',
+			defaultMessage:
+				'Download {project} {version} on ShroudEdit. Supports {gameVersions} {loaders}. Published on {published}. {downloads, plural, one {# download} other {# downloads}}.',
+		}),
+		{
+			project: project.value.title,
+			version: version.value.version_number,
+			gameVersions: (data as any).$formatVersion(version.value.game_versions),
+			loaders: (version.value.loaders ?? [])
+				.map((loader: string) => loader.charAt(0).toUpperCase() + loader.slice(1))
+				.join(' & '),
+			published: formatDate(version.value.date_published),
+			downloads: version.value.downloads,
+		},
 	)
-		.map((x: string) => x.charAt(0).toUpperCase() + x.slice(1))
-		.join(
-			' & ',
-		)}. Published on ${formatDate(version.value.date_published)}. ${version.value.downloads} downloads.`
 })
 
 useSeoMeta({
@@ -804,6 +813,9 @@ function decorateDownloadUrl(url: string) {
 }
 
 const messages = defineMessages({
+	openInSlicer: { id: 'version.open-in-slicer', defaultMessage: 'Open in Slicer' },
+	downloadFile: { id: 'version.download.file', defaultMessage: 'Download {filename}' },
+	loadError: { id: 'version.load-error', defaultMessage: 'Uh oh, something went wrong.' },
 	malwareReports: { id: 'version.malware.reports.security', defaultMessage: 'Security checks' },
 	noPrimaryFile: {
 		id: 'version.download.no-primary-file',

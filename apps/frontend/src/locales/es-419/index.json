@@ -950,8 +950,8 @@
   "project-type.modpack.singular": "Modpack",
   "project-type.project.plural": "Proyectos",
   "project-type.project.singular": "Proyecto",
-  "project-type.server.plural": "Servidores",
-  "project-type.server.singular": "Servidor",
+  "project-type.server.plural": "Servers",
+  "project-type.server.singular": "Server",
   "project.actions.edit-project": "Editar proyecto",
   "project.actions.project-page": "Página del proyecto",
   "project.actions.review-project": "Revisar proyecto",
@@ -1513,5 +1513,11 @@
   "version.supplementary-resources.copy-hash-sha1": "Copiar SHA-1",
   "version.supplementary-resources.copy-hash-sha512": "Copiar SHA-512",
   "version.unknown-embedded-content.description": "Esta versión está actualmente retenida y no está listada públicamente. Por favor, proporcione prueba de que tiene permiso para redistribuir ciertos archivos incluidos.",
-  "version.unknown-embedded-content.title": "Retenido debido a contenido incrustado desconocido"
+  "version.unknown-embedded-content.title": "Retenido debido a contenido incrustado desconocido",
+  "project-type.blueprint.category": "Blueprints",
+  "project-type.blueprint.plural": "Blueprints",
+  "project-type.blueprint.singular": "Blueprint",
+  "project-type.mod.category": "Mods",
+  "project-type.modpack.category": "Modpacks",
+  "project-type.server.category": "Servers"
 }

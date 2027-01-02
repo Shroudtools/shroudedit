@@ -408,8 +408,8 @@
   "label.saved": "محفوظ",
   "label.scopes": "نطاقات",
   "label.search": "ابحث",
-  "label.server": "خادم",
-  "label.servers": "خوادم",
+  "label.server": "Server",
+  "label.servers": "Servers",
   "label.settings": "الإعدادات",
   "label.singleplayer": "اللعب الفردي",
   "label.success": "نجاح",
@@ -483,5 +483,15 @@
   "tag.category.sparkworks": "Sparkworks",
   "tag.category.terrain": "تضاريس",
   "tag.category.tower": "برج",
-  "tag.category.village": "قرية"
+  "tag.category.village": "قرية",
+  "label.modpack": "Modpack",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}",
+  "project-type.mod.capital": "{count, plural, one {Mod} other {Mods}}",
+  "project-type.mod.lowercase": "{count, plural, one {mod} other {mods}}",
+  "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
+  "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
+  "project-type.server.capital": "{count, plural, one {Server} other {Servers}}",
+  "project-type.server.lowercase": "{count, plural, one {server} other {servers}}",
+  "project.settings.server.title": "Server"
 }

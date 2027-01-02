@@ -6,11 +6,21 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 type MessageFile = Record<string, string>
 type ArgUse = 'argument' | 'number' | 'date' | 'time' | 'plural' | 'select'
-type Contract = { args: Record<string, ArgUse[]>; tags: string[]; selectBranches: Record<string, string[]> }
+type Contract = {
+	args: Record<string, ArgUse[]>
+	tags: string[]
+	selectBranches: Record<string, string[]>
+}
 type Issue = { file: string; key: string; reason: string }
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const DEFAULT_LOCALE = 'en-US'
+const PROTECTED_TERMINOLOGY_LABELS = new Map([
+	['label.modpack', 'modpack'],
+	['label.server', 'server'],
+	['label.servers', 'server'],
+	['project.settings.server.title', 'server'],
+])
 const TRANSLATION_COLLECTIONS = [
 	{
 		scope: 'apps/frontend',
@@ -106,7 +116,11 @@ export function contractFromMessage(message: string, label: string): Contract {
 		}
 	}
 
-	return { args: stableRecord(args), tags: stable(tags), selectBranches: stableRecord(selectBranches) }
+	return {
+		args: stableRecord(args),
+		tags: stable(tags),
+		selectBranches: stableRecord(selectBranches),
+	}
 }
 
 export function contractsEqual(a: Contract, b: Contract) {
@@ -158,6 +172,41 @@ export function translationCompatibleWithSource(source: Contract, translation: C
 	return true
 }
 
+function protectedTermForKey(key: string): string | undefined {
+	return (
+		/^project-type\.(blueprint|mod|modpack|server)\.(capital|category|lowercase|singular|plural)$/.exec(
+			key,
+		)?.[1] ?? PROTECTED_TERMINOLOGY_LABELS.get(key)
+	)
+}
+
+function messagePreservesTerm(message: string | undefined, term: string): boolean {
+	if (!message) return false
+	const termPattern = new RegExp(`^${term}s?$`, 'i')
+	let hasTerm = false
+
+	function visit(elements: ReturnType<typeof parse>): boolean {
+		return elements.every((element) => {
+			if (element.type === TYPE.literal) {
+				const text = element.value.trim()
+				if (!text) return true
+				hasTerm = true
+				return termPattern.test(text)
+			}
+			if (element.type === TYPE.plural || element.type === TYPE.select) {
+				return Object.values(element.options).every((option) => visit(option.value))
+			}
+			return element.type === TYPE.argument || element.type === TYPE.pound
+		})
+	}
+
+	try {
+		return visit(parse(message)) && hasTerm
+	} catch {
+		return false
+	}
+}
+
 async function readJson(file: string): Promise<MessageFile> {
 	return JSON.parse(await readFile(file, 'utf8')) as MessageFile
 }
@@ -196,6 +245,18 @@ export async function pruneLocalTranslations(options: { check: boolean; scope?: 
 			const translations = await readJson(translationFile)
 			let changed = false
 
+			for (const [key, sourceText] of Object.entries(source)) {
+				const term = protectedTermForKey(key)
+				if (!term || messagePreservesTerm(translations[key], term)) continue
+				translations[key] = sourceText
+				changed = true
+				issues.push({
+					file: translationFile,
+					key,
+					reason: `protected term \`${term}\` must remain unchanged`,
+				})
+			}
+
 			for (const [key, translationText] of Object.entries(translations)) {
 				const sourceContract = contracts.get(key)
 
@@ -207,7 +268,10 @@ export async function pruneLocalTranslations(options: { check: boolean; scope?: 
 				}
 
 				try {
-					const translationContract = contractFromMessage(translationText, `${translationFile}:${key}`)
+					const translationContract = contractFromMessage(
+						translationText,
+						`${translationFile}:${key}`,
+					)
 					if (!translationCompatibleWithSource(sourceContract, translationContract)) {
 						delete translations[key]
 						changed = true

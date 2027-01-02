@@ -117,8 +117,8 @@
   "label.rejected": "ไม่อนุมัติ",
   "label.saved": "บันทึกแล้ว",
   "label.scopes": "ขอบเขต",
-  "label.server": "เซิร์ฟเวอร์",
-  "label.servers": "เซิร์ฟเวอร์",
+  "label.server": "Server",
+  "label.servers": "Servers",
   "label.settings": "ตั้งค่า",
   "label.singleplayer": "เล่นคนเดียว",
   "label.title": "ชื่อ",
@@ -211,5 +211,15 @@
   "tag.category.sparkworks": "Sparkworks",
   "tag.category.terrain": "ภูมิประเทศ",
   "tag.category.tower": "หอคอย",
-  "tag.category.village": "หมู่บ้าน"
+  "tag.category.village": "หมู่บ้าน",
+  "label.modpack": "Modpack",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}",
+  "project-type.mod.capital": "{count, plural, one {Mod} other {Mods}}",
+  "project-type.mod.lowercase": "{count, plural, one {mod} other {mods}}",
+  "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
+  "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
+  "project-type.server.capital": "{count, plural, one {Server} other {Servers}}",
+  "project-type.server.lowercase": "{count, plural, one {server} other {servers}}",
+  "project.settings.server.title": "Server"
 }

@@ -123,8 +123,8 @@
   "label.saved": "Tallennettu",
   "label.scopes": "Laajuus",
   "label.search": "Hae",
-  "label.server": "Palvelin",
-  "label.servers": "Palvelimet",
+  "label.server": "Server",
+  "label.servers": "Servers",
   "label.settings": "Asetukset",
   "label.singleplayer": "Yksinpeli",
   "label.success": "Onnistui",
@@ -215,5 +215,15 @@
   "tag.category.terrain": "Maasto",
   "tag.category.tower": "Torni",
   "tag.category.village": "Kylä",
-  "ui.component.unsaved-changes-popup.body": "Sinulla on tallentamattomia muutoksia."
+  "ui.component.unsaved-changes-popup.body": "Sinulla on tallentamattomia muutoksia.",
+  "label.modpack": "Modpack",
+  "project-type.blueprint.capital": "{count, plural, one {Blueprint} other {Blueprints}}",
+  "project-type.blueprint.lowercase": "{count, plural, one {blueprint} other {blueprints}}",
+  "project-type.mod.capital": "{count, plural, one {Mod} other {Mods}}",
+  "project-type.mod.lowercase": "{count, plural, one {mod} other {mods}}",
+  "project-type.modpack.capital": "{count, plural, one {Modpack} other {Modpacks}}",
+  "project-type.modpack.lowercase": "{count, plural, one {modpack} other {modpacks}}",
+  "project-type.server.capital": "{count, plural, one {Server} other {Servers}}",
+  "project-type.server.lowercase": "{count, plural, one {server} other {servers}}",
+  "project.settings.server.title": "Server"
 }

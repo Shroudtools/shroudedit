@@ -1604,8 +1604,8 @@ pub fn try_create_version_fields(
 	let mut remaining_mandatory_loader_fields = applicable_loader_fields
 		.iter()
 		.filter(|lf| {
-			!lf.optional
-				&& !(project_type == "blueprint"
+			!(lf.optional
+				|| project_type == "blueprint"
 					&& matches!(
 						lf.field.as_str(),
 						"game_versions"
