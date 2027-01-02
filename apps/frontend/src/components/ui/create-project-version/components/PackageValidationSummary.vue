@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { CheckCircleIcon, InfoIcon } from '@shroudedit/assets'
-import { defineMessages, FloatingPanel, formatLoader, useVIntl } from '@shroudedit/ui'
+import { defineMessages, FloatingMenu, formatLoader, IconButton, useVIntl } from '@shroudedit/ui'
 
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
@@ -114,15 +114,27 @@ const statusMessage = computed(() => {
 				<span>{{
 					formatMessage(messages.version, { version: validator.schema_version ?? '—' })
 				}}</span>
-				<FloatingPanel
-					type="quiet"
-					:aria-label="formatMessage(messages.details)"
-					button-class="!h-7 !w-7 !p-1"
-					panel-class="max-w-[min(24rem,calc(100vw-2rem))]"
+				<FloatingMenu
+					trigger="hover"
+					theme="tooltip"
+					placement="top"
+					panel-class="card-shadow max-w-[min(24rem,calc(100vw-2rem))]"
 				>
-					<InfoIcon class="size-4" aria-hidden="true" />
-					<template #panel>
-						<div class="flex flex-col gap-3 text-sm">
+					<IconButton
+						type="quiet"
+						size="xs"
+						:label="formatMessage(messages.details)"
+						class="cursor-help"
+						aria-haspopup="dialog"
+					>
+						<InfoIcon class="size-4" aria-hidden="true" />
+					</IconButton>
+					<template #popper>
+						<div
+							class="flex flex-col gap-3 text-sm leading-normal"
+							role="dialog"
+							:aria-label="formatMessage(messages.details)"
+						>
 							<strong>{{ validator.name }}</strong>
 							<p class="m-0">{{ formatMessage(messages[validator.check_scope]) }}</p>
 							<p v-if="!validator.schema_version" class="m-0">
@@ -162,7 +174,7 @@ const statusMessage = computed(() => {
 							</a>
 						</div>
 					</template>
-				</FloatingPanel>
+				</FloatingMenu>
 			</div>
 		</div>
 		<div v-for="loader in unvalidatedPackageLoaders" :key="loader" class="flex flex-col gap-1">
@@ -171,17 +183,28 @@ const statusMessage = computed(() => {
 			}}</span>
 			<div class="flex items-center gap-1 text-sm text-secondary">
 				<span>{{ formatMessage(messages.version, { version: '—' }) }}</span>
-				<FloatingPanel
-					type="quiet"
-					:aria-label="formatMessage(messages.details)"
-					button-class="!h-7 !w-7 !p-1"
-					panel-class="max-w-[min(24rem,calc(100vw-2rem))]"
+				<FloatingMenu
+					trigger="hover"
+					theme="tooltip"
+					placement="top"
+					panel-class="card-shadow max-w-[min(24rem,calc(100vw-2rem))]"
 				>
-					<InfoIcon class="size-4" aria-hidden="true" />
-					<template #panel>{{
-						formatMessage(messages.missing, { loaders: formatLoader(formatMessage, loader) })
-					}}</template>
-				</FloatingPanel>
+					<IconButton
+						type="quiet"
+						size="xs"
+						:label="formatMessage(messages.details)"
+						class="cursor-help"
+					>
+						<InfoIcon class="size-4" aria-hidden="true" />
+					</IconButton>
+					<template #popper>
+						<p class="m-0 leading-normal" role="tooltip">
+							{{
+								formatMessage(messages.missing, { loaders: formatLoader(formatMessage, loader) })
+							}}
+						</p>
+					</template>
+				</FloatingMenu>
 			</div>
 		</div>
 	</div>
