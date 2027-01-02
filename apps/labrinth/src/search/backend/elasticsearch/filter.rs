@@ -284,6 +284,7 @@ fn is_version_filter_field(field: &str) -> bool {
 			| "project_types"
 			| "environment"
 			| "game_versions"
+			| "blueprint_format_version"
 			| "client_side"
 			| "server_side"
 	)

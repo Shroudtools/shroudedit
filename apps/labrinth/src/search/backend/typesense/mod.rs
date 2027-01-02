@@ -551,6 +551,7 @@ impl SearchField {
 				| Self::ProjectTypes
 				| Self::Environment
 				| Self::GameVersions
+				| Self::BlueprintFormatVersion
 				| Self::ClientSide
 				| Self::ServerSide
 		)
@@ -645,6 +646,14 @@ impl SearchField {
 				sort: false,
 				optional: true,
 				token_separators: &["-"],
+			},
+			SearchField::BlueprintFormatVersion => TypesenseFieldSpec {
+				path: "blueprint_format_version",
+				ty: "int32[]",
+				facet: true,
+				sort: false,
+				optional: true,
+				token_separators: &[],
 			},
 			SearchField::ServerSide => TypesenseFieldSpec {
 				path: "server_side",
@@ -828,13 +837,16 @@ impl Typesense {
 			.filter(|field| field.is_version_field())
 			.map(|field| {
 				let spec = field.typesense_spec();
-				json!({
+				let mut field = json!({
 					"name": spec.path,
 					"type": spec.ty,
 					"facet": spec.facet,
 					"optional": spec.optional,
-					"symbols_to_index": VERSION_FILTER_SYMBOLS,
-				})
+				});
+				if spec.ty == "string[]" {
+					field["symbols_to_index"] = json!(VERSION_FILTER_SYMBOLS);
+				}
+				field
 			})
 			.collect::<Vec<_>>();
 		fields.extend([

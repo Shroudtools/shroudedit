@@ -46,6 +46,7 @@ type BaseOption = {
 export type FilterOption = BaseOption &
 	(
 		| { method: 'or' | 'and'; value: string }
+		| { method: 'expression'; value: string }
 		| { method: 'environment'; environment: 'client' | 'server' }
 	)
 
@@ -480,7 +481,7 @@ export function useSearch(
 						defaultMessage: 'Game version',
 					}),
 				),
-				supported_project_types: ALL_PROJECT_TYPES,
+				supported_project_types: ['mod', 'modpack', 'server'],
 				display: 'scrollable',
 				query_param: 'v',
 				supports: ['include'],
@@ -505,6 +506,39 @@ export function useSearch(
 					method: 'or',
 				})),
 				ordering: projectTypes.value.includes('mod') ? 2 : undefined,
+			},
+			{
+				id: 'blueprint_format',
+				formatted_name: formatMessage(
+					defineMessage({
+						id: 'project.versions.blueprint-format',
+						defaultMessage: 'Format',
+					}),
+				),
+				supported_project_types: ['blueprint'],
+				display: 'all',
+				query_param: 'format',
+				supports: ['include'],
+				searchable: false,
+				options: tags.value.loaders.flatMap((loader) =>
+					(loader.package_validators ?? [])
+						.filter((validator) => validator.project_type === 'blueprint')
+						.flatMap((validator) =>
+							(validator.formats ?? []).map((format) => ({
+								id: `${loader.name}-${validator.id}-${format.version}`,
+								query_value: `${loader.name}-${validator.id}-${format.version}`,
+								formatted_name: `${validator.file_extensions[0]?.toUpperCase()} · ${formatMessage(
+									defineMessage({
+										id: 'project.versions.blueprint-format-version',
+										defaultMessage: 'Format version {version}',
+									}),
+									{ version: format.version },
+								)}`,
+								method: 'expression' as const,
+								value: `categories = ${formatSearchFilterValue(loader.name)} AND blueprint_format_version = ${format.version}`,
+							})),
+						),
+				),
 			},
 			{
 				id: 'mod_loader',
@@ -671,6 +705,7 @@ export function useSearch(
 
 		const parts: string[] = []
 		const orGroups: Record<string, string[]> = {}
+		const expressionGroups: Record<string, string[]> = {}
 		const negativeByType: Record<string, string[]> = {}
 
 		for (const filterValue of filterValues) {
@@ -718,6 +753,16 @@ export function useSearch(
 				continue
 			}
 
+			if (option.method === 'expression') {
+				if (filterValue.negative) {
+					parts.push(`NOT (${option.value})`)
+				} else {
+					if (!expressionGroups[type.id]) expressionGroups[type.id] = []
+					expressionGroups[type.id].push(`(${option.value})`)
+				}
+				continue
+			}
+
 			if (option.method === 'or' || option.method === 'and') {
 				const [field, val] = option.value.split(':')
 				if (!field || !val) continue
@@ -736,6 +781,10 @@ export function useSearch(
 					parts.push(`${field} = ${formatSearchFilterValue(val)}`)
 				}
 			}
+		}
+
+		for (const expressions of Object.values(expressionGroups)) {
+			parts.push(`(${expressions.join(' OR ')})`)
 		}
 
 		for (const [field, values] of Object.entries(orGroups)) {

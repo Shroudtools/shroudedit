@@ -677,6 +677,7 @@ impl Elasticsearch {
 					"license": {"type": "keyword"},
 					"environment": {"type": "keyword"},
 					"game_versions": {"type": "keyword"},
+					"blueprint_format_version": {"type": "integer"},
 					"client_side": {"type": "keyword"},
 					"server_side": {"type": "keyword"},
 					"dependency_project_ids": {"type": "keyword"},

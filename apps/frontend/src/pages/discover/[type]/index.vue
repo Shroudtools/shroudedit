@@ -25,7 +25,7 @@ import {
 } from '@shroudedit/ui'
 import { commonMessages } from '@shroudedit/ui/src/utils/common-messages'
 import { cycleValue } from '@shroudedit/utils'
-import { useQueryClient } from '@tanstack/vue-query'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useTimeoutFn } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
@@ -301,9 +301,28 @@ const projectTypeId = computed(() => projectType.value?.id ?? 'mod')
 debug('projectTypeId:', projectTypeId.value)
 watch(projectTypeId, (val) => debug('projectTypeId changed:', val))
 
+const { data: blueprintLoaders, suspense: waitForBlueprintLoaders } = useQuery({
+	queryKey: ['tags', 'loaders'],
+	queryFn: () => client.labrinth.tags_v2.getLoaders(),
+	enabled: computed(() => projectTypeId.value === 'blueprint'),
+	staleTime: 1000 * 60 * 60,
+})
+
+if (projectTypeId.value === 'blueprint') {
+	await waitForBlueprintLoaders()
+}
+
+const searchTags = computed(() => ({
+	...tags.value,
+	loaders:
+		projectTypeId.value === 'blueprint'
+			? (blueprintLoaders.value ?? tags.value.loaders)
+			: tags.value.loaders,
+}))
+
 const searchState = useBrowseSearch({
 	projectType: projectTypeId,
-	tags,
+	tags: searchTags,
 	search,
 	maxResultsOptions: currentMaxResultsOptions,
 	displayMode: resultsDisplayMode,
@@ -362,7 +381,7 @@ useSeoMeta({
 
 debug('calling provideBrowseManager')
 provideBrowseManager({
-	tags,
+	tags: searchTags,
 	projectType: projectTypeId,
 	...searchState,
 	getProjectLink: (result: Labrinth.Search.v3.ResultSearchProject) =>

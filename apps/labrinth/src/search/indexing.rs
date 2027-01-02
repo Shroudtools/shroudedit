@@ -732,7 +732,7 @@ async fn build_search_documents(
 					field.as_str(),
 					"environment"
 						| "game_versions" | "client_side"
-						| "server_side"
+						| "server_side" | "blueprint_format_version"
 				)
 			});
 

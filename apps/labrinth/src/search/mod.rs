@@ -199,6 +199,7 @@ pub enum SearchField {
 	OpenSource,
 	Environment,
 	GameVersions,
+	BlueprintFormatVersion,
 	ClientSide,
 	ServerSide,
 	EnshroudedServerRegion,
