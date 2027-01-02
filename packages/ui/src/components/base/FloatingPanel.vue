@@ -3,6 +3,7 @@ import { onClickOutside } from '@vueuse/core'
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import type { ButtonElementHandle } from '#ui/components/base/buttons/types'
 
 import { dismissTooltip } from '../../providers/tooltip'
 
@@ -21,6 +22,8 @@ const props = withDefaults(
 		placement: 'bottom-end',
 		distance: 8,
 		disabled: false,
+		buttonClass: '',
+		panelClass: '',
 		autoFocus: true,
 	},
 )
@@ -31,7 +34,8 @@ const emit = defineEmits<{
 }>()
 
 const isOpen = ref(false)
-const triggerRef = ref<HTMLElement>()
+const triggerRef = ref<ButtonElementHandle | null>(null)
+const triggerElement = computed(() => triggerRef.value?.element ?? null)
 const panelRef = ref<HTMLElement>()
 const rafId = ref<number | null>(null)
 
@@ -103,12 +107,14 @@ function calculateHorizontalPosition(
 }
 
 async function updatePanelPosition() {
-	if (!triggerRef.value || !panelRef.value) return
-
 	await nextTick()
 
-	const triggerRect = triggerRef.value.getBoundingClientRect()
-	const panelRect = panelRef.value.getBoundingClientRect()
+	const trigger = triggerElement.value
+	const panel = panelRef.value
+	if (!isOpen.value || !trigger || !panel) return
+
+	const triggerRect = trigger.getBoundingClientRect()
+	const panelRect = panel.getBoundingClientRect()
 	const viewportHeight = window.innerHeight
 	const viewportWidth = window.innerWidth
 
@@ -126,7 +132,10 @@ async function updatePanelPosition() {
 }
 
 function startPositionTracking() {
+	stopPositionTracking()
+
 	function track() {
+		if (!isOpen.value) return
 		updatePanelPosition()
 		rafId.value = requestAnimationFrame(track)
 	}
@@ -141,7 +150,7 @@ function stopPositionTracking() {
 }
 
 function focusPanelContent() {
-	if (!panelRef.value) return
+	if (!isOpen.value || !panelRef.value) return
 
 	const focusable = panelRef.value.querySelector<HTMLElement>(
 		'button:not([data-focus-trap]), [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
@@ -160,6 +169,7 @@ async function open() {
 
 	await nextTick()
 	await updatePanelPosition()
+	if (!isOpen.value) return
 	startPositionTracking()
 
 	if (props.autoFocus) {
@@ -177,7 +187,7 @@ function close() {
 	emit('close')
 
 	nextTick(() => {
-		triggerRef.value?.focus()
+		if (!isOpen.value) triggerElement.value?.focus()
 	})
 }
 
@@ -194,7 +204,7 @@ onClickOutside(
 	() => {
 		close()
 	},
-	{ ignore: [triggerRef, '#teleports'] },
+	{ ignore: [triggerElement, '#teleports'] },
 )
 
 function handleTriggerKeydown(event: KeyboardEvent) {
@@ -239,6 +249,7 @@ onMounted(() => {
 })
 
 onUnmounted(() => {
+	isOpen.value = false
 	window.removeEventListener('resize', handleWindowResize)
 	stopPositionTracking()
 })
