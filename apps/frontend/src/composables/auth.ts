@@ -196,22 +196,25 @@ export const getSignInRouteObj = (route: FullPathRoute, redirectOverride?: strin
 
 export const ADD_ACCOUNT_QUERY_PARAM = 'add_account'
 
-export const getAuthUrl = (provider: string, redirect?: string) => {
+export const useAuthUrl = () => {
 	const config = useRuntimeConfig()
 	const route = useNativeRoute()
-	const addingAccount =
-		route.query[ADD_ACCOUNT_QUERY_PARAM] !== undefined || route.path === '/auth/reauthenticate'
 
-	const callbackUrl = new URL('/auth/sign-in', config.public.siteUrl)
-	if (redirect) {
-		callbackUrl.searchParams.set('redirect', redirect)
+	return (provider: string, redirect?: string) => {
+		const addingAccount =
+			route.query[ADD_ACCOUNT_QUERY_PARAM] !== undefined || route.path === '/auth/reauthenticate'
+
+		const callbackUrl = new URL('/auth/sign-in', config.public.siteUrl)
+		if (redirect) {
+			callbackUrl.searchParams.set('redirect', redirect)
+		}
+
+		if (addingAccount) {
+			callbackUrl.searchParams.set(ADD_ACCOUNT_QUERY_PARAM, 'true')
+		}
+
+		return `${config.public.apiBaseUrl}auth/init?provider=${provider}&url=${encodeURIComponent(callbackUrl.toString())}`
 	}
-
-	if (addingAccount) {
-		callbackUrl.searchParams.set(ADD_ACCOUNT_QUERY_PARAM, 'true')
-	}
-
-	return `${config.public.apiBaseUrl}auth/init?provider=${provider}&url=${encodeURIComponent(callbackUrl.toString())}`
 }
 
 export const promotePendingSignInOAuthProvider = () => {

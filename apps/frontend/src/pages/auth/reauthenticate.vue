@@ -181,8 +181,10 @@ import {
 	type StoredAccountAuthMethod,
 	useStoredAccounts,
 } from '@/composables/accounts.ts'
-import { getAuthUrl, promotePendingSignInOAuthProvider } from '@/composables/auth.ts'
+import { promotePendingSignInOAuthProvider, useAuthUrl } from '@/composables/auth.ts'
 import { getPasskeyCredential } from '@/helpers/passkey.ts'
+
+const getAuthUrl = useAuthUrl()
 
 const oauthProviders = [
 	{ id: 'discord', name: 'Discord', icon: DiscordColorIcon },

@@ -541,7 +541,7 @@ import { nextTick, watch } from 'vue'
 import PasskeySettings from '~/components/ui/auth/PasskeySettings.vue'
 import TwoFactorAuthCodeInput from '~/components/ui/auth/TwoFactorAuthCodeInput.vue'
 import { forgetStoredAccount } from '~/composables/accounts.ts'
-import { getAuthUrl, removeAuthProvider } from '~/composables/auth.ts'
+import { removeAuthProvider, useAuthUrl } from '~/composables/auth.ts'
 import { useAuthCookie } from '~/composables/auth-cookie.ts'
 
 definePageMeta({
@@ -549,6 +549,7 @@ definePageMeta({
 })
 
 const { addNotification } = injectNotificationManager()
+const getAuthUrl = useAuthUrl()
 const auth = await useAuth()
 
 const { formatMessage } = useVIntl()

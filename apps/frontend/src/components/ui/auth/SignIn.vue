@@ -202,7 +202,9 @@ import {
 	LAST_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY,
 	PENDING_SIGN_IN_OAUTH_PROVIDER_STORAGE_KEY,
 } from '@/composables/accounts.ts'
-import { getAuthUrl } from '@/composables/auth.ts'
+import { useAuthUrl } from '@/composables/auth.ts'
+
+const getAuthUrl = useAuthUrl()
 
 const oauthProviders = [
 	{ id: 'discord', name: 'Discord', icon: DiscordColorIcon },

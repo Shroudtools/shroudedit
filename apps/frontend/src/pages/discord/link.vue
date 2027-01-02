@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { injectShroudEditClient } from '@shroudedit/ui'
 
-import { getAuthUrl } from '~/composables/auth.js'
+import { useAuthUrl } from '~/composables/auth.ts'
 
 definePageMeta({
 	layout: 'empty',
@@ -9,6 +9,7 @@ definePageMeta({
 })
 
 const route = useRoute()
+const getAuthUrl = useAuthUrl()
 const auth = await useAuth()
 const client = injectShroudEditClient()
 const error = ref<unknown>(null)
