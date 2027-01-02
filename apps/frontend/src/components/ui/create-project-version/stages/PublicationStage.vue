@@ -35,6 +35,25 @@
 					</li>
 				</ul>
 			</Admonition>
+			<div class="flex flex-wrap gap-2">
+				<FileButton
+					:prompt="formatMessage(messages.replacePackageFile)"
+					:accept="
+						activePackageValidator?.file_extensions.map((extension) => `.${extension}`).join(',')
+					"
+					:max-size="95 * 1024 * 1024"
+					:disabled="correctionBusy"
+					:allow-drop="false"
+					@change="replacePackageFile"
+				/>
+				<Button
+					v-if="packageVersionMismatch"
+					:disabled="correctionBusy"
+					@click="modal?.setStage('add-details')"
+				>
+					{{ formatMessage(messages.reviewDetails) }}
+				</Button>
+			</div>
 
 			<section
 				v-if="
@@ -56,7 +75,7 @@
 								packageIdStatus === 'mismatch'
 									? formatMessage(messages.identityNeedsUpdate, {
 											packageId: inferredVersionData?.mod_id ?? '—',
-											projectSlug: projectV2.slug,
+											projectSlug,
 										})
 									: formatMessage(
 											packageIdStatus === 'matches'
@@ -82,7 +101,7 @@
 							<div class="mb-1 text-xs font-semibold text-secondary">
 								{{ formatMessage(messages.projectSlug) }}
 							</div>
-							<div class="break-all font-mono text-sm text-contrast">{{ projectV2.slug }}</div>
+							<div class="break-all font-mono text-sm text-contrast">{{ projectSlug }}</div>
 						</div>
 						<div>
 							<div class="mb-1 text-xs font-semibold text-secondary">
@@ -96,11 +115,29 @@
 					<p class="mb-0 mt-3 text-sm text-secondary">
 						{{
 							formatMessage(messages.packageIdInstruction, {
-								projectSlug: projectV2.slug,
+								projectSlug,
 								manifestFile: manifestFilename,
 							})
 						}}
 					</p>
+					<template v-if="canEditProjectUrl">
+						<p class="mb-0 mt-3 text-sm text-secondary">
+							{{
+								formatMessage(messages.projectUrlInstruction, {
+									packageId: inferredVersionData?.mod_id ?? '—',
+								})
+							}}
+						</p>
+						<ButtonLink
+							type="quiet"
+							:to="`/${projectV2.project_type}/${projectV2.id}/settings`"
+							:disabled="correctionBusy"
+							target="_blank"
+							class="mt-2"
+						>
+							{{ formatMessage(messages.editProjectUrl) }}
+						</ButtonLink>
+					</template>
 				</div>
 			</section>
 
@@ -144,7 +181,10 @@
 							</div>
 						</div>
 					</div>
-					<p v-if="difference.key === 'version_number'" class="mb-0 mt-3 text-sm text-secondary">
+					<p
+						v-if="difference.key === 'version_number' && packageVersionMismatch"
+						class="mb-0 mt-3 text-sm text-secondary"
+					>
 						{{
 							formatMessage(messages.packageVersionInstruction, {
 								publicationVersion: displayValue(difference.publicationValue),
@@ -152,12 +192,24 @@
 							})
 						}}
 					</p>
+					<Admonition
+						v-if="
+							publicationDecisions[difference.key] === 'publication' &&
+							((difference.key === 'version_number' && packageVersionMismatch) ||
+								(difference.key === 'game_versions' && projectType === 'modpack'))
+						"
+						type="warning"
+						class="mt-3"
+					>
+						{{ formatMessage(messages.packageCorrectionRequired) }}
+					</Admonition>
 
 					<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
 						<Button
 							:type="publicationDecisions[difference.key] === 'package' ? 'colored' : 'outlined'"
 							:color="publicationDecisions[difference.key] === 'package' ? 'brand' : undefined"
 							:aria-pressed="publicationDecisions[difference.key] === 'package'"
+							:disabled="correctionBusy"
 							class="sm:min-w-48"
 							@click="usePackageValue(difference.key)"
 						>
@@ -173,6 +225,7 @@
 							"
 							:color="publicationDecisions[difference.key] === 'publication' ? 'brand' : undefined"
 							:aria-pressed="publicationDecisions[difference.key] === 'publication'"
+							:disabled="correctionBusy"
 							class="sm:min-w-48"
 							@click="keepPublicationValue(difference.key)"
 						>
@@ -229,11 +282,15 @@ import { CheckCircleIcon, CheckIcon, InfoIcon } from '@shroudedit/assets'
 import {
 	Admonition,
 	Button,
+	ButtonLink,
 	defineMessages,
+	FileButton,
 	injectProjectPageContext,
 	useVIntl,
 } from '@shroudedit/ui'
+import { isAdmin, TeamMemberPermission } from '@shroudedit/utils'
 
+import { isProjectSlugLocked } from '~/helpers/projects.js'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
 import PackageValidationSummary from '../components/PackageValidationSummary.vue'
@@ -242,6 +299,7 @@ const {
 	inferredVersionData,
 	packageIdMismatch,
 	packageIdStatus,
+	packageVersionMismatch,
 	packageDifferences,
 	publicationDecisions,
 	packageValidationStatus,
@@ -254,6 +312,10 @@ const {
 	preparePackageMetadata,
 	checkPackage,
 	isPreparingPackage,
+	isSubmitting,
+	isUploading,
+	isUpdatingProjectName,
+	projectType,
 	editingVersion,
 	compatibilityReady,
 	versionDetailsValid,
@@ -261,9 +323,26 @@ const {
 	primaryFile,
 	usePackageValue,
 	keepPublicationValue,
+	replacePrimaryFile,
 } = injectManageVersionContext()
-const { projectV2 } = injectProjectPageContext()
+const { projectV2, projectV3, currentMember } = injectProjectPageContext()
 const { formatMessage } = useVIntl()
+const projectSlug = computed(() => projectV3.value?.slug ?? projectV2.value.slug)
+const correctionBusy = computed(
+	() =>
+		isPreparingPackage.value ||
+		isSubmitting.value ||
+		isUploading.value ||
+		isUpdatingProjectName.value,
+)
+const canEditProjectUrl = computed(
+	() =>
+		!isProjectSlugLocked(projectV2.value) &&
+		Boolean(
+			isAdmin(currentMember.value?.user) ||
+			(currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS,
+		),
+)
 
 watch(
 	[packageValidationStatus, packageRulesStatus, isPreparingPackage],
@@ -281,7 +360,31 @@ async function retryPackageCheck() {
 	await checkPackage()
 }
 
+async function replacePackageFile(files: File[]) {
+	if (correctionBusy.value || !files[0]) return
+	await replacePrimaryFile(files[0])
+	await checkPackage()
+}
+
 const messages = defineMessages({
+	replacePackageFile: {
+		id: 'create-project-version.file-row.replace-primary-file',
+		defaultMessage: 'Replace primary file',
+	},
+	editProjectUrl: {
+		id: 'create-project-version.publication.edit-project-url',
+		defaultMessage: 'Edit project URL',
+	},
+	projectUrlInstruction: {
+		id: 'create-project-version.publication.project-url-instruction',
+		defaultMessage:
+			'Alternatively, change the project URL to “{packageId}” in project settings. After saving, reload the project page and upload the package again.',
+	},
+	packageCorrectionRequired: {
+		id: 'create-project-version.publication.package-correction-required',
+		defaultMessage:
+			'This package value must match the publication value. Update and replace the package file, or use the package value before publishing.',
+	},
 	missingCompatibility: {
 		id: 'create-project-version.publication.missing-compatibility',
 		defaultMessage: 'Choose the required loaders, game versions and environment before publishing.',
