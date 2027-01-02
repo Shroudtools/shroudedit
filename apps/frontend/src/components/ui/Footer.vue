@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DiscordIcon, ToggleRightIcon } from '@shroudedit/assets'
+import { CoffeeIcon, DiscordIcon, ExternalIcon, ToggleRightIcon } from '@shroudedit/assets'
 import {
 	AutoLink,
 	Button,
@@ -9,6 +9,7 @@ import {
 	injectNotificationManager,
 	IntlFormatted,
 	type MessageDescriptor,
+	NewModal,
 	useVIntl,
 } from '@shroudedit/ui'
 import { commonSettingsMessages } from '@shroudedit/ui/src/utils/common-messages.js'
@@ -22,8 +23,25 @@ const { formatMessage } = useVIntl()
 const { addNotification } = injectNotificationManager()
 const config = useRuntimeConfig()
 const { canManageConsent, manageAdConsent } = useAdConsent()
+const supportModal = useTemplateRef<InstanceType<typeof NewModal>>('supportModal')
 
 const messages = defineMessages({
+	supportOnKofi: {
+		id: 'layout.footer.support.ko-fi',
+		defaultMessage: 'Support us on Ko-fi',
+	},
+	supportTitle: {
+		id: 'layout.footer.support.title',
+		defaultMessage: 'Support ShroudEdit',
+	},
+	supportFormTitle: {
+		id: 'layout.footer.support.form-title',
+		defaultMessage: 'Support ShroudEdit on Ko-fi',
+	},
+	openKofi: {
+		id: 'layout.footer.support.open-ko-fi',
+		defaultMessage: 'Open on Ko-fi',
+	},
 	adPreferences: { id: 'ads.preferences.label', defaultMessage: 'Advertising preferences' },
 	shroudEditInformation: {
 		id: 'layout.footer.shroudedit-information',
@@ -248,11 +266,12 @@ function developerModeIncrement() {
 							<ToggleRightIcon />
 						</ButtonLink>
 					</div>
-					<div class="flex flex-wrap justify-center gap-px sm:-mx-2">
+					<div class="flex flex-wrap items-center justify-center gap-2 sm:-mx-2">
 						<ButtonLink
 							v-for="(social, index) in socialLinks"
 							:key="`footer-social-${index}`"
 							v-tooltip="formatMessage(social.label)"
+							:aria-label="formatMessage(social.label)"
 							type="quiet"
 							:href="social.href"
 							target="_blank"
@@ -261,6 +280,10 @@ function developerModeIncrement() {
 						>
 							<component :is="social.icon" class="h-5 w-5" />
 						</ButtonLink>
+						<Button type="colored" color="brand" @click="supportModal?.show($event)">
+							<CoffeeIcon aria-hidden="true" />
+							{{ formatMessage(messages.supportOnKofi) }}
+						</Button>
 					</div>
 					<div class="mt-auto flex flex-wrap justify-center gap-3 md:flex-col">
 						<p class="m-0">
@@ -347,6 +370,27 @@ function developerModeIncrement() {
 				{{ formatMessage(messages.legalDisclaimer) }}
 			</div>
 		</div>
+		<NewModal ref="supportModal" :header="formatMessage(messages.supportTitle)" width="36rem">
+			<iframe
+				src="https://ko-fi.com/shroudteam/?hidefeed=true&widget=true&embed=true&preview=true"
+				:title="formatMessage(messages.supportFormTitle)"
+				height="712"
+				class="block max-h-[60dvh] w-full rounded-xl border-0 bg-surface-1"
+			/>
+			<template #actions>
+				<div class="flex justify-end">
+					<ButtonLink
+						href="https://ko-fi.com/shroudteam"
+						target="_blank"
+						type="outlined"
+						color="brand"
+					>
+						{{ formatMessage(messages.openKofi) }}
+						<ExternalIcon aria-hidden="true" />
+					</ButtonLink>
+				</div>
+			</template>
+		</NewModal>
 	</footer>
 </template>
 
