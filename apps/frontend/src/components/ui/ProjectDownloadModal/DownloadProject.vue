@@ -201,6 +201,66 @@ const { formatMessage } = useVIntl()
 const debug = useDebugLogger('DownloadProject')
 const tags = useGeneratedState()
 
+const messages = defineMessages({
+	unknownFormat: {
+		id: 'project.versions.blueprint-format-unknown',
+		defaultMessage: 'Format not recorded',
+	},
+	blueprintFormat: { id: 'blueprint.download.format', defaultMessage: 'Format' },
+	formatVersion: {
+		id: 'blueprint.download.format-version',
+		defaultMessage: 'Format version {version}',
+	},
+	baseGameVersionIncompatibleTooltip: {
+		id: 'project.download.base-game-version-incompatible-tooltip',
+		defaultMessage: 'This game version is incompatible with the base project.',
+	},
+	baseLoaderIncompatibleTooltip: {
+		id: 'project.download.base-loader-incompatible-tooltip',
+		defaultMessage: 'This loader is incompatible with the base project.',
+	},
+	gameVersionUnsupportedTooltip: {
+		id: 'project.download.game-version-unsupported-tooltip',
+		defaultMessage: '{title} does not support {gameVersion} for {platform}',
+	},
+	compatibleVersionTitle: {
+		id: 'project.download.compatible-version-title',
+		defaultMessage: 'Compatible versions',
+	},
+	noGameVersionsFound: {
+		id: 'project.download.no-game-versions-found',
+		defaultMessage: 'No game versions found',
+	},
+	noVersionsAvailable: {
+		id: 'project.download.no-versions-available',
+		defaultMessage: 'No versions available for {gameVersion} and {platform}.',
+	},
+	platformUnsupportedTooltip: {
+		id: 'project.download.platform-unsupported-tooltip',
+		defaultMessage: '{title} does not support {platform} for {gameVersion}',
+	},
+	searchGameVersions: {
+		id: 'project.download.search-game-versions',
+		defaultMessage: 'Select game version',
+	},
+	selectGameVersion: {
+		id: 'project.download.select-game-version',
+		defaultMessage: 'Select game version',
+	},
+	selectPlatform: {
+		id: 'project.download.select-platform',
+		defaultMessage: 'Select platform',
+	},
+	showAllVersions: {
+		id: 'project.download.show-all-versions',
+		defaultMessage: 'Show all versions',
+	},
+	unknownLoader: {
+		id: 'project.download.unknown-loader',
+		defaultMessage: 'Unknown loader',
+	},
+})
+
 const userSelectedGameVersion = ref<string | null>(props.initialGameVersion)
 const userSelectedPlatform = ref<string | null>(props.initialPlatform)
 const userSelectedCompatibleVersionId = ref<string | null>(null)
@@ -514,13 +574,14 @@ watch(
 	{ immediate: true },
 )
 
-watch([currentGameVersion, currentPlatform], () => {
+watch([currentGameVersion, currentPlatform, currentBlueprintFormat], () => {
 	userSelectedCompatibleVersionId.value = null
 })
 
 watch(
 	() => props.resetKey,
 	() => {
+		selectedBlueprintFormat.value = undefined
 		userSelectedGameVersion.value = props.initialGameVersion
 		userSelectedPlatform.value = props.initialPlatform
 		userSelectedCompatibleVersionId.value = null
@@ -649,64 +710,4 @@ function platformOptionTooltip(platform: string, platformLabel: string) {
 
 	return null
 }
-
-const messages = defineMessages({
-	unknownFormat: {
-		id: 'project.versions.blueprint-format-unknown',
-		defaultMessage: 'Format not recorded',
-	},
-	blueprintFormat: { id: 'blueprint.download.format', defaultMessage: 'Format' },
-	formatVersion: {
-		id: 'blueprint.download.format-version',
-		defaultMessage: 'Format version {version}',
-	},
-	baseGameVersionIncompatibleTooltip: {
-		id: 'project.download.base-game-version-incompatible-tooltip',
-		defaultMessage: 'This game version is incompatible with the base project.',
-	},
-	baseLoaderIncompatibleTooltip: {
-		id: 'project.download.base-loader-incompatible-tooltip',
-		defaultMessage: 'This loader is incompatible with the base project.',
-	},
-	gameVersionUnsupportedTooltip: {
-		id: 'project.download.game-version-unsupported-tooltip',
-		defaultMessage: '{title} does not support {gameVersion} for {platform}',
-	},
-	compatibleVersionTitle: {
-		id: 'project.download.compatible-version-title',
-		defaultMessage: 'Compatible versions',
-	},
-	noGameVersionsFound: {
-		id: 'project.download.no-game-versions-found',
-		defaultMessage: 'No game versions found',
-	},
-	noVersionsAvailable: {
-		id: 'project.download.no-versions-available',
-		defaultMessage: 'No versions available for {gameVersion} and {platform}.',
-	},
-	platformUnsupportedTooltip: {
-		id: 'project.download.platform-unsupported-tooltip',
-		defaultMessage: '{title} does not support {platform} for {gameVersion}',
-	},
-	searchGameVersions: {
-		id: 'project.download.search-game-versions',
-		defaultMessage: 'Select game version',
-	},
-	selectGameVersion: {
-		id: 'project.download.select-game-version',
-		defaultMessage: 'Select game version',
-	},
-	selectPlatform: {
-		id: 'project.download.select-platform',
-		defaultMessage: 'Select platform',
-	},
-	showAllVersions: {
-		id: 'project.download.show-all-versions',
-		defaultMessage: 'Show all versions',
-	},
-	unknownLoader: {
-		id: 'project.download.unknown-loader',
-		defaultMessage: 'Unknown loader',
-	},
-})
 </script>

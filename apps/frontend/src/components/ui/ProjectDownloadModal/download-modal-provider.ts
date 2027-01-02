@@ -90,7 +90,8 @@ export function provideDownloadModalProvider(
 		() =>
 			!!options.project.value &&
 			!!options.selectedVersion.value &&
-			!!options.currentGameVersion.value,
+			(options.project.value.actualProjectType === 'blueprint' ||
+				!!options.currentGameVersion.value),
 	)
 	const dependencyResolutionPreferences = computed(() =>
 		createResolutionPreferences(
@@ -272,7 +273,11 @@ export function provideDownloadModalProvider(
 	})
 
 	async function preloadDependenciesForSelection(selection: ProjectDownloadSelection) {
-		if (!options.project.value || !selection.selectedVersion || !selection.currentGameVersion)
+		if (
+			!options.project.value ||
+			!selection.selectedVersion ||
+			(options.project.value.actualProjectType !== 'blueprint' && !selection.currentGameVersion)
+		)
 			return
 
 		const preferences = createResolutionPreferences(

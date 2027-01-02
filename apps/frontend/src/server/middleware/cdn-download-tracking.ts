@@ -32,6 +32,19 @@ export default defineEventHandler(async (event) => {
 		})
 	}
 
+	const corsHeaders = {
+		'Access-Control-Allow-Origin': '*',
+		'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+		'Access-Control-Allow-Headers': 'Range',
+		'Access-Control-Expose-Headers': 'Content-Disposition, Content-Length, Content-Range, ETag',
+	}
+	if (event.method === 'OPTIONS') {
+		return new Response(null, {
+			status: 204,
+			headers: corsHeaders,
+		})
+	}
+
 	const requestHeaders = new Headers(getRequestHeaders(event))
 	requestHeaders.delete('authorization')
 	requestHeaders.delete('cookie')
@@ -66,7 +79,11 @@ export default defineEventHandler(async (event) => {
 		}
 	}
 
-	return originResponse
+	const response = new Response(originResponse.body, originResponse)
+	for (const [name, value] of Object.entries(corsHeaders)) {
+		response.headers.set(name, value)
+	}
+	return response
 })
 
 async function countDownload(event: H3Event, requestUrl: URL, versionFilePath: RegExpMatchArray) {
