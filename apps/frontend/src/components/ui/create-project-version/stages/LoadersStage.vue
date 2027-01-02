@@ -42,17 +42,15 @@
 		<p v-if="showNoPackageCheck" class="m-0 text-sm text-secondary">
 			{{ formatMessage(messages.noPackageCheck) }}
 		</p>
-		<ButtonLink
-			href="mailto:support@shroudedit.com?subject=Modloader%20vorschlagen"
-			type="outlined"
-		>
+		<ButtonLink href="https://discord.gg/xPWBxzg7d" target="_blank" type="outlined">
+			<DiscordIcon aria-hidden="true" />
 			{{ formatMessage(messages.suggestLoader) }}
 		</ButtonLink>
 	</div>
 </template>
 
 <script lang="ts" setup>
-import { getLoaderIcon, XIcon } from '@shroudedit/assets'
+import { DiscordIcon, getLoaderIcon, XIcon } from '@shroudedit/assets'
 import { Button, ButtonLink, defineMessages, FormattedTag, TagItem, useVIntl } from '@shroudedit/ui'
 
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
