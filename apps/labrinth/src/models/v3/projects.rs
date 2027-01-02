@@ -1033,6 +1033,44 @@ pub struct FileMalwareScan {
 	pub status: MalwareStatus,
 	pub analysis_url: Option<String>,
 	pub failed: bool,
+	#[serde(default)]
+	pub checks: Vec<FileMalwareCheck>,
+}
+
+#[derive(
+	Debug,
+	Default,
+	Clone,
+	Copy,
+	PartialEq,
+	Eq,
+	Serialize,
+	Deserialize,
+	utoipa::ToSchema,
+)]
+#[serde(rename_all = "lowercase")]
+pub enum MalwareScanner {
+	#[default]
+	Clamav,
+	Virustotal,
+}
+
+impl MalwareScanner {
+	pub fn as_str(self) -> &'static str {
+		match self {
+			Self::Clamav => "clamav",
+			Self::Virustotal => "virustotal",
+		}
+	}
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
+pub struct FileMalwareCheck {
+	pub scanner: MalwareScanner,
+	pub status: MalwareStatus,
+	pub failed: bool,
+	pub requested: bool,
+	pub analysis_url: Option<String>,
 }
 
 /// A dendency which describes what versions are required, break support, or are optional to the

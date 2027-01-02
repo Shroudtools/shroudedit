@@ -531,7 +531,7 @@ async fn collect_template_variables(
 					crate::models::v3::notifications::VirusTotalEmailStatus::UnsafeConfirmed => (
 						"A file was confirmed unsafe".to_string(),
 						"Our team confirmed a security issue in a file",
-						format!("Our moderation team reviewed the VirusTotal report for {content_name} and confirmed a security issue in that file."),
+						format!("Our moderation team reviewed the security scan report for {content_name} and confirmed a security issue in that file."),
 						"The affected version cannot be downloaded. This decision applies to that version and does not reject the entire project. Other versions are reviewed separately.",
 						"View project",
 						format!("https://shroudedit.com/project/{project_id_string}/versions"),

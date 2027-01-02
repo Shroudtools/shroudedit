@@ -15,7 +15,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 
 import ThreadView from '~/components/ui/thread/ThreadView.vue'
 import VersionMalwareStatus from '~/components/ui/VersionMalwareStatus.vue'
-import { canDownloadVersion } from '~/utils/version-malware'
+import { canDownloadVersion, hasPendingMalware } from '~/utils/version-malware'
 
 type FileReview = Labrinth.TechReview.Internal.FileReport & {
 	version_id: string
@@ -26,8 +26,8 @@ type FileReview = Labrinth.TechReview.Internal.FileReport & {
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
 	pageTitle: {
-		id: 'moderation.virusTotal.project.title',
-		defaultMessage: 'VirusTotal technical review - ShroudEdit',
+		id: 'moderation.security.project.title',
+		defaultMessage: 'Security technical review - ShroudEdit',
 	},
 	back: { id: 'moderation.virusTotal.project.back', defaultMessage: 'Review queue' },
 	projectTitle: {
@@ -56,8 +56,8 @@ const messages = defineMessages({
 		defaultMessage: 'Close technical review',
 	},
 	filesHeading: {
-		id: 'moderation.virusTotal.project.filesHeading',
-		defaultMessage: 'Files and VirusTotal results',
+		id: 'moderation.security.project.filesHeading',
+		defaultMessage: 'Files and security results',
 	},
 	noFiles: {
 		id: 'moderation.virusTotal.project.noFiles',
@@ -65,8 +65,12 @@ const messages = defineMessages({
 	},
 	download: { id: 'moderation.virusTotal.project.download', defaultMessage: 'Download' },
 	runScan: {
-		id: 'moderation.virusTotal.project.runScan',
-		defaultMessage: 'Run VirusTotal scan again',
+		id: 'moderation.clamav.project.runScan',
+		defaultMessage: 'Run ClamAV scan again',
+	},
+	runVirusTotal: {
+		id: 'moderation.security.project.run-virustotal',
+		defaultMessage: 'Check additionally with VirusTotal',
 	},
 	queueing: { id: 'moderation.virusTotal.project.queueing', defaultMessage: 'Queuing…' },
 	version: { id: 'moderation.virusTotal.project.version', defaultMessage: 'Version {version}' },
@@ -85,8 +89,8 @@ const messages = defineMessages({
 	},
 	checked: { id: 'moderation.virusTotal.project.checked', defaultMessage: 'Checked {date}' },
 	notClean: {
-		id: 'moderation.virusTotal.project.notClean',
-		defaultMessage: 'This file is not marked clean. VirusTotal status: {status}.',
+		id: 'moderation.security.project.notClean',
+		defaultMessage: 'This file is not cleared for download.',
 	},
 	decision: {
 		id: 'moderation.virusTotal.project.decision',
@@ -110,12 +114,12 @@ const messages = defineMessages({
 		defaultMessage: 'Moderation thread',
 	},
 	scanQueued: {
-		id: 'moderation.virusTotal.notifications.scanQueued',
-		defaultMessage: 'VirusTotal scan queued',
+		id: 'moderation.security.notifications.scanQueued',
+		defaultMessage: '{scanner} scan queued',
 	},
 	queueScanError: {
-		id: 'moderation.virusTotal.notifications.queueScanError',
-		defaultMessage: 'Could not queue VirusTotal scan',
+		id: 'moderation.security.notifications.queueScanError',
+		defaultMessage: 'Could not queue {scanner} scan',
 	},
 	saveFindingError: {
 		id: 'moderation.virusTotal.notifications.saveFindingError',
@@ -182,13 +186,7 @@ const reviewQuery = useQuery({
 	queryFn: () => client.labrinth.tech_review_internal.getProjectReport(projectId.value),
 	refetchInterval: ({ state: { data } }) => {
 		const report = data?.project_report
-		const scanPending = report?.versions.some((version) =>
-			version.files.some((file) =>
-				file.malware
-					? file.malware.status === 'pending' && !file.malware.failed
-					: file.status === 'queued' || file.status === 'submitted',
-			),
-		)
+		const scanPending = hasPendingMalware(report?.versions)
 		return scanPending || (data?.needs_review && allFilesCleared(report)) ? 15_000 : false
 	},
 })
@@ -247,13 +245,18 @@ function findingKey(file: FileReview, finding: Labrinth.TechReview.Internal.Viru
 	return `${file.file_id}:${finding.engine_name}:${finding.category}:${finding.result}`
 }
 
-async function rerunScan(file: FileReview) {
+async function rerunScan(
+	file: FileReview,
+	scanner: Labrinth.Versions.v3.MalwareScanner = 'clamav',
+) {
 	pendingFileActions.value.add(file.file_id)
 	try {
-		await client.labrinth.tech_review_internal.runFileScan(file.file_id)
+		await client.labrinth.tech_review_internal.runFileScan(file.file_id, scanner)
 		addNotification({
 			type: 'success',
-			title: formatMessage(messages.scanQueued),
+			title: formatMessage(messages.scanQueued, {
+				scanner: scanner === 'virustotal' ? 'VirusTotal' : 'ClamAV',
+			}),
 			text: file.file_name,
 		})
 		await Promise.all([
@@ -264,7 +267,9 @@ async function rerunScan(file: FileReview) {
 	} catch (error) {
 		addNotification({
 			type: 'error',
-			title: formatMessage(messages.queueScanError),
+			title: formatMessage(messages.queueScanError, {
+				scanner: scanner === 'virustotal' ? 'VirusTotal' : 'ClamAV',
+			}),
 			text: String(error),
 		})
 	} finally {
@@ -472,7 +477,8 @@ const submitReview = useMutation({
 								<h4 class="m-0 break-all font-semibold">{{ file.file_name }}</h4>
 								<p class="mb-0 mt-1 text-sm text-secondary">
 									{{ formatMessage(messages.version, { version: file.version_number }) }} ·
-									{{ formatBytes(file.file_size) }} · {{ file.status }}
+									{{ formatBytes(file.file_size) }} ·
+									{{ file.scanner === 'virustotal' ? 'VirusTotal' : 'ClamAV' }} · {{ file.status }}
 								</p>
 								<p v-if="file.sha256" class="mb-0 mt-1 break-all font-mono text-xs text-secondary">
 									{{ formatMessage(messages.sha256, { hash: file.sha256 }) }}
@@ -486,6 +492,7 @@ const submitReview = useMutation({
 											status: 'pending',
 											analysis_url: file.analysis_url,
 											failed: file.status === 'failed' || file.status === 'unknown',
+											checks: [],
 										}
 									"
 								/>
@@ -504,6 +511,12 @@ const submitReview = useMutation({
 										)
 									}}
 								</Button>
+								<Button
+									v-if="reviewQuery.data.value?.virustotal_enabled"
+									:disabled="pendingFileActions.has(file.file_id)"
+									@click="rerunScan(file, 'virustotal')"
+									>{{ formatMessage(messages.runVirusTotal) }}</Button
+								>
 							</div>
 						</div>
 
@@ -562,8 +575,8 @@ const submitReview = useMutation({
 							}}</span>
 						</div>
 
-						<p v-if="file.status !== 'completed'" class="mb-0 mt-3 text-sm text-secondary">
-							{{ formatMessage(messages.notClean, { status: file.status }) }}
+						<p v-if="!file.versionDownloadAllowed" class="mb-0 mt-3 text-sm text-secondary">
+							{{ formatMessage(messages.notClean) }}
 						</p>
 
 						<div v-if="file.findings.length > 0" class="mt-4 flex flex-col gap-2">
@@ -589,10 +602,10 @@ const submitReview = useMutation({
 								<div
 									v-if="
 										file.status === 'completed' &&
-										file.malware?.analysis_url &&
+										file.analysis_id &&
 										file.sha256 &&
-										(file.malware.status === 'blocked' ||
-											file.malware.status === 'manually_approved')
+										(file.malware?.status === 'blocked' ||
+											file.malware?.status === 'manually_approved')
 									"
 									class="mt-3 flex flex-wrap gap-2"
 								>

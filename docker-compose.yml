@@ -527,16 +527,51 @@ services:
       watch:
         - path: ./apps/labrinth
           action: rebuild
-  virustotal-worker:
+  clamav:
     profiles:
+      - with-clamav
+      - with-virustotal
+    image: ${CLAMAV_IMAGE:-clamav/clamav:1.5}
+    container_name: labrinth-clamav
+    restart: unless-stopped
+    environment:
+      TZ: Etc/UTC
+      FRESHCLAM_CHECKS: '12'
+      CLAMD_CONF_StreamMaxLength: 128M
+      CLAMD_CONF_MaxFileSize: 128M
+      CLAMD_CONF_MaxScanSize: 512M
+      CLAMD_CONF_MaxRecursion: '32'
+      CLAMD_CONF_MaxFiles: '10000'
+      CLAMD_CONF_MaxScanTime: '120000'
+      CLAMD_CONF_MaxThreads: '2'
+      CLAMD_CONF_MaxQueue: '8'
+      CLAMD_CONF_AlertExceedsMax: 'yes'
+      CLAMD_CONF_AlertEncrypted: 'yes'
+      CLAMD_CONF_FailIfCvdOlderThan: '3'
+    volumes:
+      - clamav-data:/var/lib/clamav
+    mem_limit: 4g
+    healthcheck:
+      test: ['CMD', 'clamdcheck.sh']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 6m
+    ports:
+      - '127.0.0.1:3310:3310'
+  clamav-worker:
+    profiles:
+      - with-clamav
       - with-virustotal
     image: shroudedit-labrinth:dev
-    container_name: labrinth-virustotal-worker
-    command: ['/labrinth/labrinth', '--run-background-task', 'virustotal-file-scan']
+    container_name: labrinth-clamav-worker
+    command: ['/labrinth/labrinth', '--run-background-task', 'clamav-file-scan']
     env_file: ./apps/labrinth/.env.docker-compose
     volumes:
       - labrinth-cdn-data:/tmp/shroudedit
     depends_on:
+      clamav:
+        condition: service_healthy
       labrinth:
         condition: service_started
       redpanda-init:
@@ -589,6 +624,7 @@ networks:
   redis-cluster-mesh:
     driver: bridge
 volumes:
+  clamav-data:
   typesense-data:
   meilisearch-data:
   meilisearch1-data:

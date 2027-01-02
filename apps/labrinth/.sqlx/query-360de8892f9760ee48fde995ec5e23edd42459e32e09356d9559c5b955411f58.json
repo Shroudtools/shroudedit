@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE virustotal_file_scans SET analysis = NULL\n\t\t\t\tWHERE file_id = $1 AND event_id = $2 AND scanner = 'virustotal' AND status = 'queued'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "360de8892f9760ee48fde995ec5e23edd42459e32e09356d9559c5b955411f58"
+}

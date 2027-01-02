@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n\t\tUPDATE virustotal_file_scans\n\t\tSET next_poll_at = NOW() + make_interval(secs => $3),\n\t\t\terror = $4, submission_attempts = COALESCE($5, submission_attempts), updated_at = NOW()\n\t\tWHERE file_id = $1 AND event_id = $2 AND scanner = $6 AND status IN ('queued', 'submitted')\n\t\t",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid",
+        "Float8",
+        "Text",
+        "Int2",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6a873d6a4c18e168487f0f30041f01d82a598951fd652f1533011bd75c2d23bf"
+}

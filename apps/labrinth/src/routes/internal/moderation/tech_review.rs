@@ -20,7 +20,7 @@ use crate::{
 	models::{
 		ids::{FileId, ProjectId, ThreadId, VersionId},
 		pats::Scopes,
-		projects::{FileMalwareScan, Project, ProjectStatus},
+		projects::{FileMalwareScan, MalwareScanner, Project, ProjectStatus},
 		threads::{MessageBody, TechReviewVerdict, Thread},
 	},
 	queue::session::AuthQueue,
@@ -203,6 +203,7 @@ pub struct VirusTotalFinding {
 #[derive(Debug, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct FileReport {
 	pub file_id: FileId,
+	pub scanner: MalwareScanner,
 	pub file_name: String,
 	pub file_size: i32,
 	pub download_url: String,
@@ -234,6 +235,7 @@ pub struct VersionReport {
 #[derive(Debug, Serialize, Deserialize, utoipa::ToSchema)]
 pub struct ProjectReportResponse {
 	pub project_report: Option<ProjectReport>,
+	pub virustotal_enabled: bool,
 	pub needs_review: bool,
 	pub thread: Thread,
 }
@@ -697,6 +699,8 @@ pub async fn get_project_report(
 		.map(|thread| Thread::from(thread, authors, &user))
 		.wrap_not_found_err("project moderation thread not found")?;
 	Ok(web::Json(ProjectReportResponse {
+		virustotal_enabled: crate::env::ENV.VIRUSTOTAL_ENABLED
+			&& !crate::env::ENV.VIRUSTOTAL_API_KEY.is_empty(),
 		project_report,
 		needs_review: row.needs_review,
 		thread,
@@ -728,6 +732,7 @@ async fn fetch_project_reports(
 			files.size,
 			files.url,
 			scan.sha256,
+			scan.scanner AS "scanner?",
 			scan.analysis_id,
 			scan.status::text AS "scan_status?",
 			scan.analysis AS "analysis: sqlx::types::Json<Value>",
@@ -753,12 +758,12 @@ async fn fetch_project_reports(
 		.collect::<Vec<_>>();
 	let decision_rows = sqlx::query!(
 		r#"
-		SELECT file_id, sha256, engine_name, category, result, scope,
+		SELECT file_id, sha256, scanner, engine_name, category, result, scope,
 			verdict::text AS "verdict!"
 		FROM virustotal_finding_verdicts verdicts
 		WHERE (scope = 'local' AND file_id = ANY($1::bigint[]) AND EXISTS (
 			SELECT 1 FROM virustotal_file_scans scan
-			WHERE scan.file_id = verdicts.file_id AND scan.sha256 = verdicts.sha256
+			WHERE scan.file_id = verdicts.file_id AND scan.sha256 = verdicts.sha256 AND scan.scanner = verdicts.scanner
 				AND scan.submitted_at IS NOT NULL AND verdicts.updated_at >= scan.checked_at
 		)) OR (scope = 'global' AND sha256 = ANY($2::text[]))
 		"#,
@@ -775,13 +780,25 @@ async fn fetch_project_reports(
 		if row.scope == "local" {
 			if let Some(file_id) = row.file_id {
 				local_verdicts.insert(
-					(file_id, row.engine_name, row.category, row.result),
+					(
+						file_id,
+						row.scanner,
+						row.engine_name,
+						row.category,
+						row.result,
+					),
 					verdict,
 				);
 			}
 		} else {
 			global_verdicts.insert(
-				(row.sha256, row.engine_name, row.category, row.result),
+				(
+					row.sha256,
+					row.scanner,
+					row.engine_name,
+					row.category,
+					row.result,
+				),
 				verdict,
 			);
 		}
@@ -826,6 +843,13 @@ async fn fetch_project_reports(
 			})
 			.collect::<HashMap<_, _>>();
 	for row in file_rows {
+		let scanner_name = row.scanner.as_deref().unwrap_or("clamav");
+		let Some(scan) = file_scans.get(&row.file_id) else {
+			continue;
+		};
+		if scan.report_scanner.as_str() != scanner_name {
+			continue;
+		}
 		let Some(project_id) = version_to_project.get(&row.version_id.0) else {
 			continue;
 		};
@@ -857,6 +881,7 @@ async fn fetch_project_reports(
 						let local_verdict = local_verdicts
 							.get(&(
 								row.file_id.0,
+								scanner_name.to_owned(),
 								engine_name.clone(),
 								category.clone(),
 								result.clone(),
@@ -867,6 +892,7 @@ async fn fetch_project_reports(
 							global_verdicts
 								.get(&(
 									sha.clone(),
+									scanner_name.to_owned(),
 									engine_name.clone(),
 									category.clone(),
 									result.clone(),
@@ -892,6 +918,11 @@ async fn fetch_project_reports(
 			.map(|scan| scan.malware)
 			.unwrap_or_default();
 		let file_report = FileReport {
+			scanner: if scanner_name == "virustotal" {
+				MalwareScanner::Virustotal
+			} else {
+				MalwareScanner::Clamav
+			},
 			file_id: row.file_id.into(),
 			file_name: row.filename,
 			file_size: row.size,
@@ -992,7 +1023,7 @@ pub async fn update_finding_verdicts(
 		let file_id = DBFileId::from(update.file_id);
 		let row = sqlx::query!(
 			r#"
-			SELECT scan.sha256, scan.analysis AS "analysis: sqlx::types::Json<Value>",
+			SELECT scan.sha256, scan.scanner, scan.analysis AS "analysis: sqlx::types::Json<Value>",
 				version.mod_id AS "project_id!: DBProjectId",
 				version.id AS "version_id!: DBVersionId"
 			FROM virustotal_file_scans scan
@@ -1053,7 +1084,7 @@ pub async fn update_finding_verdicts(
 				FROM virustotal_file_scans scan
 				INNER JOIN files ON files.id = scan.file_id
 				INNER JOIN versions version ON version.id = files.version_id
-				WHERE scan.sha256 = $1
+				WHERE scan.sha256 = $1 AND scan.scanner = $5
 					AND scan.status = 'completed'
 					AND scan.submitted_at IS NOT NULL
 					AND EXISTS (
@@ -1068,6 +1099,7 @@ pub async fn update_finding_verdicts(
 				&update.engine_name,
 				&update.category,
 				&update.result,
+				&row.scanner,
 			)
 			.fetch_all(&mut transaction)
 			.await
@@ -1099,10 +1131,10 @@ pub async fn update_finding_verdicts(
 					sqlx::query!(
 						r#"
 						INSERT INTO virustotal_finding_verdicts (
-							scope, file_id, sha256, engine_name, category, result, verdict, moderator_id
+							scope, file_id, sha256, engine_name, category, result, verdict, moderator_id, scanner
 						)
-						VALUES ('local', $1, $2, $3, $4, $5, $6::text::virustotal_finding_verdict, $7)
-						ON CONFLICT (file_id, engine_name, category, result) WHERE scope = 'local'
+						VALUES ('local', $1, $2, $3, $4, $5, $6::text::virustotal_finding_verdict, $7, $8)
+						ON CONFLICT (file_id, scanner, engine_name, category, result) WHERE scope = 'local'
 						DO UPDATE SET verdict = EXCLUDED.verdict, moderator_id = EXCLUDED.moderator_id, updated_at = NOW()
 						"#,
 						file_id.0,
@@ -1112,14 +1144,16 @@ pub async fn update_finding_verdicts(
 						&update.result,
 						verdict.as_str(),
 						moderator_id.0,
+						&row.scanner,
 					)
 					.execute(&mut transaction)
 					.await
 					.wrap_internal_err("saving local VirusTotal finding decision")?;
 				} else {
 					sqlx::query!(
-						"DELETE FROM virustotal_finding_verdicts WHERE scope = 'local' AND file_id = $1 AND engine_name = $2 AND category = $3 AND result = $4",
+						"DELETE FROM virustotal_finding_verdicts WHERE scope = 'local' AND file_id = $1 AND engine_name = $2 AND category = $3 AND result = $4 AND scanner = $5",
 						file_id.0, &update.engine_name, &update.category, &update.result,
+						&row.scanner,
 					)
 					.execute(&mut transaction)
 					.await
@@ -1131,10 +1165,10 @@ pub async fn update_finding_verdicts(
 					sqlx::query!(
 						r#"
 						INSERT INTO virustotal_finding_verdicts (
-							scope, file_id, sha256, engine_name, category, result, verdict, moderator_id
+							scope, file_id, sha256, engine_name, category, result, verdict, moderator_id, scanner
 						)
-						VALUES ('global', NULL, $1, $2, $3, $4, $5::text::virustotal_finding_verdict, $6)
-						ON CONFLICT (sha256, engine_name, category, result) WHERE scope = 'global'
+						VALUES ('global', NULL, $1, $2, $3, $4, $5::text::virustotal_finding_verdict, $6, $7)
+						ON CONFLICT (sha256, scanner, engine_name, category, result) WHERE scope = 'global'
 						DO UPDATE SET verdict = EXCLUDED.verdict, moderator_id = EXCLUDED.moderator_id, updated_at = NOW()
 						"#,
 						&update.sha256,
@@ -1143,14 +1177,16 @@ pub async fn update_finding_verdicts(
 						&update.result,
 						verdict.as_str(),
 						moderator_id.0,
+						&row.scanner,
 					)
 					.execute(&mut transaction)
 					.await
 					.wrap_internal_err("saving global VirusTotal finding decision")?;
 				} else {
 					sqlx::query!(
-						"DELETE FROM virustotal_finding_verdicts WHERE scope = 'global' AND sha256 = $1 AND engine_name = $2 AND category = $3 AND result = $4",
+						"DELETE FROM virustotal_finding_verdicts WHERE scope = 'global' AND sha256 = $1 AND engine_name = $2 AND category = $3 AND result = $4 AND scanner = $5",
 						&update.sha256, &update.engine_name, &update.category, &update.result,
+						&row.scanner,
 					)
 					.execute(&mut transaction)
 					.await

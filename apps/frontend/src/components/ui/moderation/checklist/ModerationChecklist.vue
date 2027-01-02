@@ -746,8 +746,8 @@ const loadingModerationDecision = computed(() => moderationDecision.value !== nu
 const { formatMessage } = useVIntl()
 const malwareMessages = defineMessages({
 	waiting: {
-		id: 'moderation.virusTotal.approval.waiting',
-		defaultMessage: 'VirusTotal review required before approval',
+		id: 'moderation.security.approval.waiting',
+		defaultMessage: 'Security review required before approval',
 	},
 	details: {
 		id: 'moderation.virusTotal.approval.details',

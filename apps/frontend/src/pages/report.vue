@@ -659,9 +659,9 @@ const warnings: Record<string, MessageDescriptor[]> = {
 				'Reports for malicious or deceptive content must include substantial evidence of the behavior, such as code samples.',
 		}),
 		defineMessage({
-			id: 'report.note.malicious.2',
+			id: 'report.note.malicious.2.scanners',
 			defaultMessage:
-				'Summaries from Microsoft Defender, VirusTotal, or AI malware detection are not sufficient forms of evidence and will not be accepted.',
+				'Summaries from Microsoft Defender, ClamAV, VirusTotal, or AI malware detection are not sufficient forms of evidence and will not be accepted.',
 		}),
 	],
 	'missing-disclosure': [

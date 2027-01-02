@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n\t\tSELECT f.id\n\t\tFROM files f\n\t\tLEFT JOIN virustotal_file_scans scan ON scan.file_id = f.id AND scan.scanner = 'clamav'\n\t\tWHERE (scan.file_id IS NULL OR (scan.status = 'completed' AND scan.submitted_at IS NULL))\n\t\t\tAND (SELECT COUNT(*) FROM virustotal_file_scans WHERE status = 'queued' AND scanner = 'clamav') < 16\n\t\tORDER BY f.id\n\t\tLIMIT 4\n\t\t",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "a69dd8d13a3074588a824433c709cc3230c6f295fa6e8387453dc3c89400a661"
+}
