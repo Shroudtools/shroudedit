@@ -309,7 +309,9 @@ export function createManageVersionContext(
 	const projectsFetchLoading = ref(false)
 	const suggestedDependencies = ref<SuggestedDependency[] | null>(null)
 	const publicationDecisions = ref<Partial<Record<ComparableField, 'package' | 'publication'>>>({})
-	const packageValidationStatus = ref<'idle' | 'checking' | 'passed' | 'failed' | 'unavailable'>('idle')
+	const packageValidationStatus = ref<'idle' | 'checking' | 'passed' | 'failed' | 'unavailable'>(
+		'idle',
+	)
 	const packageValidationErrors = ref<string[]>([])
 	const isPreparingPackage = ref(false)
 	const newDependencyProjectId = ref<string>()
@@ -398,7 +400,8 @@ export function createManageVersionContext(
 				packageValidationStatus.value === 'unavailable') &&
 			!packageIdMismatch.value &&
 			(!packageVersionMismatch.value || publicationDecisions.value.version_number === 'package') &&
-			(!modpackGameVersionsMismatch.value || publicationDecisions.value.game_versions === 'package') &&
+			(!modpackGameVersionsMismatch.value ||
+				publicationDecisions.value.game_versions === 'package') &&
 			unresolvedPackageDifferences.value.length === 0,
 	)
 
@@ -443,7 +446,7 @@ export function createManageVersionContext(
 			(projectV2.value.project_type === 'modpack' ||
 				projectV2.value.actualProjectType === 'modpack')
 		) {
-		draftVersion.value.loaders = ['shroudforge']
+			draftVersion.value.loaders = ['shroudforge']
 		}
 		draftVersion.value.project_id = projectId
 		filesToAdd.value = []
@@ -783,8 +786,9 @@ export function createManageVersionContext(
 					] as const
 				)
 					.filter(([_, packageValue, publicationValue]) => packageValue !== publicationValue)
-					.map(([field, packageValue, publicationValue]) =>
-						`SFBP ${field} ${packageValue} does not match the published value ${publicationValue}.`,
+					.map(
+						([field, packageValue, publicationValue]) =>
+							`SFBP ${field} ${packageValue} does not match the published value ${publicationValue}.`,
 					)
 				if (draftVersion.value.game_versions.length !== 1) {
 					blueprintMismatches.push('SFBP blueprints must target exactly one game version.')
@@ -1034,7 +1038,9 @@ export function createManageVersionContext(
 					'Error with multipart data:',
 					'Error while validating uploaded file:',
 					'Invalid file type for version file:',
-				].some((prefix) => typeof errorDescription === 'string' && errorDescription.includes(prefix))
+				].some(
+					(prefix) => typeof errorDescription === 'string' && errorDescription.includes(prefix),
+				)
 			if (isPackageValidationError) {
 				packageValidationStatus.value = 'failed'
 				packageValidationErrors.value = [errorDescription || errorMessage.trim()]
@@ -1092,8 +1098,7 @@ export function createManageVersionContext(
 					})),
 			}
 			if (
-				JSON.stringify(version.dependencies ?? []) !==
-				JSON.stringify(originalDependencies.value)
+				JSON.stringify(version.dependencies ?? []) !== JSON.stringify(originalDependencies.value)
 			) {
 				data.dependencies = version.dependencies ?? []
 			}

@@ -1,10 +1,4 @@
-import {
-	LeftArrowIcon,
-	RightArrowIcon,
-	SaveIcon,
-	SpinnerIcon,
-	XIcon,
-} from '@shroudedit/assets'
+import { LeftArrowIcon, RightArrowIcon, SaveIcon, SpinnerIcon, XIcon } from '@shroudedit/assets'
 import type { StageConfigInput } from '@shroudedit/ui'
 import { markRaw } from 'vue'
 
@@ -67,9 +61,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			iconPosition: 'after',
 			iconClass: ctx.isPreparingPackage.value ? 'animate-spin' : undefined,
 			disabled:
-				ctx.isSubmitting.value ||
-				ctx.isPreparingPackage.value ||
-				!hasValidBlueprintMetadata(ctx),
+				ctx.isSubmitting.value || ctx.isPreparingPackage.value || !hasValidBlueprintMetadata(ctx),
 			onClick: async () => {
 				await ctx.checkPackage()
 				ctx.modal.value?.nextStage()

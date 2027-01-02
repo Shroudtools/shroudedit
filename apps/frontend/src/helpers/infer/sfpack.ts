@@ -1,9 +1,9 @@
 import type { Schema } from '@cfworker/json-schema'
-import { type Entry, type FileEntry, TextWriter } from '@zip.js/zip.js'
 import type { Labrinth } from '@shroudedit/api-client'
+import { type Entry, type FileEntry, TextWriter } from '@zip.js/zip.js'
 
-import type { InferredVersionInfo } from './infer'
 import { UnsupportedPackageValidatorError } from './errors'
+import type { InferredVersionInfo } from './infer'
 import { createSchemaValidator } from './schema-validator'
 
 interface SfpackManifest {
@@ -20,10 +20,7 @@ interface SfpackManifest {
 
 export class InvalidSfpackError extends Error {}
 
-function getSchema(
-	validator: Labrinth.Tags.v2.PackageValidator,
-	suffix: string,
-): Schema {
+function getSchema(validator: Labrinth.Tags.v2.PackageValidator, suffix: string): Schema {
 	const schema = validator.schemas?.find(({ source }) => source.endsWith(suffix))?.document
 	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
 	return schema as Schema
@@ -89,8 +86,7 @@ export async function inferSfpackVersion(
 	const modpackSchema = getSchema(validator, '/modpack.schema.json')
 	const schemaValidator = createSchemaValidator(modpackSchema)
 	if (!schemaValidator(value).valid) {
-		const schemaName =
-			typeof modpackSchema.title === 'string' ? modpackSchema.title : validator.id
+		const schemaName = typeof modpackSchema.title === 'string' ? modpackSchema.title : validator.id
 		throw new InvalidSfpackError(`modpack.json does not match ${schemaName}.`)
 	}
 	const pack = value as SfpackManifest
@@ -191,9 +187,7 @@ export async function inferSfpackVersion(
 			} else {
 				if (!validateExtended(contents).valid) {
 					const schemaName =
-						typeof extendedSchema.title === 'string'
-							? extendedSchema.title
-							: validator.id
+						typeof extendedSchema.title === 'string' ? extendedSchema.title : validator.id
 					throw new InvalidSfpackError(`${path} does not match ${schemaName}.`)
 				}
 			}

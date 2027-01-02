@@ -51,12 +51,7 @@
 				class="flex flex-col gap-3 border-0 border-b border-solid border-divider pb-4 sm:flex-row sm:items-center sm:justify-between"
 			>
 				<div class="flex min-w-0 items-center gap-3">
-					<Avatar
-						:src="user?.avatar_url"
-						:alt="user?.username ?? userId"
-						size="48px"
-						circle
-					/>
+					<Avatar :src="user?.avatar_url" :alt="user?.username ?? userId" size="48px" circle />
 					<div class="min-w-0">
 						<h1 class="m-0 truncate text-2xl font-extrabold text-contrast">
 							{{ user?.username ?? userId }}'s shared instances
@@ -121,12 +116,7 @@
 						class="flex min-w-0 flex-col gap-4 rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4"
 					>
 						<div class="flex min-w-0 items-center gap-3">
-							<Avatar
-								:src="instance.iconUrl"
-								:alt="instance.name"
-								size="48px"
-								no-shadow
-							/>
+							<Avatar :src="instance.iconUrl" :alt="instance.name" size="48px" no-shadow />
 							<div class="min-w-0 flex-1">
 								<div class="flex min-w-0 items-center gap-2">
 									<h2 class="m-0 truncate text-lg font-semibold text-contrast">

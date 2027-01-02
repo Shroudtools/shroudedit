@@ -1,9 +1,8 @@
 import type { Schema } from '@cfworker/json-schema'
-
 import type { Labrinth } from '@shroudedit/api-client'
 
-import type { InferredVersionInfo } from './infer'
 import { UnsupportedPackageValidatorError } from './errors'
+import type { InferredVersionInfo } from './infer'
 import { createSchemaValidator } from './schema-validator'
 
 interface Blueprint {

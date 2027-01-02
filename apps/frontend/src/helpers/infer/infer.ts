@@ -78,8 +78,7 @@ export async function inferVersionInfo(
 	const reader = new ZipReader(new BlobReader(file))
 	try {
 		const entries = await reader.getEntries().catch((error) => {
-			if (validate)
-				throw new InvalidSfpackError(`The ${formatName} package is not a valid ZIP.`)
+			if (validate) throw new InvalidSfpackError(`The ${formatName} package is not a valid ZIP.`)
 			throw error
 		})
 		return inferSfpackVersion(entries, validator, validate)

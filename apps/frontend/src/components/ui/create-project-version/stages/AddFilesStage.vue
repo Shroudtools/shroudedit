@@ -111,6 +111,7 @@ import {
 	type TabsTab,
 	useVIntl,
 } from '@shroudedit/ui'
+
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
 import VersionFileRow from '../components/VersionFileRow.vue'

@@ -1,10 +1,9 @@
 import type { Schema } from '@cfworker/json-schema'
+import type { Labrinth } from '@shroudedit/api-client'
 import { type FileEntry, TextWriter } from '@zip.js/zip.js'
 
-import type { Labrinth } from '@shroudedit/api-client'
-
-import type { InferredVersionInfo } from './infer'
 import { UnsupportedPackageValidatorError } from './errors'
+import type { InferredVersionInfo } from './infer'
 import { createSchemaValidator } from './schema-validator'
 
 interface ModManifest {
@@ -13,10 +12,7 @@ interface ModManifest {
 	version: string
 }
 
-function getSchema(
-	validator: Labrinth.Tags.v2.PackageValidator,
-	suffix: string,
-): Schema {
+function getSchema(validator: Labrinth.Tags.v2.PackageValidator, suffix: string): Schema {
 	const schema = validator.schemas?.find(({ source }) => source.endsWith(suffix))?.document
 	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
 	return schema as Schema
@@ -79,15 +75,11 @@ export async function inferShroudForgeVersion(
 		if (isModManifest) {
 			hasModManifest = true
 			const manifest = await readJson(entry)
-			const validation = validatePackage
-				? packageValidators!.validateManifest(manifest)
-				: undefined
+			const validation = validatePackage ? packageValidators!.validateManifest(manifest) : undefined
 			if (validation && !validation.valid) {
 				throw new InvalidModManifestError(
 					entry.filename,
-					validation.errors.map(
-						(error) => `${error.instanceLocation || '/'} ${error.error}`,
-					),
+					validation.errors.map((error) => `${error.instanceLocation || '/'} ${error.error}`),
 				)
 			}
 			if (
@@ -112,15 +104,12 @@ export async function inferShroudForgeVersion(
 		({ filename }) => filename === `${packagePath}extended.mod.json`,
 	)
 	const extension = await readJson(extensionFile)
-	const extensionValidation = validatePackage && extensionFile
-		? packageValidators!.validateExtension(extension)
-		: undefined
+	const extensionValidation =
+		validatePackage && extensionFile ? packageValidators!.validateExtension(extension) : undefined
 	if (extensionValidation && !extensionValidation.valid) {
 		throw new InvalidModManifestError(
 			extensionFile.filename,
-			extensionValidation.errors.map(
-				(error) => `${error.instanceLocation || '/'} ${error.error}`,
-			),
+			extensionValidation.errors.map((error) => `${error.instanceLocation || '/'} ${error.error}`),
 		)
 	}
 

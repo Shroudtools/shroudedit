@@ -7,10 +7,7 @@
 		:close-on-click-outside="false"
 		@hide="() => (modalOpen = false)"
 	/>
-	<DropArea
-		v-if="!modalOpen"
-		@change="handleDropArea"
-	/>
+	<DropArea v-if="!modalOpen" @change="handleDropArea" />
 </template>
 
 <script setup lang="ts">

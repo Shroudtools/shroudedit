@@ -11,13 +11,7 @@
 				:class="profileLink ? 'text-primary hover:underline' : ''"
 			>
 				<span class="relative flex shrink-0">
-					<Avatar
-						:src="user.avatarUrl"
-						:alt="avatarAlt"
-						size="1.5rem"
-						circle
-						no-shadow
-					/>
+					<Avatar :src="user.avatarUrl" :alt="avatarAlt" size="1.5rem" circle no-shadow />
 					<span
 						v-if="user.online"
 						class="absolute bottom-[1.5px] right-[-1.5px] size-[9px] rounded-full border-[1.5px] border-solid border-surface-2 bg-brand"

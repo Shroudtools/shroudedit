@@ -4,9 +4,9 @@ use bytes::Bytes;
 use thiserror::Error;
 use xredis::RedisPool;
 
-pub mod project;
 mod blueprint;
 mod blueprint_v8;
+pub mod project;
 pub mod sfpack;
 pub mod shroudforge;
 

@@ -29,11 +29,7 @@
 					<Button
 						v-for="version in group.versions"
 						:key="version"
-						:type="
-							holdingShift && version === anchorVersion
-								? 'colored'
-								: 'base'
-						"
+						:type="holdingShift && version === anchorVersion ? 'colored' : 'base'"
 						:color="holdingShift && version === anchorVersion ? 'purple' : undefined"
 						class="!py-1.5 focus:outline-none"
 						:class="[

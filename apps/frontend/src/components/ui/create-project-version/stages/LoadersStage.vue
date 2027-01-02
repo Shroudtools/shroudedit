@@ -53,14 +53,7 @@
 
 <script lang="ts" setup>
 import { getLoaderIcon, XIcon } from '@shroudedit/assets'
-import {
-	Button,
-	ButtonLink,
-	defineMessages,
-	FormattedTag,
-	TagItem,
-	useVIntl,
-} from '@shroudedit/ui'
+import { Button, ButtonLink, defineMessages, FormattedTag, TagItem, useVIntl } from '@shroudedit/ui'
 
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
@@ -100,9 +93,7 @@ const selectedLoaders = computed({
 	},
 })
 
-const showNoPackageCheck = computed(
-	() => unvalidatedPackageLoaders.value.length > 0,
-)
+const showNoPackageCheck = computed(() => unvalidatedPackageLoaders.value.length > 0)
 
 const availableLoaders = computed(() => {
 	if (projectType.value === 'modpack') {

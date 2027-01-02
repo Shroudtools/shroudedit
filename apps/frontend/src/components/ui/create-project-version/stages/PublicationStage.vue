@@ -45,187 +45,191 @@
 				</ul>
 			</Admonition>
 
-		<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
-			<div class="flex items-start gap-3">
-				<InfoIcon v-if="packageIdStatus !== 'matches'" class="mt-0.5 size-5 shrink-0 text-blue" />
-				<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
-				<div class="min-w-0 flex-1">
-					<h3 class="m-0 font-semibold text-contrast">
-						{{ formatMessage(messages.projectIdentity) }}
-					</h3>
-					<p class="mb-0 mt-1 text-sm text-secondary">
-						{{
-							packageIdStatus === 'mismatch'
-								? formatMessage(messages.identityNeedsUpdate, {
-										packageId: inferredVersionData?.mod_id ?? '—',
-										projectSlug: projectV2.slug,
-									})
-								: formatMessage(
-										packageIdStatus === 'matches'
-											? messages.identityMatches
-											: messages.identityUnavailable,
+			<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
+				<div class="flex items-start gap-3">
+					<InfoIcon v-if="packageIdStatus !== 'matches'" class="mt-0.5 size-5 shrink-0 text-blue" />
+					<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
+					<div class="min-w-0 flex-1">
+						<h3 class="m-0 font-semibold text-contrast">
+							{{ formatMessage(messages.projectIdentity) }}
+						</h3>
+						<p class="mb-0 mt-1 text-sm text-secondary">
+							{{
+								packageIdStatus === 'mismatch'
+									? formatMessage(messages.identityNeedsUpdate, {
+											packageId: inferredVersionData?.mod_id ?? '—',
+											projectSlug: projectV2.slug,
+										})
+									: formatMessage(
+											packageIdStatus === 'matches'
+												? messages.identityMatches
+												: messages.identityUnavailable,
+										)
+							}}
+						</p>
+					</div>
+				</div>
+
+				<div v-if="packageIdMismatch" class="mt-4 rounded-lg bg-surface-3 p-3">
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.primaryFile) }}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">
+								{{ primaryFile?.name }}
+							</div>
+						</div>
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.projectSlug) }}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">{{ projectV2.slug }}</div>
+						</div>
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{
+									formatMessage(
+										projectType === 'modpack' ? messages.modpackPackageId : messages.modPackageId,
 									)
+								}}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">
+								{{ inferredVersionData?.mod_id ?? '—' }}
+							</div>
+						</div>
+					</div>
+					<p class="mb-0 mt-3 text-sm text-secondary">
+						{{
+							formatMessage(
+								projectType === 'modpack'
+									? messages.modpackIdInstruction
+									: messages.modIdInstruction,
+								{ projectSlug: projectV2.slug },
+							)
 						}}
 					</p>
 				</div>
-			</div>
+			</section>
 
-			<div v-if="packageIdMismatch" class="mt-4 rounded-lg bg-surface-3 p-3">
-				<div class="grid gap-3 sm:grid-cols-2">
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.primaryFile) }}
+			<section v-if="packageDifferences.length" class="flex flex-col gap-3">
+				<div>
+					<h3 class="mb-1 font-semibold text-contrast">
+						{{ formatMessage(messages.metadataDifferences) }}
+					</h3>
+					<p class="m-0 text-sm text-secondary">
+						{{ formatMessage(messages.metadataDifferencesDescription) }}
+					</p>
+				</div>
+
+				<div
+					v-for="difference in packageDifferences"
+					:key="difference.key"
+					class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+				>
+					<h4 class="mb-3 mt-0 font-semibold text-contrast">
+						{{ formatMessage(difference.label) }}
+					</h4>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div class="min-w-0 rounded-lg bg-surface-3 p-3">
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.packageValue) }}
+							</div>
+							<div
+								class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+							>
+								{{ displayValue(difference.packageValue) }}
+							</div>
 						</div>
-						<div class="break-all font-mono text-sm text-contrast">
-							{{ primaryFile?.name }}
+						<div class="min-w-0 rounded-lg bg-surface-3 p-3">
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.catalogValue) }}
+							</div>
+							<div
+								class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+							>
+								{{ displayValue(difference.publicationValue) }}
+							</div>
 						</div>
 					</div>
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.projectSlug) }}
-						</div>
-						<div class="break-all font-mono text-sm text-contrast">{{ projectV2.slug }}</div>
-					</div>
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{
-								formatMessage(
-									projectType === 'modpack' ? messages.modpackPackageId : messages.modPackageId,
-								)
-							}}
-						</div>
-						<div class="break-all font-mono text-sm text-contrast">
-							{{ inferredVersionData?.mod_id ?? '—' }}
-						</div>
+					<p v-if="difference.key === 'version_number'" class="mb-0 mt-3 text-sm text-secondary">
+						{{
+							formatMessage(
+								projectType === 'modpack'
+									? messages.modpackVersionInstruction
+									: messages.modVersionInstruction,
+								{ publicationVersion: displayValue(difference.publicationValue) },
+							)
+						}}
+					</p>
+
+					<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+						<Button
+							:type="publicationDecisions[difference.key] === 'package' ? 'colored' : 'outlined'"
+							:color="publicationDecisions[difference.key] === 'package' ? 'brand' : undefined"
+							:aria-pressed="publicationDecisions[difference.key] === 'package'"
+							class="sm:min-w-48"
+							@click="usePackageValue(difference.key)"
+						>
+							<CheckIcon
+								v-if="publicationDecisions[difference.key] === 'package'"
+								aria-hidden="true"
+							/>
+							{{ formatMessage(messages.usePackageValue) }}
+						</Button>
+						<Button
+							:type="
+								publicationDecisions[difference.key] === 'publication' ? 'colored' : 'outlined'
+							"
+							:color="publicationDecisions[difference.key] === 'publication' ? 'brand' : undefined"
+							:aria-pressed="publicationDecisions[difference.key] === 'publication'"
+							class="sm:min-w-48"
+							@click="keepPublicationValue(difference.key)"
+						>
+							<CheckIcon
+								v-if="publicationDecisions[difference.key] === 'publication'"
+								aria-hidden="true"
+							/>
+							{{ formatMessage(messages.keepPublicationValue) }}
+						</Button>
 					</div>
 				</div>
-				<p class="mb-0 mt-3 text-sm text-secondary">
-					{{
-						formatMessage(
-							projectType === 'modpack' ? messages.modpackIdInstruction : messages.modIdInstruction,
-							{ projectSlug: projectV2.slug },
-						)
-					}}
-				</p>
-			</div>
-		</section>
-
-		<section v-if="packageDifferences.length" class="flex flex-col gap-3">
-			<div>
-				<h3 class="mb-1 font-semibold text-contrast">
-					{{ formatMessage(messages.metadataDifferences) }}
-				</h3>
-				<p class="m-0 text-sm text-secondary">
-					{{ formatMessage(messages.metadataDifferencesDescription) }}
-				</p>
-			</div>
+			</section>
 
 			<div
-				v-for="difference in packageDifferences"
-				:key="difference.key"
+				v-else-if="packageValidationStatus === 'passed' && !packageIdMismatch"
+				class="flex items-start gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+			>
+				<CheckCircleIcon class="mt-0.5 size-5 shrink-0 text-green" />
+				<p class="m-0 text-sm text-secondary">
+					{{ formatMessage(messages.noMetadataDifferences) }}
+				</p>
+			</div>
+
+			<section
+				v-if="inferredVersionData?.modpack_contents?.length"
 				class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
 			>
-				<h4 class="mb-3 mt-0 font-semibold text-contrast">
-					{{ formatMessage(difference.label) }}
-				</h4>
-				<div class="grid gap-3 sm:grid-cols-2">
-					<div class="min-w-0 rounded-lg bg-surface-3 p-3">
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.packageValue) }}
-						</div>
-						<div
-							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
-						>
-							{{ displayValue(difference.packageValue) }}
-						</div>
-					</div>
-					<div class="min-w-0 rounded-lg bg-surface-3 p-3">
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.catalogValue) }}
-						</div>
-						<div
-							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
-						>
-							{{ displayValue(difference.publicationValue) }}
-						</div>
-					</div>
-				</div>
-				<p v-if="difference.key === 'version_number'" class="mb-0 mt-3 text-sm text-secondary">
-					{{
-						formatMessage(
-							projectType === 'modpack'
-								? messages.modpackVersionInstruction
-								: messages.modVersionInstruction,
-							{ publicationVersion: displayValue(difference.publicationValue) },
-						)
-					}}
-				</p>
-
-				<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
-					<Button
-						:type="publicationDecisions[difference.key] === 'package' ? 'colored' : 'outlined'"
-						:color="publicationDecisions[difference.key] === 'package' ? 'brand' : undefined"
-						:aria-pressed="publicationDecisions[difference.key] === 'package'"
-						class="sm:min-w-48"
-						@click="usePackageValue(difference.key)"
+				<h3 class="m-0 font-semibold text-contrast">
+					{{ formatMessage(messages.modpackContents) }}
+				</h3>
+				<ul class="mb-0 mt-2 max-h-48 list-none overflow-auto p-0 text-sm text-secondary">
+					<li
+						v-for="item in inferredVersionData.modpack_contents"
+						:key="'path' in item ? item.path : item.id"
 					>
-						<CheckIcon
-							v-if="publicationDecisions[difference.key] === 'package'"
-							aria-hidden="true"
-						/>
-						{{ formatMessage(messages.usePackageValue) }}
-					</Button>
-					<Button
-						:type="publicationDecisions[difference.key] === 'publication' ? 'colored' : 'outlined'"
-						:color="publicationDecisions[difference.key] === 'publication' ? 'brand' : undefined"
-						:aria-pressed="publicationDecisions[difference.key] === 'publication'"
-						class="sm:min-w-48"
-						@click="keepPublicationValue(difference.key)"
-					>
-						<CheckIcon
-							v-if="publicationDecisions[difference.key] === 'publication'"
-							aria-hidden="true"
-						/>
-						{{ formatMessage(messages.keepPublicationValue) }}
-					</Button>
-				</div>
-			</div>
-		</section>
-
-		<div
-			v-else-if="packageValidationStatus === 'passed' && !packageIdMismatch"
-			class="flex items-start gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
-		>
-			<CheckCircleIcon class="mt-0.5 size-5 shrink-0 text-green" />
-			<p class="m-0 text-sm text-secondary">
-				{{ formatMessage(messages.noMetadataDifferences) }}
-			</p>
-		</div>
-
-		<section
-			v-if="inferredVersionData?.modpack_contents?.length"
-			class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
-		>
-			<h3 class="m-0 font-semibold text-contrast">
-				{{ formatMessage(messages.modpackContents) }}
-			</h3>
-			<ul class="mb-0 mt-2 max-h-48 list-none overflow-auto p-0 text-sm text-secondary">
-				<li
-					v-for="item in inferredVersionData.modpack_contents"
-					:key="'path' in item ? item.path : item.id"
-				>
-					{{ 'path' in item ? item.path : item.id }} ·
-					{{
-						'path' in item
-							? formatMessage(messages.bundledMod)
-							: 'url' in item
-								? formatMessage(messages.externalMod)
-								: formatMessage(messages.catalogMod)
-					}}
-					<span v-if="item.optional"> · {{ formatMessage(messages.optionalMod) }}</span>
-				</li>
-			</ul>
-		</section>
+						{{ 'path' in item ? item.path : item.id }} ·
+						{{
+							'path' in item
+								? formatMessage(messages.bundledMod)
+								: 'url' in item
+									? formatMessage(messages.externalMod)
+									: formatMessage(messages.catalogMod)
+						}}
+						<span v-if="item.optional"> · {{ formatMessage(messages.optionalMod) }}</span>
+					</li>
+				</ul>
+			</section>
 		</template>
 	</div>
 </template>
@@ -262,15 +266,13 @@ const { formatMessage } = useVIntl()
 
 const validatorSource = activePackageValidator
 const validatorFormats = computed(
-	() =>
-		validatorSource.value?.file_extensions.map((extension) => `.${extension}`).join(', ') ?? '',
+	() => validatorSource.value?.file_extensions.map((extension) => `.${extension}`).join(', ') ?? '',
 )
 const validatorSchemaLinks = computed(
 	() =>
 		validatorSource.value?.schemas.map((schema) => ({
 			source: schema.source,
-			title:
-				typeof schema.document.title === 'string' ? schema.document.title : schema.source,
+			title: typeof schema.document.title === 'string' ? schema.document.title : schema.source,
 		})) ?? [],
 )
 

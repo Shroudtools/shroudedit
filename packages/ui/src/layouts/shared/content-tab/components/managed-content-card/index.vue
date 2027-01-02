@@ -71,12 +71,7 @@ const title = computed(() =>
 		>
 			<div class="flex min-w-0 flex-1 items-center gap-4 pl-0.5">
 				<AutoLink v-if="data.kind === 'modpack'" :to="data.manager.link" class="shrink-0">
-					<Avatar
-						:src="data.manager.iconUrl"
-						:alt="data.manager.name"
-						size="4rem"
-						no-shadow
-					/>
+					<Avatar :src="data.manager.iconUrl" :alt="data.manager.name" size="4rem" no-shadow />
 				</AutoLink>
 				<div class="flex min-w-0 flex-1 flex-col gap-1.5">
 					<h2 class="m-0 text-2xl font-semibold leading-8 text-contrast">{{ title }}</h2>

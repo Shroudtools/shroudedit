@@ -1005,21 +1005,19 @@ pub async fn upload_file(
 			&& version_files.iter().all(|file| !file.primary));
 	if let Some(format_validator) =
 		crate::validate::package_validator_for_extension(&file_extension)
+		&& format_validator.project_type != "mod"
+		&& format_validator.project_type != project_type
 	{
-		if format_validator.project_type != "mod"
-			&& format_validator.project_type != project_type
-		{
-			let accepted_formats = format_validator
-				.file_extensions
-				.iter()
-				.map(|extension| format!("`.{extension}`"))
-				.collect::<Vec<_>>()
-				.join(", ");
-			return Err(CreateError::InvalidInput(format!(
-				"a package in {accepted_formats} can only be uploaded to a {} project",
-				format_validator.project_type
-			)));
-		}
+		let accepted_formats = format_validator
+			.file_extensions
+			.iter()
+			.map(|extension| format!("`.{extension}`"))
+			.collect::<Vec<_>>()
+			.join(", ");
+		return Err(CreateError::InvalidInput(format!(
+			"a package in {accepted_formats} can only be uploaded to a {} project",
+			format_validator.project_type
+		)));
 	}
 	if let Some(validator) = &package_validator {
 		let format_is_required =
@@ -1034,13 +1032,10 @@ pub async fn upload_file(
 				.map(|extension| format!("`.{extension}`"))
 				.collect::<Vec<_>>()
 				.join(", ");
-			return Err(CreateError::InvalidInput(
-				format!(
-					"the primary package file for a {} project must use one of these formats: {accepted_formats}",
-					validator.project_type
-				)
-				.into(),
-			));
+			return Err(CreateError::InvalidInput(format!(
+				"the primary package file for a {} project must use one of these formats: {accepted_formats}",
+				validator.project_type
+			)));
 		}
 	}
 
@@ -1093,19 +1088,15 @@ pub async fn upload_file(
 		if let Some(exact_file_count) = package_validator
 			.as_ref()
 			.and_then(|validator| validator.exact_file_count)
+			&& total_files_len != exact_file_count
 		{
-			if total_files_len != exact_file_count {
-				return Err(CreateError::InvalidInput(
-					format!(
-						"a {} version must contain exactly {exact_file_count} package file(s)",
-						package_validator
-							.as_ref()
-							.map(|validator| validator.project_type.as_str())
-							.unwrap_or(project_type)
-					)
-					.into(),
-				));
-			}
+			return Err(CreateError::InvalidInput(format!(
+				"a {} version must contain exactly {exact_file_count} package file(s)",
+				package_validator
+					.as_ref()
+					.map(|validator| validator.project_type.as_str())
+					.unwrap_or(project_type)
+			)));
 		}
 		if loaders.len() != 1 || loaders[0].0 != "sfpack" {
 			return Err(CreateError::InvalidInput(
@@ -1346,12 +1337,9 @@ pub async fn upload_file(
 							.join(", ")
 					})
 					.unwrap_or_default();
-				return Err(CreateError::InvalidInput(
-					format!(
-						"`shroudforge` mod packages must use {accepted_formats}"
-					)
-					.into(),
-				));
+				return Err(CreateError::InvalidInput(format!(
+					"`shroudforge` mod packages must use {accepted_formats}"
+				)));
 			}
 			crate::validate::shroudforge::validate_package(
 				data.clone(),
