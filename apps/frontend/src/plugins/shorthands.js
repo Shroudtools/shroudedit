@@ -2,6 +2,7 @@ import { getProjectTypeForUrlShorthand } from '~/helpers/projects.js'
 
 export default defineNuxtPlugin((nuxtApp) => {
 	const tagStore = useGeneratedState()
+	const cosmetics = useCosmetics()
 
 	nuxtApp.provide('formatNumber', formatNumber)
 	nuxtApp.provide('capitalizeString', capitalizeString)
@@ -9,9 +10,7 @@ export default defineNuxtPlugin((nuxtApp) => {
 	nuxtApp.provide('formatVersion', (versionsArray) => formatVersions(tagStore, versionsArray))
 	nuxtApp.provide('orElse', (first, otherwise) => first ?? otherwise)
 	nuxtApp.provide('external', () => {
-		const cosmeticsStore = useCosmetics().value
-
-		return cosmeticsStore.externalLinksNewTab ? '_blank' : ''
+		return cosmetics.value.externalLinksNewTab ? '_blank' : ''
 	})
 
 	/*

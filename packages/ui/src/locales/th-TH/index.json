@@ -201,5 +201,15 @@
   "settings.display.theme.oled": "OLED",
   "settings.display.theme.title": "ธีมสี",
   "settings.language.title": "ภาษา",
-  "tag.category.sparkworks": "Sparkworks"
+  "tag.category.bridge": "สะพาน",
+  "tag.category.castle": "ปราสาท",
+  "tag.category.decoration": "ของตกแต่ง",
+  "tag.category.dungeon": "คุกใต้ดิน",
+  "tag.category.garden": "สวน",
+  "tag.category.house": "บ้าน",
+  "tag.category.other": "อื่น ๆ",
+  "tag.category.sparkworks": "Sparkworks",
+  "tag.category.terrain": "ภูมิประเทศ",
+  "tag.category.tower": "หอคอย",
+  "tag.category.village": "หมู่บ้าน"
 }

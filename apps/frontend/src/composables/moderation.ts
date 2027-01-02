@@ -69,11 +69,15 @@ const useModerationOptions = () =>
 		}
 	})
 
-export const useModerationKeybinds = () =>
-	computed(() => new Keybinds(useModerationOptions().value.keybinds))
+export const useModerationKeybinds = () => {
+	const options = useModerationOptions()
+	return computed(() => new Keybinds(options.value.keybinds))
+}
 
-export const useModerationSettings = () =>
-	computed(() => new Settings(useModerationOptions().value.settings, saveModerationOptions))
+export const useModerationSettings = () => {
+	const options = useModerationOptions()
+	return computed(() => new Settings(options.value.settings, saveModerationOptions))
+}
 
 export const saveModerationOptions = () => {
 	const options = useModerationOptions()

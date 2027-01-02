@@ -1,9 +1,8 @@
 import type { Schema } from '@cfworker/json-schema'
-
 import type { Labrinth } from '@shroudedit/api-client'
 
-import type { InferredVersionInfo } from './infer'
 import { UnsupportedPackageValidatorError } from './errors'
+import type { InferredVersionInfo } from './infer'
 import { createSchemaValidator } from './schema-validator'
 
 interface Blueprint {
@@ -25,6 +24,8 @@ export async function inferSfbpMetadata(
 			const dimensions = blueprint.voxels?.dimensions ?? blueprint.extent?.map(Math.ceil)
 			if (!dimensions || dimensions.length !== 3 || !dimensions.every(Number.isFinite)) return {}
 			return {
+				loaders: ['shroudforge'],
+				package_fields: ['loaders'],
 				blueprint_format_version:
 					typeof blueprint.formatVersion === 'number' ? blueprint.formatVersion : undefined,
 				blueprint_width: dimensions[0],
@@ -72,6 +73,8 @@ export async function inferSfbpMetadata(
 	if (dimensions.some((value) => !Number.isFinite(value) || value < 1 || value > 65_536))
 		throw new Error('SFBP dimensions must be between 1 and 65536')
 	return {
+		loaders: ['shroudforge'],
+		package_fields: ['loaders'],
 		blueprint_format_version: blueprint.formatVersion,
 		blueprint_width: dimensions[0],
 		blueprint_height: dimensions[1],

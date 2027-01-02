@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE virustotal_file_scans SET analysis = jsonb_build_object('upload_url', $3::text)\n\t\t\t\tWHERE file_id = $1 AND event_id = $2 AND scanner = 'virustotal' AND status = 'queued'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b56d71b840897e8308e347793d058ead70a5f1430ac89f1e6b133a543a30415d"
+}

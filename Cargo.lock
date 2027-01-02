@@ -4040,6 +4040,7 @@ dependencies = [
  "dotenvy",
  "either",
  "eyre",
+ "flate2",
  "futures",
  "futures-util",
  "heck",

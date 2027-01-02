@@ -39,7 +39,16 @@ export const FILE_TEXT_EXTENSIONS = [
 
 export const FILE_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp'] as const
 
-export const FILE_ARCHIVE_EXTENSIONS = ['zip', 'jar', 'tar', 'gz', 'rar', '7z'] as const
+export const FILE_ARCHIVE_EXTENSIONS = [
+	'zip',
+	'jar',
+	'tar',
+	'gz',
+	'rar',
+	'7z',
+	'kiln',
+	'kilnpack',
+] as const
 
 // Type for extension strings
 export type CodeExtension = (typeof FILE_CODE_EXTENSIONS)[number]

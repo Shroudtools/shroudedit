@@ -1609,10 +1609,21 @@ export namespace Labrinth {
 				malware?: FileMalwareScan
 			}
 
+			export type MalwareScanner = 'clamav' | 'virustotal'
+
+			export interface FileMalwareCheck {
+				scanner: MalwareScanner
+				status: FileMalwareScan['status']
+				failed: boolean
+				requested: boolean
+				analysis_url: string | null
+			}
+
 			export interface FileMalwareScan {
 				status: 'pending' | 'passed' | 'manually_approved' | 'blocked'
 				analysis_url: string | null
 				failed: boolean
+				checks: FileMalwareCheck[]
 			}
 
 			export type ModpackContent =
@@ -1930,6 +1941,10 @@ export namespace Labrinth {
 			}
 
 			export interface PackageValidator {
+				name: string
+				schema_version: string | null
+				manifest_filename: string
+				check_scope: 'manifest' | 'identity' | 'archive' | 'blueprint'
 				id: string
 				project_type: string
 				file_extensions: string[]
@@ -2531,6 +2546,7 @@ export namespace Labrinth {
 			}
 
 			export type FileReport = {
+				scanner: Labrinth.Versions.v3.MalwareScanner
 				file_id: string
 				file_name: string
 				file_size: number
@@ -2560,6 +2576,7 @@ export namespace Labrinth {
 
 			export type ProjectReportResponse = {
 				project_report: ProjectReport | null
+				virustotal_enabled: boolean
 				needs_review: boolean
 				thread: Thread
 			}

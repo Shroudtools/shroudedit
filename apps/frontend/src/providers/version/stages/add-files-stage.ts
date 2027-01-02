@@ -46,7 +46,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			return {
 				...ctx.saveButtonConfig(),
 				label: 'Save files',
-				disabled: ctx.isSubmitting.value,
+				disabled: ctx.saveButtonConfig().disabled,
 			}
 
 		if (!hasFiles || ctx.handlingNewFiles.value) return null
@@ -87,7 +87,7 @@ export const fromDetailsStageConfig: StageConfigInput<ManageVersionContextValue>
 			? {
 					...ctx.saveButtonConfig(),
 					label: 'Save files',
-					disabled: !hasFiles || ctx.isSubmitting.value,
+					disabled: ctx.saveButtonConfig().disabled || !hasFiles,
 				}
 			: {
 					label: 'Add details',

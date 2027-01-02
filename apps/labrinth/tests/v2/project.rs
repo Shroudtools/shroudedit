@@ -159,8 +159,10 @@ async fn test_add_remove_project() {
 				..json_segment.clone()
 			};
 
-			let basic_mod_file = TestFile::BasicMod;
-			let basic_mod_different_file = TestFile::BasicModDifferent;
+			let basic_mod_file =
+				TestFile::BasicMod.with_mod_manifest("demo", "1.2.3");
+			let basic_mod_different_file = TestFile::BasicModDifferent
+				.with_mod_manifest("new_demo", "1.2.3");
 
 			// Basic file
 			let file_segment = MultipartSegment {

@@ -270,7 +270,7 @@ pub async fn project_version_create_scopes_v3() {
 			let req_gen = |pat: Option<String>| async move {
 				api.add_public_version(
 					project_id,
-					"1.2.3.4",
+					"1.2.4",
 					TestFile::BasicModDifferent,
 					None,
 					None,

@@ -24,8 +24,8 @@ use std::fmt::{Debug, Display};
 use std::hash::Hash;
 use xredis::RedisPool;
 
-pub const PROJECTS_NAMESPACE: &str = "projects:v5";
-pub const PROJECTS_SLUGS_NAMESPACE: &str = "projects_slugs:v5";
+pub const PROJECTS_NAMESPACE: &str = "projects:v7";
+pub const PROJECTS_SLUGS_NAMESPACE: &str = "projects_slugs:v7";
 const PROJECTS_DEPENDENCIES_NAMESPACE: &str = "projects_dependencies:v4";
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -938,6 +938,9 @@ impl DBProject {
                         let loader_fields = loader_fields.iter()
                             .filter(|x| loader_loader_field_ids.contains(&x.id))
                             .collect::<Vec<_>>();
+						let aggregate_version_fields = VersionField::from_query_json(
+							version_fields, &loader_fields, &loader_field_enum_values, true, &m.project_type,
+						);
 
                         let components_serial = m.components.0;
                         let project_types = vec![m.project_type.clone()];
@@ -997,7 +1000,7 @@ impl DBProject {
                                 gallery
                             },
                             urls,
-                            aggregate_version_fields: VersionField::from_query_json(version_fields, &loader_fields, &loader_field_enum_values, true),
+							aggregate_version_fields,
                             thread_id: DBThreadId(m.thread_id),
                             components,
                         };

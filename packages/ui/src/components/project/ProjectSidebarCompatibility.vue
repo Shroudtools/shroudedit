@@ -138,10 +138,10 @@ const props = defineProps<{
 
 const noModpackLoader = computed(
 	() =>
-		(props.projectV3?.project_types.includes('modpack') &&
-			props.projectV3?.modpack_loaders?.length === 1 &&
-			props.projectV3?.modpack_loaders?.[0] === 'enshrouded') ||
-		props.projectV3?.modpack_loaders?.length === 0,
+		props.projectV3?.project_types.includes('modpack') &&
+		((props.projectV3.modpack_loaders?.length === 1 &&
+			props.projectV3.modpack_loaders[0] === 'enshrouded') ||
+			props.projectV3.modpack_loaders?.length === 0),
 )
 
 const showEnvironments = computed(

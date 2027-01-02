@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { Button, Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
+import { Button, Heading, Img, Section, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="Security check update for {project.name}"
+		title="{virustotal.subject}"
 		:manual-links="[
 			{
 				link: 'https://shroudedit.com/project/{project.id}/versions',
@@ -35,7 +36,7 @@ import StyledEmail from '../shared/StyledEmail.vue'
 		<Text class="text-base">{virustotal.message}</Text>
 
 		<Section class="bg-bg-super mb-4 mt-4 rounded-lg border border-divider pb-4 pl-4 pr-4 pt-4">
-			<Text class="m-0 text-base">{virustotal.details}</Text>
+			<Text class="m-0 text-base" :style="{ whiteSpace: 'pre-line' }">{virustotal.details}</Text>
 		</Section>
 
 		<Button
@@ -46,11 +47,6 @@ import StyledEmail from '../shared/StyledEmail.vue'
 			{virustotal.action_label}
 		</Button>
 
-		<Text class="text-base">
-			Questions? Contact ShroudEdit Support at
-			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-				>support@shroudedit.com</VLink
-			>.
-		</Text>
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

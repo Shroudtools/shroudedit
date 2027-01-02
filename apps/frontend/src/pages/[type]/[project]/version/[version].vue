@@ -796,7 +796,7 @@ function decorateDownloadUrl(url: string) {
 }
 
 const messages = defineMessages({
-	malwareReports: { id: 'version.malware.reports', defaultMessage: 'VirusTotal reports' },
+	malwareReports: { id: 'version.malware.reports.security', defaultMessage: 'Security checks' },
 	noPrimaryFile: {
 		id: 'version.download.no-primary-file',
 		defaultMessage: 'Error: No primary file found',

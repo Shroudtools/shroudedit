@@ -641,6 +641,7 @@ fn format_category_or_loader(mut x: String) -> String {
 	match &*x {
 		"shroudforge" => "ShroudForge".to_string(),
 		"eml" => "EML".to_string(),
+		"kiln" => "Kiln".to_string(),
 		"shroudtopia" => "Shroudtopia".to_string(),
 		"sfpack" => "ShroudForge Pack".to_string(),
 		"game-mechanics" => "Game Mechanics".to_string(),

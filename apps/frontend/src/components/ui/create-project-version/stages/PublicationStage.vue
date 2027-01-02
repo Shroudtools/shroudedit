@@ -1,42 +1,33 @@
 <template>
 	<div class="flex w-full flex-col gap-5">
-		<div v-if="!hasPackageValidator" class="flex flex-col gap-5">
-			<p class="m-0 text-sm text-secondary">
-				{{ formatMessage(messages.noPackageCheck) }}
-			</p>
-			<Admonition v-if="packageValidationStatus === 'failed'" type="critical">
-				<ul class="m-0 list-disc space-y-1 pl-5">
-					<li v-for="(error, index) in packageValidationErrors" :key="index">
-						{{ error }}
-					</li>
-				</ul>
+		<div v-if="packageRulesStatus !== 'ready'" class="flex flex-col gap-3">
+			<Admonition v-if="packageRulesStatus === 'failed'" type="critical">
+				{{ formatMessage(messages.rulesUnavailable) }}
 			</Admonition>
+			<p v-else class="m-0 text-sm text-secondary">{{ formatMessage(messages.loadingRules) }}</p>
+			<Button :disabled="packageRulesStatus === 'loading'" @click="retryPackageCheck">
+				{{ formatMessage(messages.retryCheck) }}
+			</Button>
 		</div>
-		<template v-else>
-			<div>
-				<h2 class="mb-1 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.reviewTitle) }}
-				</h2>
-				<p class="m-0 text-sm text-secondary">
-					{{ formatMessage(messages.reviewDescription) }}
-				</p>
-				<p v-if="validatorSource" class="m-0 text-sm text-secondary">
-					<code>{{ validatorSource.id }}</code>
-					<span> · {{ validatorFormats }}</span>
-				</p>
-				<div v-if="validatorSchemaLinks.length" class="flex flex-wrap gap-3">
-					<a
-						v-for="schema in validatorSchemaLinks"
-						:key="schema.source"
-						:href="schema.source"
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-sm font-semibold text-brand hover:underline"
-					>
-						{{ schema.title }}
-					</a>
-				</div>
-			</div>
+		<PackageValidationSummary v-if="packageRulesStatus === 'ready'" show-status />
+		<Admonition v-if="!compatibilityReady" type="warning">
+			<p class="m-0">{{ formatMessage(messages.missingCompatibility) }}</p>
+			<Button type="quiet" @click="modal?.setStage('metadata')">{{
+				formatMessage(messages.reviewMetadata)
+			}}</Button>
+		</Admonition>
+		<Admonition v-if="!versionDetailsValid" type="warning">
+			<p class="m-0">{{ formatMessage(messages.missingDetails) }}</p>
+			<Button type="quiet" @click="modal?.setStage('add-details')">{{
+				formatMessage(messages.reviewDetails)
+			}}</Button>
+		</Admonition>
+		<Admonition v-if="!hasPackageValidator && packageValidationStatus === 'failed'" type="critical">
+			<ul class="m-0 list-disc space-y-1 pl-5">
+				<li v-for="(error, index) in packageValidationErrors" :key="index">{{ error }}</li>
+			</ul>
+		</Admonition>
+		<template v-if="hasPackageValidator">
 			<Admonition v-if="packageValidationStatus === 'failed'" type="critical">
 				<ul class="m-0 list-disc space-y-1 pl-5">
 					<li v-for="(error, index) in packageValidationErrors" :key="index">
@@ -44,188 +35,244 @@
 					</li>
 				</ul>
 			</Admonition>
-
-		<section class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
-			<div class="flex items-start gap-3">
-				<InfoIcon v-if="packageIdStatus !== 'matches'" class="mt-0.5 size-5 shrink-0 text-blue" />
-				<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
-				<div class="min-w-0 flex-1">
-					<h3 class="m-0 font-semibold text-contrast">
-						{{ formatMessage(messages.projectIdentity) }}
-					</h3>
-					<p class="mb-0 mt-1 text-sm text-secondary">
-						{{
-							packageIdStatus === 'mismatch'
-								? formatMessage(messages.identityNeedsUpdate, {
-										packageId: inferredVersionData?.mod_id ?? '—',
-										projectSlug: projectV2.slug,
-									})
-								: formatMessage(
-										packageIdStatus === 'matches'
-											? messages.identityMatches
-											: messages.identityUnavailable,
-									)
-						}}
-					</p>
-				</div>
+			<div class="flex flex-wrap gap-2">
+				<FileButton
+					:prompt="formatMessage(messages.replacePackageFile)"
+					:accept="
+						activePackageValidator?.file_extensions.map((extension) => `.${extension}`).join(',')
+					"
+					:max-size="95 * 1024 * 1024"
+					:disabled="correctionBusy"
+					:allow-drop="false"
+					@change="replacePackageFile"
+				/>
+				<Button
+					v-if="packageVersionMismatch"
+					:disabled="correctionBusy"
+					@click="modal?.setStage('add-details')"
+				>
+					{{ formatMessage(messages.reviewDetails) }}
+				</Button>
 			</div>
 
-			<div v-if="packageIdMismatch" class="mt-4 rounded-lg bg-surface-3 p-3">
-				<div class="grid gap-3 sm:grid-cols-2">
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.primaryFile) }}
-						</div>
-						<div class="break-all font-mono text-sm text-contrast">
-							{{ primaryFile?.name }}
-						</div>
-					</div>
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.projectSlug) }}
-						</div>
-						<div class="break-all font-mono text-sm text-contrast">{{ projectV2.slug }}</div>
-					</div>
-					<div>
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{
-								formatMessage(
-									projectType === 'modpack' ? messages.modpackPackageId : messages.modPackageId,
-								)
-							}}
-						</div>
-						<div class="break-all font-mono text-sm text-contrast">
-							{{ inferredVersionData?.mod_id ?? '—' }}
-						</div>
-					</div>
-				</div>
-				<p class="mb-0 mt-3 text-sm text-secondary">
-					{{
-						formatMessage(
-							projectType === 'modpack' ? messages.modpackIdInstruction : messages.modIdInstruction,
-							{ projectSlug: projectV2.slug },
-						)
-					}}
-				</p>
-			</div>
-		</section>
-
-		<section v-if="packageDifferences.length" class="flex flex-col gap-3">
-			<div>
-				<h3 class="mb-1 font-semibold text-contrast">
-					{{ formatMessage(messages.metadataDifferences) }}
-				</h3>
-				<p class="m-0 text-sm text-secondary">
-					{{ formatMessage(messages.metadataDifferencesDescription) }}
-				</p>
-			</div>
-
-			<div
-				v-for="difference in packageDifferences"
-				:key="difference.key"
+			<section
+				v-if="
+					activePackageValidator?.check_scope !== 'blueprint' &&
+					(inferredVersionData?.mod_id !== undefined ||
+						activePackageValidator?.project_type === 'mod')
+				"
 				class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
 			>
-				<h4 class="mb-3 mt-0 font-semibold text-contrast">
-					{{ formatMessage(difference.label) }}
-				</h4>
-				<div class="grid gap-3 sm:grid-cols-2">
-					<div class="min-w-0 rounded-lg bg-surface-3 p-3">
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.packageValue) }}
-						</div>
-						<div
-							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
-						>
-							{{ displayValue(difference.packageValue) }}
-						</div>
-					</div>
-					<div class="min-w-0 rounded-lg bg-surface-3 p-3">
-						<div class="mb-1 text-xs font-semibold text-secondary">
-							{{ formatMessage(messages.catalogValue) }}
-						</div>
-						<div
-							class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
-						>
-							{{ displayValue(difference.publicationValue) }}
-						</div>
+				<div class="flex items-start gap-3">
+					<InfoIcon v-if="packageIdStatus !== 'matches'" class="mt-0.5 size-5 shrink-0 text-blue" />
+					<CheckCircleIcon v-else class="mt-0.5 size-5 shrink-0 text-green" />
+					<div class="min-w-0 flex-1">
+						<h3 class="m-0 font-semibold text-contrast">
+							{{ formatMessage(messages.projectIdentity) }}
+						</h3>
+						<p class="mb-0 mt-1 text-sm text-secondary">
+							{{
+								packageIdStatus === 'mismatch'
+									? formatMessage(messages.identityNeedsUpdate, {
+											packageId: inferredVersionData?.mod_id ?? '—',
+											projectSlug,
+										})
+									: formatMessage(
+											packageIdStatus === 'matches'
+												? messages.identityMatches
+												: messages.identityUnavailable,
+										)
+							}}
+						</p>
 					</div>
 				</div>
-				<p v-if="difference.key === 'version_number'" class="mb-0 mt-3 text-sm text-secondary">
-					{{
-						formatMessage(
-							projectType === 'modpack'
-								? messages.modpackVersionInstruction
-								: messages.modVersionInstruction,
-							{ publicationVersion: displayValue(difference.publicationValue) },
-						)
-					}}
-				</p>
 
-				<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
-					<Button
-						:type="publicationDecisions[difference.key] === 'package' ? 'colored' : 'outlined'"
-						:color="publicationDecisions[difference.key] === 'package' ? 'brand' : undefined"
-						:aria-pressed="publicationDecisions[difference.key] === 'package'"
-						class="sm:min-w-48"
-						@click="usePackageValue(difference.key)"
-					>
-						<CheckIcon
-							v-if="publicationDecisions[difference.key] === 'package'"
-							aria-hidden="true"
-						/>
-						{{ formatMessage(messages.usePackageValue) }}
-					</Button>
-					<Button
-						:type="publicationDecisions[difference.key] === 'publication' ? 'colored' : 'outlined'"
-						:color="publicationDecisions[difference.key] === 'publication' ? 'brand' : undefined"
-						:aria-pressed="publicationDecisions[difference.key] === 'publication'"
-						class="sm:min-w-48"
-						@click="keepPublicationValue(difference.key)"
-					>
-						<CheckIcon
-							v-if="publicationDecisions[difference.key] === 'publication'"
-							aria-hidden="true"
-						/>
-						{{ formatMessage(messages.keepPublicationValue) }}
-					</Button>
+				<div v-if="packageIdMismatch" class="mt-4 rounded-lg bg-surface-3 p-3">
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.primaryFile) }}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">
+								{{ primaryFile?.name }}
+							</div>
+						</div>
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.projectSlug) }}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">{{ projectSlug }}</div>
+						</div>
+						<div>
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.packageId, { manifestFile: manifestFilename }) }}
+							</div>
+							<div class="break-all font-mono text-sm text-contrast">
+								{{ inferredVersionData?.mod_id ?? '—' }}
+							</div>
+						</div>
+					</div>
+					<p class="mb-0 mt-3 text-sm text-secondary">
+						{{
+							formatMessage(messages.packageIdInstruction, {
+								projectSlug,
+								manifestFile: manifestFilename,
+							})
+						}}
+					</p>
+					<template v-if="canEditProjectUrl">
+						<p class="mb-0 mt-3 text-sm text-secondary">
+							{{
+								formatMessage(messages.projectUrlInstruction, {
+									packageId: inferredVersionData?.mod_id ?? '—',
+								})
+							}}
+						</p>
+						<ButtonLink
+							type="quiet"
+							:to="`/${projectV2.project_type}/${projectV2.id}/settings`"
+							:disabled="correctionBusy"
+							target="_blank"
+							class="mt-2"
+						>
+							{{ formatMessage(messages.editProjectUrl) }}
+						</ButtonLink>
+					</template>
 				</div>
-			</div>
-		</section>
+			</section>
 
-		<div
-			v-else-if="packageValidationStatus === 'passed' && !packageIdMismatch"
-			class="flex items-start gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
-		>
-			<CheckCircleIcon class="mt-0.5 size-5 shrink-0 text-green" />
-			<p class="m-0 text-sm text-secondary">
-				{{ formatMessage(messages.noMetadataDifferences) }}
-			</p>
-		</div>
+			<section v-if="packageDifferences.length" class="flex flex-col gap-3">
+				<div>
+					<h3 class="mb-1 font-semibold text-contrast">
+						{{ formatMessage(messages.metadataDifferences) }}
+					</h3>
+					<p class="m-0 text-sm text-secondary">
+						{{ formatMessage(messages.metadataDifferencesDescription) }}
+					</p>
+				</div>
 
-		<section
-			v-if="inferredVersionData?.modpack_contents?.length"
-			class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
-		>
-			<h3 class="m-0 font-semibold text-contrast">
-				{{ formatMessage(messages.modpackContents) }}
-			</h3>
-			<ul class="mb-0 mt-2 max-h-48 list-none overflow-auto p-0 text-sm text-secondary">
-				<li
-					v-for="item in inferredVersionData.modpack_contents"
-					:key="'path' in item ? item.path : item.id"
+				<div
+					v-for="difference in packageDifferences"
+					:key="difference.key"
+					class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
 				>
-					{{ 'path' in item ? item.path : item.id }} ·
-					{{
-						'path' in item
-							? formatMessage(messages.bundledMod)
-							: 'url' in item
-								? formatMessage(messages.externalMod)
-								: formatMessage(messages.catalogMod)
-					}}
-					<span v-if="item.optional"> · {{ formatMessage(messages.optionalMod) }}</span>
-				</li>
-			</ul>
-		</section>
+					<h4 class="mb-3 mt-0 font-semibold text-contrast">
+						{{ formatMessage(difference.label) }}
+					</h4>
+					<div class="grid gap-3 sm:grid-cols-2">
+						<div class="min-w-0 rounded-lg bg-surface-3 p-3">
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.packageValue) }}
+							</div>
+							<div
+								class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+							>
+								{{ displayValue(difference.packageValue) }}
+							</div>
+						</div>
+						<div class="min-w-0 rounded-lg bg-surface-3 p-3">
+							<div class="mb-1 text-xs font-semibold text-secondary">
+								{{ formatMessage(messages.catalogValue) }}
+							</div>
+							<div
+								class="max-h-36 overflow-auto whitespace-pre-wrap break-words text-sm text-primary"
+							>
+								{{ displayValue(difference.publicationValue) }}
+							</div>
+						</div>
+					</div>
+					<p
+						v-if="difference.key === 'version_number' && packageVersionMismatch"
+						class="mb-0 mt-3 text-sm text-secondary"
+					>
+						{{
+							formatMessage(messages.packageVersionInstruction, {
+								publicationVersion: displayValue(difference.publicationValue),
+								manifestFile: manifestFilename,
+							})
+						}}
+					</p>
+					<Admonition
+						v-if="
+							publicationDecisions[difference.key] === 'publication' &&
+							((difference.key === 'version_number' && packageVersionMismatch) ||
+								(difference.key === 'game_versions' && projectType === 'modpack'))
+						"
+						type="warning"
+						class="mt-3"
+					>
+						{{ formatMessage(messages.packageCorrectionRequired) }}
+					</Admonition>
+
+					<div class="mt-3 flex flex-col gap-2 sm:flex-row sm:justify-end">
+						<Button
+							:type="publicationDecisions[difference.key] === 'package' ? 'colored' : 'outlined'"
+							:color="publicationDecisions[difference.key] === 'package' ? 'brand' : undefined"
+							:aria-pressed="publicationDecisions[difference.key] === 'package'"
+							:disabled="correctionBusy"
+							class="sm:min-w-48"
+							@click="usePackageValue(difference.key)"
+						>
+							<CheckIcon
+								v-if="publicationDecisions[difference.key] === 'package'"
+								aria-hidden="true"
+							/>
+							{{ formatMessage(messages.usePackageValue) }}
+						</Button>
+						<Button
+							:type="
+								publicationDecisions[difference.key] === 'publication' ? 'colored' : 'outlined'
+							"
+							:color="publicationDecisions[difference.key] === 'publication' ? 'brand' : undefined"
+							:aria-pressed="publicationDecisions[difference.key] === 'publication'"
+							:disabled="correctionBusy"
+							class="sm:min-w-48"
+							@click="keepPublicationValue(difference.key)"
+						>
+							<CheckIcon
+								v-if="publicationDecisions[difference.key] === 'publication'"
+								aria-hidden="true"
+							/>
+							{{ formatMessage(messages.keepPublicationValue) }}
+						</Button>
+					</div>
+				</div>
+			</section>
+
+			<div
+				v-else-if="packageValidationStatus === 'passed' && !packageIdMismatch"
+				class="flex items-start gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+			>
+				<CheckCircleIcon class="mt-0.5 size-5 shrink-0 text-green" />
+				<p class="m-0 text-sm text-secondary">
+					{{ formatMessage(messages.noMetadataDifferences) }}
+				</p>
+			</div>
+
+			<section
+				v-if="inferredVersionData?.modpack_contents?.length"
+				class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
+			>
+				<h3 class="m-0 font-semibold text-contrast">
+					{{ formatMessage(messages.modpackContents) }}
+				</h3>
+				<ul class="mb-0 mt-2 max-h-48 list-none overflow-auto p-0 text-sm text-secondary">
+					<li
+						v-for="item in inferredVersionData.modpack_contents"
+						:key="'path' in item ? item.path : item.id"
+					>
+						{{ 'path' in item ? item.path : item.id }} ·
+						{{
+							'path' in item
+								? formatMessage(messages.bundledMod)
+								: 'url' in item
+									? formatMessage(messages.externalMod)
+									: formatMessage(messages.catalogMod)
+						}}
+						<span v-if="item.optional"> · {{ formatMessage(messages.optionalMod) }}</span>
+					</li>
+				</ul>
+			</section>
 		</template>
 	</div>
 </template>
@@ -235,46 +282,151 @@ import { CheckCircleIcon, CheckIcon, InfoIcon } from '@shroudedit/assets'
 import {
 	Admonition,
 	Button,
+	ButtonLink,
 	defineMessages,
+	FileButton,
 	injectProjectPageContext,
 	useVIntl,
 } from '@shroudedit/ui'
+import { isAdmin, TeamMemberPermission } from '@shroudedit/utils'
 
+import { isProjectSlugLocked } from '~/helpers/projects.js'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
+
+import PackageValidationSummary from '../components/PackageValidationSummary.vue'
 
 const {
 	inferredVersionData,
 	packageIdMismatch,
 	packageIdStatus,
+	packageVersionMismatch,
 	packageDifferences,
 	publicationDecisions,
 	packageValidationStatus,
 	packageValidationErrors,
-	hasPackageValidator,
+	packageRulesStatus,
+	manifestFilename,
 	activePackageValidator,
-	primaryFile,
+	hasPackageValidator,
+	loadPackageValidators,
+	preparePackageMetadata,
+	checkPackage,
+	isPreparingPackage,
+	isSubmitting,
+	isUploading,
+	isUpdatingProjectName,
 	projectType,
+	editingVersion,
+	compatibilityReady,
+	versionDetailsValid,
+	modal,
+	primaryFile,
 	usePackageValue,
 	keepPublicationValue,
+	replacePrimaryFile,
 } = injectManageVersionContext()
-const { projectV2 } = injectProjectPageContext()
+const { projectV2, projectV3, currentMember } = injectProjectPageContext()
 const { formatMessage } = useVIntl()
+const projectSlug = computed(() => projectV3.value?.slug ?? projectV2.value.slug)
+const correctionBusy = computed(
+	() =>
+		isPreparingPackage.value ||
+		isSubmitting.value ||
+		isUploading.value ||
+		isUpdatingProjectName.value,
+)
+const canEditProjectUrl = computed(
+	() =>
+		!isProjectSlugLocked(projectV2.value) &&
+		Boolean(
+			isAdmin(currentMember.value?.user) ||
+			(currentMember.value?.permissions ?? 0) & TeamMemberPermission.EDIT_DETAILS,
+		),
+)
 
-const validatorSource = activePackageValidator
-const validatorFormats = computed(
-	() =>
-		validatorSource.value?.file_extensions.map((extension) => `.${extension}`).join(', ') ?? '',
+watch(
+	[packageValidationStatus, packageRulesStatus, isPreparingPackage],
+	([status, rules, busy]) => {
+		if (status === 'idle' && rules === 'ready' && !busy && !editingVersion.value)
+			void checkPackage()
+	},
+	{ immediate: true },
 )
-const validatorSchemaLinks = computed(
-	() =>
-		validatorSource.value?.schemas.map((schema) => ({
-			source: schema.source,
-			title:
-				typeof schema.document.title === 'string' ? schema.document.title : schema.source,
-		})) ?? [],
-)
+
+async function retryPackageCheck() {
+	await loadPackageValidators()
+	if (packageRulesStatus.value !== 'ready') return
+	await preparePackageMetadata()
+	await checkPackage()
+}
+
+async function replacePackageFile(files: File[]) {
+	if (correctionBusy.value || !files[0]) return
+	await replacePrimaryFile(files[0])
+	await checkPackage()
+}
 
 const messages = defineMessages({
+	replacePackageFile: {
+		id: 'create-project-version.file-row.replace-primary-file',
+		defaultMessage: 'Replace primary file',
+	},
+	editProjectUrl: {
+		id: 'create-project-version.publication.edit-project-url',
+		defaultMessage: 'Edit project URL',
+	},
+	projectUrlInstruction: {
+		id: 'create-project-version.publication.project-url-instruction',
+		defaultMessage:
+			'Alternatively, change the project URL to “{packageId}” in project settings. After saving, reload the project page and upload the package again.',
+	},
+	packageCorrectionRequired: {
+		id: 'create-project-version.publication.package-correction-required',
+		defaultMessage:
+			'This package value must match the publication value. Update and replace the package file, or use the package value before publishing.',
+	},
+	missingCompatibility: {
+		id: 'create-project-version.publication.missing-compatibility',
+		defaultMessage: 'Choose the required loaders, game versions and environment before publishing.',
+	},
+	missingDetails: {
+		id: 'create-project-version.publication.missing-details',
+		defaultMessage: 'Complete the required version details before publishing.',
+	},
+	reviewMetadata: {
+		id: 'create-project-version.publication.review-metadata',
+		defaultMessage: 'Review metadata',
+	},
+	reviewDetails: {
+		id: 'create-project-version.publication.review-details',
+		defaultMessage: 'Review version details',
+	},
+	rulesUnavailable: {
+		id: 'create-project-version.publication.rules-unavailable',
+		defaultMessage: 'The package validation rules could not be loaded. Please try again.',
+	},
+	loadingRules: {
+		id: 'create-project-version.publication.loading-rules',
+		defaultMessage: 'Loading package validation rules…',
+	},
+	retryCheck: {
+		id: 'create-project-version.publication.retry-check',
+		defaultMessage: 'Retry package check',
+	},
+	schemasPassed: {
+		id: 'create-project-version.publication.schemas-passed',
+		defaultMessage: 'The package was successfully checked against the following schemas.',
+	},
+	identityChecked: {
+		id: 'create-project-version.publication.identity-checked',
+		defaultMessage:
+			'The mod.json was read. Only its ID is checked against the project slug. Other fields are suggestions.',
+	},
+	identitySkipped: {
+		id: 'create-project-version.publication.identity-skipped',
+		defaultMessage:
+			'No mod.json was found. No manifest ID check is required for this Shroudtopia package.',
+	},
 	reviewTitle: {
 		id: 'create-project-version.publication.review-title',
 		defaultMessage: 'Review package and publication values',
@@ -306,15 +458,10 @@ const messages = defineMessages({
 		defaultMessage:
 			'The package ID could not be compared with the project slug. You can still continue.',
 	},
-	modVersionInstruction: {
-		id: 'create-project-version.publication.mod-version-instruction',
+	packageVersionInstruction: {
+		id: 'create-project-version.publication.package-version-instruction',
 		defaultMessage:
-			'To keep publication version “{publicationVersion}”, set mod.json.version to the same value, create a new ZIP, then select it in the Files step.',
-	},
-	modpackVersionInstruction: {
-		id: 'create-project-version.publication.modpack-version-instruction',
-		defaultMessage:
-			'To keep publication version “{publicationVersion}”, set modpack.json.version to the same value, create a new archive, then select it in the Files step.',
+			'To keep publication version “{publicationVersion}”, set {manifestFile}.version to the same value, create a new archive, then select it in the Files step.',
 	},
 	projectSlug: {
 		id: 'create-project-version.publication.project-slug',
@@ -324,23 +471,14 @@ const messages = defineMessages({
 		id: 'create-project-version.publication.primary-file',
 		defaultMessage: 'Primary package file',
 	},
-	modPackageId: {
-		id: 'create-project-version.publication.mod-package-id',
-		defaultMessage: 'Package ID · mod.json.id',
+	packageId: {
+		id: 'create-project-version.publication.package-manifest-id',
+		defaultMessage: 'Package ID · {manifestFile}.id',
 	},
-	modpackPackageId: {
-		id: 'create-project-version.publication.modpack-package-id',
-		defaultMessage: 'Package ID · modpack.json.id',
-	},
-	modIdInstruction: {
-		id: 'create-project-version.publication.mod-id-instruction',
+	packageIdInstruction: {
+		id: 'create-project-version.publication.package-id-instruction',
 		defaultMessage:
-			'Set mod.json.id to “{projectSlug}” in mod.json, create a new ZIP, then select it in the Files step. The archive is not modified automatically.',
-	},
-	modpackIdInstruction: {
-		id: 'create-project-version.publication.modpack-id-instruction',
-		defaultMessage:
-			'Set modpack.json.id to “{projectSlug}” in modpack.json, create a new archive, then select it in the Files step. The archive is not modified automatically.',
+			'Set {manifestFile}.id to “{projectSlug}”, create a new archive, then select it in the Files step. The archive is not modified automatically.',
 	},
 	metadataDifferences: {
 		id: 'create-project-version.publication.metadata-differences',

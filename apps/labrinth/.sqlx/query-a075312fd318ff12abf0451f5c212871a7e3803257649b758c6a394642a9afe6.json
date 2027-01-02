@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COUNT(*) FROM virustotal_file_scans\n\t\t\tWHERE status = 'submitted' AND scanner = 'virustotal'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "count",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a075312fd318ff12abf0451f5c212871a7e3803257649b758c6a394642a9afe6"
+}

@@ -1,17 +1,17 @@
 <script setup lang="ts">
-import { Button, Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
+import { Button, Heading, Img, Section, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="Your project, {project.name}, status has been updated"
+		title="An update on {project.name}"
 		:manual-links="[
-			{ link: 'https://shroudedit.com/legal/rules', label: 'Community Guidelines' },
 			{
 				link: 'https://shroudedit.com/project/{project.id}/moderation',
-				label: 'Your project\'s moderation thread',
+				label: 'Open moderation thread',
 			},
 		]"
 	>
@@ -24,39 +24,29 @@ import StyledEmail from '../shared/StyledEmail.vue'
 				class="block h-auto rounded-lg"
 			/>
 		</Section>
-		<Heading as="h1" class="mb-2 text-2xl font-bold"
-			>Your project, {project.name}, status has been updated</Heading
-		>
+
+		<Heading as="h1" class="mb-2 text-2xl font-bold">An update on {project.name}</Heading>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
-		<Text class="text-base">
-			Your project's status has been changed from <b>{project.oldstatus}</b> to
-			<b>{project.newstatus}</b> by the moderation team. Please review any messages left in the
-			<VLink
-				href="https://shroudedit.com/project/{project.id}/moderation"
-				class="text-mail-brand underline"
-				>moderation thread</VLink
-			>
-			which might be relevant to why the status was changed.
-		</Text>
+		<Text class="text-base"
+			>The status of {project.name} has changed from <b>{project.oldstatus}</b> to
+			<b>{project.newstatus}</b>.</Text
+		>
+
+		<Text class="text-base"
+			>Check your moderation thread for any notes from our team. If something doesn’t look right or
+			you have a question, reply there so we can work through it together.</Text
+		>
 
 		<Button
-			href="https://shroudedit.com/project/{project.id}"
+			href="https://shroudedit.com/project/{project.id}/moderation"
 			target="_blank"
 			class="text-accentContrast bg-mail-brand inline-block rounded-[12px] pb-3 pl-4 pr-4 pt-3 text-[14px] font-bold"
 		>
-			View project
+			Open moderation thread
 		</Button>
 
-		<Text class="text-base">
-			If you believe this status was applied in error, you can reply in the moderation thread or
-			contact support at
-			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-				>support@shroudedit.com</VLink
-			>.
-		</Text>
-
-		<Text class="text-base">Thank you for publishing on ShroudEdit!</Text>
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

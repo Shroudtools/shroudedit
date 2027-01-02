@@ -45,7 +45,6 @@ import _DiscordIcon from './external/discord.svg?component'
 import _FacebookIcon from './external/facebook.svg?component'
 import _FlathubIcon from './external/flathub.svg?component'
 import _GithubIcon from './external/github.svg?component'
-import _IntercomBubbleIcon from './external/illustrations/intercom_bubble_icon.png?url'
 import _EnshroudedServerIcon from './branding/question-mark.svg?url'
 import _InstagramIcon from './external/instagram.svg?component'
 import _KoFiIcon from './external/kofi.svg?component'
@@ -87,7 +86,14 @@ import _NoSearchResultIllustration from './illustrations/no-search-result.svg?co
 import _NoTasksIllustration from './illustrations/no-tasks.svg?component'
 
 const CATEGORY_ICON_ALIASES: Record<string, string> = {
+	decoration: 'sparkles',
+	dungeon: 'skull',
+	garden: 'flower-2',
 	home: 'house',
+	other: 'shapes',
+	terrain: 'mountain',
+	tower: 'chess-rook',
+	village: 'houses',
 }
 
 export const ShroudEditIcon = _ShroudEditIcon
@@ -146,7 +152,6 @@ export const VenmoIcon = _VenmoIcon
 export const PolygonIcon = _PolygonIcon
 export const USDCColorIcon = _USDCColorIcon
 export const VisaIcon = _VisaIcon
-export const IntercomBubbleIcon = _IntercomBubbleIcon
 export const EnshroudedServerIcon = _EnshroudedServerIcon
 export const LinuxIcon = _LinuxIcon
 

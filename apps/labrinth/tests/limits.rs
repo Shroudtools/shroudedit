@@ -219,7 +219,7 @@ pub async fn max_versions_per_project() {
 			let allowed = api
 				.add_public_version(
 					project_id,
-					"project-limit-allowed",
+					"1.0.0-project-limit-allowed",
 					TestFile::build_random_mod_zip(),
 					None,
 					None,
@@ -231,7 +231,7 @@ pub async fn max_versions_per_project() {
 			let blocked = api
 				.add_public_version(
 					project_id,
-					"project-limit-blocked",
+					"1.0.0-project-limit-blocked",
 					TestFile::build_random_mod_zip(),
 					None,
 					None,
@@ -277,7 +277,7 @@ pub async fn max_versions_uploaded_per_day() {
 			let allowed = api
 				.add_public_version(
 					project_id,
-					"daily-limit-allowed",
+					"1.0.0-daily-limit-allowed",
 					TestFile::build_random_mod_zip(),
 					None,
 					None,
@@ -289,7 +289,7 @@ pub async fn max_versions_uploaded_per_day() {
 			let blocked = api
 				.add_public_version(
 					project_id,
-					"daily-limit-blocked",
+					"1.0.0-daily-limit-blocked",
 					TestFile::build_random_mod_zip(),
 					None,
 					None,
@@ -337,7 +337,7 @@ pub async fn max_versions_uploaded_per_day() {
 			let next_day_upload = api
 				.add_public_version(
 					project_id,
-					"daily-limit-next-day",
+					"1.0.0-daily-limit-next-day",
 					TestFile::build_random_mod_zip(),
 					None,
 					None,

@@ -1,44 +1,43 @@
 <script setup lang="ts">
-import { Heading, Link as VLink, Text } from '@vue-email/components'
+import { Button, Heading, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="Report of '{report.title}' has been updated"
+		title="There’s an update on your report"
 		:manual-links="[
-			{ link: 'https://shroudedit.com/legal/rules', label: 'Community Guidelines' },
-			{
-				link: 'https://shroudedit.com/dashboard/report/{report.id}',
-				label: 'View report in dashboard',
-			},
+			{ link: 'https://shroudedit.com/dashboard/report/{report.id}', label: 'Read the update' },
 		]"
 	>
-		<Heading as="h1" class="mb-2 text-2xl font-bold"
-			>Report of '{report.title}' has been updated</Heading
-		>
+		<Heading as="h1" class="mb-2 text-2xl font-bold">There’s an update on your report</Heading>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
 		<Text class="text-base"
-			>Your report of {report.title} from {report.date} has been updated by our moderation
-			team.</Text
+			>Our moderation team has updated your report about {report.title}, submitted on
+			{report.date}.</Text
 		>
-
-		<Text class="text-base">
-			You can
-			<VLink
-				href="https://shroudedit.com/dashboard/report/{report.id}"
-				class="text-mail-brand underline"
-				>view the full report thread</VLink
-			>
-			to see the update. If you have more information to add, please reply in the report thread for
-			our moderators to review.
-		</Text>
 
 		<Text class="text-base"
-			>Thank you for helping keep ShroudEdit safe and welcoming for everyone.</Text
+			>Open your report thread to see what’s new. If you have anything else to add, you can reply
+			there too.</Text
 		>
+
+		<Text class="text-base"
+			>Thanks for taking the time to help keep the Enshrouded community welcoming.</Text
+		>
+
+		<Button
+			href="https://shroudedit.com/dashboard/report/{report.id}"
+			target="_blank"
+			class="text-accentContrast bg-mail-brand inline-block rounded-[12px] pb-3 pl-4 pr-4 pt-3 text-[14px] font-bold"
+		>
+			Read the update
+		</Button>
+
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

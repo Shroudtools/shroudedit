@@ -5,17 +5,23 @@ use xredis::RedisPool;
 use crate::{
 	auth::check_is_moderator_from_headers,
 	database::{PgPool, models::DBFileId},
-	models::{ids::FileId, pats::Scopes},
+	models::{ids::FileId, pats::Scopes, projects::MalwareScanner},
 	queue::virustotal_scan,
 	routes::ApiError,
 	util::kafka::KafkaClientState,
 };
 
+#[derive(serde::Deserialize)]
+pub struct RunScanOptions {
+	#[serde(default)]
+	pub scanner: MalwareScanner,
+}
+
 pub fn config(cfg: &mut web::ServiceConfig) {
 	cfg.service(run_file_scan);
 }
 
-/// Queue a fresh VirusTotal scan for one file.
+/// Queue a fresh file scan with the selected scanner.
 #[utoipa::path(
 	context_path = "/virustotal",
 	tag = "virustotal",
@@ -30,6 +36,7 @@ pub async fn run_file_scan(
 	session_queue: web::Data<crate::queue::session::AuthQueue>,
 	kafka_client: web::Data<KafkaClientState>,
 	path: web::Path<(FileId,)>,
+	options: web::Query<RunScanOptions>,
 ) -> Result<(), ApiError> {
 	check_is_moderator_from_headers(
 		&req,
@@ -43,6 +50,14 @@ pub async fn run_file_scan(
 		ApiError::Auth(eyre!("authenticating API request: {error}"))
 	})?;
 
+	if options.scanner == MalwareScanner::Virustotal
+		&& (!crate::env::ENV.VIRUSTOTAL_ENABLED
+			|| crate::env::ENV.VIRUSTOTAL_API_KEY.is_empty())
+	{
+		return Err(ApiError::Request(eyre!(
+			"optional VirusTotal scanning is not configured"
+		)));
+	}
 	let file_id = DBFileId::from(path.into_inner().0);
 	let file_exists = sqlx::query_scalar!(
 		"SELECT EXISTS(SELECT 1 FROM files WHERE id = $1) AS \"exists!\"",
@@ -64,10 +79,11 @@ pub async fn run_file_scan(
 		&mut transaction,
 		&kafka_client,
 		file_id,
+		options.scanner,
 	)
 	.await
 	.map_err(|error| {
-		ApiError::Internal(eyre!("queueing VirusTotal scan: {error}"))
+		ApiError::Internal(eyre!("queueing file scan: {error}"))
 	})?;
 	transaction.commit().await.map_err(|error| {
 		ApiError::Internal(eyre!(

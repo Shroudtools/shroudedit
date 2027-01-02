@@ -1,208 +1,272 @@
 <template>
-	<div class="markdown-body">
-		<h1>Content Rules</h1>
-		<p><em>Last updated: November 27, 2026</em></p>
+	<div class="content-rules">
+		<header class="rules-header">
+			<p class="rules-eyebrow">{{ formatMessage(messages.pageTitle) }}</p>
+			<h1>{{ formatMessage(messages.headline) }}</h1>
+			<p class="rules-intro">{{ formatMessage(messages.introduction) }}</p>
+			<p class="rules-updated">
+				<time datetime="2027-01-02">{{ formatMessage(messages.updated) }}</time>
+			</p>
+		</header>
 
-		<p>
-			These Content Rules form part of the
-			<nuxt-link to="/legal/terms">Terms of Use</nuxt-link> and apply to all projects, files,
-			<span translate="no">Blueprints</span>, modpacks, server listings, images, descriptions,
-			comments and other material shared through the Service, including contributions to the
-			ShroudForge Wiki (<strong>“Content”</strong>).
-		</p>
-		<p>
-			The project requirements in section 4 apply to ShroudEdit project listings. The other rules
-			apply to Content across the Service.
-		</p>
-		<p>
-			Use the report button where available, or email
-			<a href="mailto:support@shroudedit.com">support@shroudedit.com</a> if there is no report
-			button. Copyright reports are handled under our
-			<nuxt-link to="/legal/copyright">Copyright Policy</nuxt-link>. Include the content URL in your
-			report.
-		</p>
-
-		<h2 id="illegal-harmful-content">1. Illegal and harmful content</h2>
-		<p>Content must comply with applicable law and must not:</p>
-		<ol>
-			<li>promote, facilitate or contain unlawful activity or unlawful material;</li>
-			<li>
-				infringe copyright, trademarks, privacy, personality rights, trade secrets or other rights;
+		<ul class="rules-legend" :aria-label="formatMessage(messages.legend)">
+			<li v-for="status in legend" :key="status" :class="statuses[status].color">
+				<component :is="statuses[status].icon" aria-hidden="true" />
+				<span>{{ formatMessage(statuses[status].label) }}</span>
 			</li>
-			<li>
-				contain credible threats, targeted harassment, doxxing, incitement to violence or hateful
-				content directed at protected groups;
-			</li>
-			<li>
-				contain sexual exploitation, sexualised content involving minors or grooming behaviour;
-			</li>
-			<li>impersonate another person or falsely claim approval, authorship or affiliation;</li>
-			<li>publish personal or confidential information without a lawful basis;</li>
-			<li>deceive users about the nature, origin, safety or behaviour of a file or service.</li>
-		</ol>
-
-		<h2 id="technical-safety">2. Technical safety</h2>
-		<p>Content must not:</p>
-		<ol>
-			<li>
-				contain malware, ransomware, credential theft, destructive payloads, cryptominers or code
-				designed to compromise a device, account, server or network;
-			</li>
-			<li>
-				collect, transmit or expose personal data, files, identifiers or telemetry without clear
-				prior disclosure and a lawful basis;
-			</li>
-			<li>download or execute undisclosed remote code or dependencies;</li>
-			<li>
-				circumvent Service security or moderation controls, or manipulate ShroudEdit download
-				accounting;
-			</li>
-			<li>interfere with Enshrouded servers or other users without their informed permission.</li>
-		</ol>
-		<p>
-			Network access, telemetry, external executables and elevated permissions must be explained
-			prominently on the project page. Disclosures must be accurate for every published version.
-		</p>
-
-		<h2 id="project-description">3. Clear and honest project listings</h2>
-		<p>
-			A project listing must clearly explain what the project does, how it is installed or used,
-			what game and loader versions it supports and any important limitations or risks. Titles,
-			summaries, categories, dependencies, licences and environment tags must be accurate and must
-			not be used to manipulate search or impersonate another project.
-		</p>
-		<ul>
-			<li>Images and videos must represent the actual project.</li>
-			<li>External links must be relevant, safe and publicly accessible where required.</li>
-			<li>Required dependencies must be declared for the affected versions.</li>
-			<li>Material differences in purpose should be published as a separate project.</li>
-			<li>Descriptions must remain readable without relying exclusively on images.</li>
 		</ul>
 
-		<h2 id="content-types">4. Content-type requirements</h2>
-		<h3>4.1. Mods</h3>
-		<p>
-			Mods must identify their supported Enshrouded versions and loader, including Shroudtopia,
-			ShroudForge or EML where applicable. Any client or server requirements and configuration steps
-			must be disclosed. Mods must not automatically check for or install updates. Automatic updates
-			are not considered essential to a mod's functionality. A mod must not connect to external
-			servers to download files or transmit information unless this is strictly necessary for its
-			advertised core functionality and approved by ShroudEdit before publication. Any approved
-			network activity must be prominently disclosed on the project page. Review requests must be
-			sent to
-			<a href="mailto:support@shroudedit.com">support@shroudedit.com</a> and include the mod's
-			source code and a clear description of the network activity, data transmitted and files
-			downloaded.
-		</p>
-		<h3>4.2. <span translate="no">Blueprints</span></h3>
-		<p>
-			<span translate="no">Blueprints</span> must be genuine blueprints in the
-			<code>.sfbp</code> format. A <span translate="no">Blueprint</span> must not include a world or
-			asset that the uploader is not permitted to redistribute.
-		</p>
-		<h3>4.3. Modpacks</h3>
-		<p>
-			Modpacks must respect the licences and redistribution permissions of included projects. Every
-			required project or external file must be declared through the supported dependency and pack
-			metadata mechanisms.
-		</p>
-		<h3>4.4. Servers</h3>
-		<p>
-			Server listings must describe the actual server, access requirements and enabled communication
-			features. Passwords published for guest, friend or visitor roles are visible to users and must
-			not be reused for administrative access or other services. Listings must not conceal paywalls,
-			misrepresent player counts or redirect users to unrelated services.
-		</p>
-		<h3>4.5. Mod loaders and similar software</h3>
-		<p>
-			Mod loaders and similar software designed to load or run mods are not an uploadable content
-			type and must not be uploaded or published on ShroudEdit. Mods may list an external loader,
-			including EML, Shroudtopia or ShroudForge, as a requirement only if they identify the loader
-			and its supported version. Loaders that load or update additional DLLs, files or frameworks
-			must be reviewed by ShroudEdit before they may be listed as supported requirements. Review
-			requests must be sent to
-			<a href="mailto:support@shroudedit.com">support@shroudedit.com</a> and include the loader's
-			source code, a list of the files and components it loads or updates, and details of any
-			network access, downloads or update functionality.
-		</p>
-		<p>
-			This review is intended to make the additional files and components loaded or updated by a
-			referenced loader identifiable. Loaders that bundle, install, update or combine multiple mod
-			loaders must not be listed as supported requirements. Combining loaders makes them harder to
-			review separately and can obscure which component is responsible for code execution and
-			updates.
-		</p>
+		<div class="rules-sections">
+			<details
+				v-for="(section, index) in contentRuleSections"
+				:id="section.id"
+				:key="section.id"
+				ref="sectionElements"
+				class="rules-section"
+				:open="section.expanded"
+			>
+				<summary class="rules-section-heading">
+					<span class="rules-section-number">
+						{{ String(index + 1).padStart(2, '0') }}
+					</span>
+					<h2>{{ formatMessage(section.title) }}</h2>
+					<ChevronDownIcon class="rules-chevron" aria-hidden="true" />
+				</summary>
 
-		<h2 id="copyright-reuploads">5. Copyright, licences and reuploads</h2>
-		<p>
-			You must own or have all licences, rights and permissions needed to publish and distribute
-			your Content. Direct reuploads are prohibited unless authorised by the rightsholder or
-			permitted by the applicable licence. Forks must comply with the original licence and clearly
-			identify their source and changes. Third-party assets and code must be credited where
-			required.
-		</p>
+				<ul class="rules-list">
+					<li v-for="(rule, ruleIndex) in section.rules" :key="rule.title.id" class="rules-row">
+						<component
+							:is="statuses[rule.status].icon"
+							class="rules-status-icon"
+							:class="statuses[rule.status].color"
+							aria-hidden="true"
+						/>
+						<div class="rules-row-content">
+							<div class="rules-row-heading">
+								<span class="rules-clause-number">{{ index + 1 }}.{{ ruleIndex + 1 }}</span>
+								<h3>{{ formatMessage(rule.title) }}</h3>
+								<span class="rules-status-label" :class="statuses[rule.status].color">
+									{{ formatMessage(statuses[rule.status].label) }}
+								</span>
+							</div>
+							<p v-for="paragraph in rule.paragraphs" :key="paragraph.id">
+								<IntlFormatted :message-id="paragraph">
+									<template #code="{ children }">
+										<code><component :is="() => children" /></code>
+									</template>
+									<template #blueprint="{ children }">
+										<span translate="no"><component :is="() => children" /></span>
+									</template>
+									<template #support="{ children }">
+										<a href="mailto:support@shroudedit.com">
+											<component :is="() => children" />
+										</a>
+									</template>
+								</IntlFormatted>
+							</p>
+						</div>
+					</li>
+				</ul>
+			</details>
+		</div>
 
-		<h2 id="cheats-abuse">6. Cheats and abusive functionality</h2>
-		<p>
-			Projects designed primarily to gain an undisclosed unfair advantage, evade server rules,
-			interfere with other players or bypass access controls are not permitted. Tools with
-			legitimate administrative, accessibility, testing or single-player purposes must describe
-			those purposes and include safeguards appropriate to their risk.
-		</p>
-
-		<h2 id="generative-ai">7. Generative AI</h2>
-		<p>
-			Material use of generative AI in code, assets, descriptions or project functionality must be
-			disclosed accurately. AI-assisted Content remains subject to the same requirements for rights,
-			quality, safety and truthful attribution. Content that is predominantly mass-generated,
-			deceptive, infringing or published as spam may be rejected or removed.
-		</p>
-
-		<h2 id="moderation">8. Enforcement</h2>
-		<p>
-			Depending on severity and context, we may request changes, reject a submission, reduce
-			visibility, remove files or Wiki edits, suspend distribution, restrict Wiki editing or
-			restrict an account. We consider intent, harm, recurrence, cooperation and the reliability of
-			available evidence. Where required by law, we provide reasons and an opportunity to request
-			review. Appeals may be sent to
-			<a href="mailto:support@shroudedit.com">support@shroudedit.com</a>.
-		</p>
+		<footer class="rules-footer">
+			<p>
+				<IntlFormatted :message-id="messages.scope">
+					<template #terms="{ children }">
+						<NuxtLink to="/legal/terms"><component :is="() => children" /></NuxtLink>
+					</template>
+				</IntlFormatted>
+			</p>
+			<p>{{ formatMessage(messages.projectScope) }}</p>
+			<p>
+				<IntlFormatted :message-id="messages.report">
+					<template #support="{ children }">
+						<a href="mailto:support@shroudedit.com"><component :is="() => children" /></a>
+					</template>
+					<template #copyright="{ children }">
+						<NuxtLink to="/legal/copyright"><component :is="() => children" /></NuxtLink>
+					</template>
+				</IntlFormatted>
+			</p>
+		</footer>
 	</div>
 </template>
 
-<script setup>
-const description = 'The rules for content shared through ShroudEdit and related services.'
+<script setup lang="ts">
+import {
+	CheckCircleIcon,
+	ChevronDownIcon,
+	CircleAlertIcon,
+	InfoIcon,
+	XCircleIcon,
+} from '@shroudedit/assets'
+import { IntlFormatted, useVIntl } from '@shroudedit/ui'
+
+import {
+	contentRuleMessages as messages,
+	contentRuleSections,
+	type ContentRuleStatus,
+} from '~/utils/legal-rules'
+
+const { formatMessage } = useVIntl()
+const route = useNativeRoute()
+const sectionElements = ref<HTMLDetailsElement[]>([])
+
+function openLinkedSection() {
+	const section = sectionElements.value.find((element) => `#${element.id}` === route.hash)
+	if (section) section.open = true
+}
+
+onMounted(openLinkedSection)
+watch(() => route.hash, openLinkedSection)
+
+const statuses = {
+	forbidden: { icon: XCircleIcon, color: 'text-red', label: messages.forbidden },
+	allowed: { icon: CheckCircleIcon, color: 'text-green', label: messages.allowed },
+	required: { icon: CheckCircleIcon, color: 'text-green', label: messages.required },
+	approval: { icon: CircleAlertIcon, color: 'text-orange', label: messages.approval },
+	information: { icon: InfoIcon, color: 'text-secondary', label: messages.information },
+}
+const legend: ContentRuleStatus[] = ['forbidden', 'allowed', 'approval']
 
 useSeoMeta({
-	title: 'Content Rules - ShroudEdit',
-	description,
-	ogTitle: 'Content Rules',
-	ogDescription: description,
+	title: () => `${formatMessage(messages.pageTitle)} - ShroudEdit`,
+	description: () => formatMessage(messages.description),
+	ogTitle: () => formatMessage(messages.pageTitle),
+	ogDescription: () => formatMessage(messages.description),
 })
 </script>
 
 <style scoped>
-.markdown-body h2 {
-	@apply mb-3 mt-5 pb-1 pt-0 text-xl font-semibold text-contrast;
-}
-.markdown-body h3 {
-	@apply mb-1 mt-5 p-0 text-lg font-semibold text-contrast;
+.content-rules {
+	@apply min-w-0;
 }
 
-.markdown-body a {
-	@apply !font-semibold !text-brand !no-underline hover:!text-brand hover:!underline;
+.rules-eyebrow {
+	@apply m-0 mb-2 text-sm font-medium text-secondary;
 }
 
-.markdown-body p {
-	@apply leading-normal;
+.rules-header h1 {
+	@apply m-0 text-3xl font-bold leading-tight tracking-tight text-contrast sm:text-4xl;
 }
 
-.markdown-body ol,
-.markdown-body ul {
-	@apply mb-3;
+.rules-intro {
+	@apply mb-0 mt-3 max-w-prose leading-relaxed;
 }
 
-.markdown-body li {
-	@apply mb-1;
+.rules-updated {
+	@apply mb-0 mt-3 text-xs text-secondary;
+}
+
+.rules-legend {
+	@apply m-0 flex list-none flex-wrap gap-x-5 gap-y-3 px-0 py-6;
+}
+
+.rules-legend li {
+	@apply m-0 inline-flex items-center gap-2 text-xs font-semibold;
+}
+
+.rules-legend svg {
+	@apply size-[1.125rem] shrink-0;
+}
+
+.rules-sections {
+	@apply flex flex-col gap-4;
+}
+
+.rules-section {
+	@apply min-w-0 scroll-mt-6 rounded-xl border border-solid border-surface-4 bg-surface-2;
+}
+
+.rules-section-heading {
+	@apply flex cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-4 sm:px-5;
+}
+
+.rules-section-heading::-webkit-details-marker {
+	display: none;
+}
+
+.rules-section-heading:focus-visible {
+	outline: 2px solid var(--color-focus-ring);
+	outline-offset: 3px;
+}
+
+.rules-section-number {
+	@apply text-xs font-medium tabular-nums text-secondary;
+}
+
+.rules-section-heading h2 {
+	@apply m-0 min-w-0 flex-1 text-base font-semibold leading-snug text-contrast;
+}
+
+.rules-chevron {
+	@apply size-4 shrink-0 text-secondary;
+}
+
+.rules-section[open] > .rules-section-heading {
+	@apply rounded-b-none border-0 border-b border-solid border-surface-4;
+}
+
+.rules-section[open] > .rules-section-heading .rules-chevron {
+	transform: rotate(180deg);
+}
+
+.rules-list {
+	@apply m-0 list-none p-0;
+}
+
+.rules-row {
+	@apply m-0 flex items-start gap-3 px-4 py-4 sm:px-5;
+}
+
+.rules-row + .rules-row {
+	@apply border-0 border-t border-solid border-surface-4;
+}
+
+.rules-status-icon {
+	@apply mt-0.5 size-6 shrink-0;
+}
+
+.rules-row-content {
+	@apply min-w-0 flex-1;
+	overflow-wrap: anywhere;
+}
+
+.rules-row-heading {
+	@apply flex flex-wrap items-baseline gap-x-3 gap-y-1;
+}
+
+.rules-row-heading h3 {
+	@apply m-0 text-sm font-semibold leading-snug text-contrast;
+}
+
+.rules-clause-number {
+	@apply text-xs font-medium tabular-nums text-secondary;
+}
+
+.rules-status-label {
+	@apply text-xs font-semibold;
+}
+
+.rules-row p {
+	@apply mb-0 mt-2 text-sm leading-relaxed;
+}
+
+.rules-row code {
+	@apply rounded bg-surface-3 px-1.5 py-0.5 text-xs;
+}
+
+.rules-footer {
+	@apply mt-6 border-0 border-t border-solid border-surface-4 pt-4 text-sm leading-relaxed;
+	overflow-wrap: anywhere;
+}
+
+.rules-footer p {
+	@apply mb-0 mt-3;
+}
+
+.content-rules a {
+	@apply font-semibold text-brand;
 }
 </style>

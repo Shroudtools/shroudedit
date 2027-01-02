@@ -6,9 +6,11 @@ extend-exclude = [
 	"packages/utils/",
 	"packages/ui/",
 	"packages/blog/",
+	# German documentation produces false positives in the English spell checker.
 	"docs/Anpassungen.md",
+	"change/clamav.md",
 	# contains payment card IDs like `IY1VMST1MOXS` which are flagged
-	"apps/labrinth/src/queue/payouts/mod.rs"
+	"apps/labrinth/src/queue/payouts/mod.rs",
 ]
 
 [default]

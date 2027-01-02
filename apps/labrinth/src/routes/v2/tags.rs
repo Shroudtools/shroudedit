@@ -135,7 +135,14 @@ pub async fn loader_list(
 					let mut supported_project_types = l.supported_project_types;
 					let mut package_validators = l.package_validators;
 					if l.name == "shroudforge" {
-						package_validators.extend(modpack_validators.clone());
+						for validator in &modpack_validators {
+							if !package_validators
+								.iter()
+								.any(|existing| existing.id == validator.id)
+							{
+								package_validators.push(validator.clone());
+							}
+						}
 					}
 					// Add generic 'project' type to all loaders, which is the v2 representation of
 					// a project type before any versions are set.

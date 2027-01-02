@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
+import { Button, Heading, Img, Section, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="New moderation message"
+		title="We’ve left you a message about {project.name}"
 		:manual-links="[
-			{ link: 'https://shroudedit.com/legal/rules', label: 'Community Guidelines' },
-			{
-				link: 'https://shroudedit.com/project/{project.id}/moderation',
-				label: 'Your project\'s moderation thread',
-			},
+			{ link: 'https://shroudedit.com/project/{project.id}/moderation', label: 'Read the message' },
 		]"
 	>
 		<Section class="mb-4 mt-2">
@@ -21,37 +18,37 @@ import StyledEmail from '../shared/StyledEmail.vue'
 				alt="project icon"
 				width="64"
 				height="64"
-				class="block h-auto"
+				class="block h-auto rounded-lg"
 			/>
 		</Section>
+
 		<Heading as="h1" class="mb-2 text-2xl font-bold"
-			>New message from moderators on {project.name}</Heading
+			>We’ve left you a message about {project.name}</Heading
 		>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
-		<Text class="text-base">
-			ShroudEdit's moderation team has left a message on your project,
-			<VLink
-				href="https://shroudedit.com/project/{project.id}/moderation"
-				class="text-mail-brand underline"
-				>{project.name}</VLink
-			>.
-		</Text>
+		<Text class="text-base"
+			>There’s a new message from our moderation team in your project’s moderation thread.</Text
+		>
 
-		<Section class="bg-bg-super mb-4 mt-4 rounded-lg border border-divider pb-4 pl-4 pr-4 pt-4">
-			<Text class="m-0 text-base">
-				Please
-				<VLink
-					href="https://shroudedit.com/project/{project.id}/moderation"
-					class="text-mail-brand underline"
-					>sign in to view the message</VLink
-				>
-				and reply if requested. It's important to address feedback from the moderation team
-				promptly.
-			</Text>
-		</Section>
+		<Text class="text-base"
+			>Take a look when you can, and drop us a reply if we’ve asked you a question.</Text
+		>
 
-		<Text class="text-base">Thank you for publishing on ShroudEdit!</Text>
+		<Text class="text-base"
+			>Thanks for working with us. A little context from the person who made it can save a lot of
+			guesswork.</Text
+		>
+
+		<Button
+			href="https://shroudedit.com/project/{project.id}/moderation"
+			target="_blank"
+			class="text-accentContrast bg-mail-brand inline-block rounded-[12px] pb-3 pl-4 pr-4 pt-3 text-[14px] font-bold"
+		>
+			Read the message
+		</Button>
+
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

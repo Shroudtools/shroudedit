@@ -302,11 +302,13 @@ import _TagCategoryBadgeCheckIcon from './icons/tags/categories/badge-check.svg?
 import _TagCategoryBedDoubleIcon from './icons/tags/categories/bed-double.svg?component'
 import _TagCategoryBlocksIcon from './icons/tags/categories/blocks.svg?component'
 import _TagCategoryBloomIcon from './icons/tags/categories/bloom.svg?component'
+import _TagCategoryBridgeIcon from './icons/tags/categories/bridge.svg?component'
 import _TagCategoryBuilding2Icon from './icons/tags/categories/building-2.svg?component'
 import _TagCategoryCameraIcon from './icons/tags/categories/camera.svg?component'
 import _TagCategoryCartoonIcon from './icons/tags/categories/cartoon.svg?component'
 import _TagCategoryCastleIcon from './icons/tags/categories/castle.svg?component'
 import _TagCategoryChallengingIcon from './icons/tags/categories/challenging.svg?component'
+import _TagCategoryChessRookIcon from './icons/tags/categories/chess-rook.svg?component'
 import _TagCategoryClapperboardIcon from './icons/tags/categories/clapperboard.svg?component'
 import _TagCategoryCloudIcon from './icons/tags/categories/cloud.svg?component'
 import _TagCategoryColoredLightingIcon from './icons/tags/categories/colored-lighting.svg?component'
@@ -324,6 +326,7 @@ import _TagCategoryEquipmentIcon from './icons/tags/categories/equipment.svg?com
 import _TagCategoryFantasyIcon from './icons/tags/categories/fantasy.svg?component'
 import _TagCategoryFilmIcon from './icons/tags/categories/film.svg?component'
 import _TagCategoryFlagIcon from './icons/tags/categories/flag.svg?component'
+import _TagCategoryFlower2Icon from './icons/tags/categories/flower-2.svg?component'
 import _TagCategoryFoliageIcon from './icons/tags/categories/foliage.svg?component'
 import _TagCategoryFontsIcon from './icons/tags/categories/fonts.svg?component'
 import _TagCategoryFoodIcon from './icons/tags/categories/food.svg?component'
@@ -339,6 +342,7 @@ import _TagCategoryHeartCrackIcon from './icons/tags/categories/heart-crack.svg?
 import _TagCategoryHeartPulseIcon from './icons/tags/categories/heart-pulse.svg?component'
 import _TagCategoryHighIcon from './icons/tags/categories/high.svg?component'
 import _TagCategoryHouseIcon from './icons/tags/categories/house.svg?component'
+import _TagCategoryHousesIcon from './icons/tags/categories/houses.svg?component'
 import _TagCategoryItemsIcon from './icons/tags/categories/items.svg?component'
 import _TagCategoryKitchenSinkIcon from './icons/tags/categories/kitchen-sink.svg?component'
 import _TagCategoryLibraryIcon from './icons/tags/categories/library.svg?component'
@@ -354,6 +358,7 @@ import _TagCategoryMinigameIcon from './icons/tags/categories/minigame.svg?compo
 import _TagCategoryMobsIcon from './icons/tags/categories/mobs.svg?component'
 import _TagCategoryModdedIcon from './icons/tags/categories/modded.svg?component'
 import _TagCategoryModelsIcon from './icons/tags/categories/models.svg?component'
+import _TagCategoryMountainIcon from './icons/tags/categories/mountain.svg?component'
 import _TagCategoryMultiplayerIcon from './icons/tags/categories/multiplayer.svg?component'
 import _TagCategoryNetworkIcon from './icons/tags/categories/network.svg?component'
 import _TagCategoryOptimizationIcon from './icons/tags/categories/optimization.svg?component'
@@ -371,10 +376,12 @@ import _TagCategoryScreenshotIcon from './icons/tags/categories/screenshot.svg?c
 import _TagCategoryScrollTextIcon from './icons/tags/categories/scroll-text.svg?component'
 import _TagCategorySemiRealisticIcon from './icons/tags/categories/semi-realistic.svg?component'
 import _TagCategoryShadowsIcon from './icons/tags/categories/shadows.svg?component'
+import _TagCategoryShapesIcon from './icons/tags/categories/shapes.svg?component'
 import _TagCategoryShieldIcon from './icons/tags/categories/shield.svg?component'
 import _TagCategorySimplisticIcon from './icons/tags/categories/simplistic.svg?component'
 import _TagCategorySkullIcon from './icons/tags/categories/skull.svg?component'
 import _TagCategorySocialIcon from './icons/tags/categories/social.svg?component'
+import _TagCategorySparklesIcon from './icons/tags/categories/sparkles.svg?component'
 import _TagCategorySparkworksIcon from './icons/tags/categories/sparkworks.svg?component'
 import _TagCategorySquareIcon from './icons/tags/categories/square.svg?component'
 import _TagCategoryStorageIcon from './icons/tags/categories/storage.svg?component'
@@ -410,6 +417,7 @@ import _TagLoaderForgeIcon from './icons/tags/loaders/forge.svg?component'
 import _TagLoaderGeyserIcon from './icons/tags/loaders/geyser.svg?component'
 import _TagLoaderIrisIcon from './icons/tags/loaders/iris.svg?component'
 import _TagLoaderJavaAgentIcon from './icons/tags/loaders/java-agent.svg?component'
+import _TagLoaderKilnIcon from './icons/tags/loaders/kiln.svg?component'
 import _TagLoaderLegacyFabricIcon from './icons/tags/loaders/legacy-fabric.svg?component'
 import _TagLoaderLiteloaderIcon from './icons/tags/loaders/liteloader.svg?component'
 import _TagLoaderMinecraftIcon from './icons/tags/loaders/minecraft.svg?component'
@@ -771,11 +779,13 @@ export const TagCategoryBadgeCheckIcon = _TagCategoryBadgeCheckIcon
 export const TagCategoryBedDoubleIcon = _TagCategoryBedDoubleIcon
 export const TagCategoryBlocksIcon = _TagCategoryBlocksIcon
 export const TagCategoryBloomIcon = _TagCategoryBloomIcon
+export const TagCategoryBridgeIcon = _TagCategoryBridgeIcon
 export const TagCategoryBuilding2Icon = _TagCategoryBuilding2Icon
 export const TagCategoryCameraIcon = _TagCategoryCameraIcon
 export const TagCategoryCartoonIcon = _TagCategoryCartoonIcon
 export const TagCategoryCastleIcon = _TagCategoryCastleIcon
 export const TagCategoryChallengingIcon = _TagCategoryChallengingIcon
+export const TagCategoryChessRookIcon = _TagCategoryChessRookIcon
 export const TagCategoryClapperboardIcon = _TagCategoryClapperboardIcon
 export const TagCategoryCloudIcon = _TagCategoryCloudIcon
 export const TagCategoryColoredLightingIcon = _TagCategoryColoredLightingIcon
@@ -793,6 +803,7 @@ export const TagCategoryEquipmentIcon = _TagCategoryEquipmentIcon
 export const TagCategoryFantasyIcon = _TagCategoryFantasyIcon
 export const TagCategoryFilmIcon = _TagCategoryFilmIcon
 export const TagCategoryFlagIcon = _TagCategoryFlagIcon
+export const TagCategoryFlower2Icon = _TagCategoryFlower2Icon
 export const TagCategoryFoliageIcon = _TagCategoryFoliageIcon
 export const TagCategoryFontsIcon = _TagCategoryFontsIcon
 export const TagCategoryFoodIcon = _TagCategoryFoodIcon
@@ -808,6 +819,7 @@ export const TagCategoryHeartCrackIcon = _TagCategoryHeartCrackIcon
 export const TagCategoryHeartPulseIcon = _TagCategoryHeartPulseIcon
 export const TagCategoryHighIcon = _TagCategoryHighIcon
 export const TagCategoryHouseIcon = _TagCategoryHouseIcon
+export const TagCategoryHousesIcon = _TagCategoryHousesIcon
 export const TagCategoryItemsIcon = _TagCategoryItemsIcon
 export const TagCategoryKitchenSinkIcon = _TagCategoryKitchenSinkIcon
 export const TagCategoryLibraryIcon = _TagCategoryLibraryIcon
@@ -823,6 +835,7 @@ export const TagCategoryMinigameIcon = _TagCategoryMinigameIcon
 export const TagCategoryMobsIcon = _TagCategoryMobsIcon
 export const TagCategoryModdedIcon = _TagCategoryModdedIcon
 export const TagCategoryModelsIcon = _TagCategoryModelsIcon
+export const TagCategoryMountainIcon = _TagCategoryMountainIcon
 export const TagCategoryMultiplayerIcon = _TagCategoryMultiplayerIcon
 export const TagCategoryNetworkIcon = _TagCategoryNetworkIcon
 export const TagCategoryOptimizationIcon = _TagCategoryOptimizationIcon
@@ -840,10 +853,12 @@ export const TagCategoryScreenshotIcon = _TagCategoryScreenshotIcon
 export const TagCategoryScrollTextIcon = _TagCategoryScrollTextIcon
 export const TagCategorySemiRealisticIcon = _TagCategorySemiRealisticIcon
 export const TagCategoryShadowsIcon = _TagCategoryShadowsIcon
+export const TagCategoryShapesIcon = _TagCategoryShapesIcon
 export const TagCategoryShieldIcon = _TagCategoryShieldIcon
 export const TagCategorySimplisticIcon = _TagCategorySimplisticIcon
 export const TagCategorySkullIcon = _TagCategorySkullIcon
 export const TagCategorySocialIcon = _TagCategorySocialIcon
+export const TagCategorySparklesIcon = _TagCategorySparklesIcon
 export const TagCategorySparkworksIcon = _TagCategorySparkworksIcon
 export const TagCategorySquareIcon = _TagCategorySquareIcon
 export const TagCategoryStorageIcon = _TagCategoryStorageIcon
@@ -879,6 +894,7 @@ export const TagLoaderForgeIcon = _TagLoaderForgeIcon
 export const TagLoaderGeyserIcon = _TagLoaderGeyserIcon
 export const TagLoaderIrisIcon = _TagLoaderIrisIcon
 export const TagLoaderJavaAgentIcon = _TagLoaderJavaAgentIcon
+export const TagLoaderKilnIcon = _TagLoaderKilnIcon
 export const TagLoaderLegacyFabricIcon = _TagLoaderLegacyFabricIcon
 export const TagLoaderLiteloaderIcon = _TagLoaderLiteloaderIcon
 export const TagLoaderMinecraftIcon = _TagLoaderMinecraftIcon
@@ -953,11 +969,13 @@ export const categoryIconMap: Record<string, IconComponent> = {
 	'bed-double': TagCategoryBedDoubleIcon,
 	blocks: TagCategoryBlocksIcon,
 	bloom: TagCategoryBloomIcon,
+	bridge: TagCategoryBridgeIcon,
 	'building-2': TagCategoryBuilding2Icon,
 	camera: TagCategoryCameraIcon,
 	cartoon: TagCategoryCartoonIcon,
 	castle: TagCategoryCastleIcon,
 	challenging: TagCategoryChallengingIcon,
+	'chess-rook': TagCategoryChessRookIcon,
 	clapperboard: TagCategoryClapperboardIcon,
 	cloud: TagCategoryCloudIcon,
 	'colored-lighting': TagCategoryColoredLightingIcon,
@@ -975,6 +993,7 @@ export const categoryIconMap: Record<string, IconComponent> = {
 	fantasy: TagCategoryFantasyIcon,
 	film: TagCategoryFilmIcon,
 	flag: TagCategoryFlagIcon,
+	'flower-2': TagCategoryFlower2Icon,
 	foliage: TagCategoryFoliageIcon,
 	fonts: TagCategoryFontsIcon,
 	food: TagCategoryFoodIcon,
@@ -990,6 +1009,7 @@ export const categoryIconMap: Record<string, IconComponent> = {
 	'heart-pulse': TagCategoryHeartPulseIcon,
 	high: TagCategoryHighIcon,
 	house: TagCategoryHouseIcon,
+	houses: TagCategoryHousesIcon,
 	items: TagCategoryItemsIcon,
 	'kitchen-sink': TagCategoryKitchenSinkIcon,
 	library: TagCategoryLibraryIcon,
@@ -1005,6 +1025,7 @@ export const categoryIconMap: Record<string, IconComponent> = {
 	mobs: TagCategoryMobsIcon,
 	modded: TagCategoryModdedIcon,
 	models: TagCategoryModelsIcon,
+	mountain: TagCategoryMountainIcon,
 	multiplayer: TagCategoryMultiplayerIcon,
 	network: TagCategoryNetworkIcon,
 	optimization: TagCategoryOptimizationIcon,
@@ -1022,10 +1043,12 @@ export const categoryIconMap: Record<string, IconComponent> = {
 	'scroll-text': TagCategoryScrollTextIcon,
 	'semi-realistic': TagCategorySemiRealisticIcon,
 	shadows: TagCategoryShadowsIcon,
+	shapes: TagCategoryShapesIcon,
 	shield: TagCategoryShieldIcon,
 	simplistic: TagCategorySimplisticIcon,
 	skull: TagCategorySkullIcon,
 	social: TagCategorySocialIcon,
+	sparkles: TagCategorySparklesIcon,
 	sparkworks: TagCategorySparkworksIcon,
 	square: TagCategorySquareIcon,
 	storage: TagCategoryStorageIcon,
@@ -1064,6 +1087,7 @@ export const loaderIconMap: Record<string, IconComponent> = {
 	geyser: TagLoaderGeyserIcon,
 	iris: TagLoaderIrisIcon,
 	'java-agent': TagLoaderJavaAgentIcon,
+	kiln: TagLoaderKilnIcon,
 	'legacy-fabric': TagLoaderLegacyFabricIcon,
 	liteloader: TagLoaderLiteloaderIcon,
 	minecraft: TagLoaderMinecraftIcon,

@@ -38,8 +38,6 @@
 				"ADS_ENABLED",
 				"ADS_TXT",
 				"GAM_*_AD_UNIT_PATH",
-				"INTERCOM_APP_ID",
-				"INTERCOM_IDENTITY_SECRET",
 				"PROD_OVERRIDE",
 				"PORT",
 				"SQLX_OFFLINE",

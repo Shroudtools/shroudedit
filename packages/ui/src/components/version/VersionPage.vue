@@ -23,6 +23,7 @@ import {
 	projectCompatibilityMessages,
 } from '#ui/utils/common-messages.ts'
 
+import { getVersionTitle } from '../../utils/version-display'
 import AutoLink from '../base/AutoLink.vue'
 import Avatar from '../base/Avatar.vue'
 import Input from '../base/inputs/Input.vue'
@@ -66,20 +67,23 @@ const gameVersionsToDisplay = computed(() =>
 )
 
 const versionNumber = computed(() => props.version.version_number)
-const versionSubtitle = computed(() => props.version.name)
+const versionTitle = computed(() => getVersionTitle(props.version))
 const publishDate = computed(() => formatRelativeTime(props.version.date_published))
 const publishDateTooltip = computed(() => formatDateTime(props.version.date_published))
 
-const isModpack = computed(() => props.version.loaders.includes('sfpack'))
+const isModpack = computed(
+	() =>
+		props.version.loaders.includes('sfpack') || (props.version.modpack_loaders?.length ?? 0) > 0,
+)
 const platforms = computed(() =>
 	isModpack.value ? props.version.modpack_loaders : props.version.loaders,
 )
 const noModpackLoader = computed(
 	() =>
-		(isModpack.value &&
-			props.version.modpack_loaders?.length === 1 &&
-			props.version.modpack_loaders?.[0] === 'enshrouded') ||
-		props.version.modpack_loaders?.length === 0,
+		isModpack.value &&
+		((props.version.modpack_loaders?.length === 1 &&
+			props.version.modpack_loaders[0] === 'enshrouded') ||
+			props.version.modpack_loaders?.length === 0),
 )
 const primaryFile = computed(
 	() => props.version.files?.find((file) => file.primary) ?? props.version.files?.[0] ?? {},
@@ -251,6 +255,7 @@ const supplementaryResources = computed(() =>
 )
 
 const messages = defineMessages({
+	versionTitle: { id: 'version.title-label', defaultMessage: 'Version title: {title}' },
 	compatibility: {
 		id: 'version.section.compatibility',
 		defaultMessage: 'Compatibility',
@@ -347,8 +352,10 @@ const authorLink = computed(() =>
 					</div>
 				</div>
 				<div class="flex items-center gap-2 flex-col sm:flex-row">
-					<span>{{ versionSubtitle }}</span>
-					<span class="bg-surface-5 size-1.5 rounded-full hidden sm:block" />
+					<span v-if="versionTitle">{{
+						formatMessage(messages.versionTitle, { title: versionTitle })
+					}}</span>
+					<span v-if="versionTitle" class="bg-surface-5 size-1.5 rounded-full hidden sm:block" />
 					<span class="flex items-center gap-2 sm:content">
 						<span v-tooltip="publishDateTooltip">{{ publishDate }}</span>
 						<span class="bg-surface-5 size-1.5 rounded-full" />

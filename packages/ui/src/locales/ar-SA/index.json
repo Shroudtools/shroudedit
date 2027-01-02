@@ -473,5 +473,15 @@
   "project-type.modpack.category": "modpacks",
   "project-type.blueprint.category": "blueprints",
   "project-type.server.category": "servers",
-  "tag.category.sparkworks": "Sparkworks"
+  "tag.category.bridge": "جسر",
+  "tag.category.castle": "قلعة",
+  "tag.category.decoration": "زينة",
+  "tag.category.dungeon": "سرداب",
+  "tag.category.garden": "حديقة",
+  "tag.category.house": "منزل",
+  "tag.category.other": "أخرى",
+  "tag.category.sparkworks": "Sparkworks",
+  "tag.category.terrain": "تضاريس",
+  "tag.category.tower": "برج",
+  "tag.category.village": "قرية"
 }

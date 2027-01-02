@@ -1,4 +1,5 @@
 import type { ISO3166, Labrinth } from '@shroudedit/api-client'
+import { DEFAULT_MOD_LOADERS } from '@shroudedit/ui'
 import type { DisplayProjectType } from '@shroudedit/utils'
 
 import {
@@ -55,29 +56,31 @@ const ENSHROUDED_GAME_VERSIONS = new Set([
 
 const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
 	{
+		name: 'kiln',
+		icon: '',
+		supported_project_types: ['mod', 'modpack', 'blueprint', 'project'],
+	},
+	{
 		name: 'shroudtopia',
 		icon: '',
-		supported_project_types: ['mod', 'blueprint'],
+		supported_project_types: ['mod', 'modpack', 'blueprint', 'project'],
 	},
 	{
 		name: 'shroudforge',
 		icon: '',
-		supported_project_types: ['mod', 'blueprint'],
+		supported_project_types: ['mod', 'modpack', 'blueprint', 'project'],
 	},
 	{
 		name: 'eml',
 		icon: '',
-		supported_project_types: ['mod', 'blueprint'],
+		supported_project_types: ['mod', 'modpack', 'blueprint', 'project'],
 	},
 ]
 
-const ENSHROUDED_LOADER_NAMES = new Set(ENSHROUDED_LOADERS.map((loader) => loader.name))
-
 const getEnshroudedLoaders = (generatedLoaders: Labrinth.Tags.v2.Loader[]) => {
-	const filteredLoaders = generatedLoaders.filter((loader) =>
-		ENSHROUDED_LOADER_NAMES.has(loader.name),
-	)
-	return filteredLoaders.length > 0 ? filteredLoaders : ENSHROUDED_LOADERS
+	return ENSHROUDED_LOADERS.map(
+		(fallback) => generatedLoaders.find((loader) => loader.name === fallback.name) ?? fallback,
+	).sort((a, b) => a.name.localeCompare(b.name, 'en'))
 }
 
 const filterEnshroudedGameVersions = (versions: Labrinth.Tags.v2.GameVersion[]) =>
@@ -175,7 +178,7 @@ const generatedState = shallowRef<GeneratedState>(
 			},
 		],
 		loaderData: {
-			modLoaders: ['shroudtopia', 'shroudforge', 'eml'],
+			modLoaders: [...DEFAULT_MOD_LOADERS],
 			hiddenModLoaders: [],
 		},
 		projectViewModes: ['list', 'grid', 'gallery'],

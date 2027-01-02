@@ -1,73 +1,49 @@
 <script setup lang="ts">
-import { Button, Heading, Img, Link as VLink, Section, Text } from '@vue-email/components'
+import { Button, Heading, Text } from '@vue-email/components'
 
+import CommunityEmailFooter from '../shared/CommunityEmailFooter.vue'
 import StyledEmail from '../shared/StyledEmail.vue'
 </script>
 
 <template>
 	<StyledEmail
-		title="You've been invited to an organization"
+		title="You’re invited to {organizationinvite.organization.name}!"
 		:manual-links="[
-			{ link: 'https://shroudedit.com/organization/{organization.id}', label: 'Organization page' },
-			{ link: 'https://shroudedit.com/dashboard/notifications', label: 'Notification dashboard' },
+			{ link: 'https://shroudedit.com/dashboard/notifications', label: 'View invitation' },
 		]"
 	>
-		<Section class="mb-4 mt-2">
-			<Img
-				src="{organization.icon_url}"
-				alt="organization icon"
-				width="64"
-				height="64"
-				class="block h-auto rounded-lg"
-			/>
-		</Section>
-
 		<Heading as="h1" class="mb-2 text-2xl font-bold"
-			>You've been invited to an organization</Heading
+			>You’re invited to {organizationinvite.organization.name}!</Heading
 		>
 
 		<Text class="text-base">Hi <span class="no-auto-link">{user.name}</span>,</Text>
 
 		<Text class="text-base"
-			>ShroudEdit user
-			<b
-				><VLink href="https://shroudedit.com/user/{inviter.name}" class="text-mail-brand underline">
-					{inviter.name}
-				</VLink></b
-			>
-			has invited you to join the organization
-			<b
-				><VLink
-					href="https://shroudedit.com/organization/{organization.id}"
-					class="text-mail-brand underline"
-				>
-					{organization.name}
-				</VLink></b
-			>
-			on ShroudEdit.
-		</Text>
+			><b>{organizationinvite.inviter.name}</b> has invited you to join
+			<b>{organizationinvite.organization.name}</b> on ShroudEdit as
+			<b>{organizationinvite.role.name}</b>.</Text
+		>
 
-		<Section class="bg-bg-super mb-4 mt-4 rounded-lg border border-divider pb-4 pl-4 pr-4 pt-4">
-			<Text class="m-0 text-base">
-				As an organization member you may gain access to manage projects, teams, members, settings,
-				and other resources depending on the permissions assigned to you.
-			</Text>
-		</Section>
+		<Text class="text-base"
+			>Your permissions determine which projects, members and settings you can manage.</Text
+		>
+
+		<Text class="text-base"
+			>More people, more ideas. Someone’s definitely going to say “what if…”</Text
+		>
+
+		<Text class="text-base"
+			>If this invitation wasn’t meant for you, you can decline it from your notifications.</Text
+		>
 
 		<Button
 			href="https://shroudedit.com/dashboard/notifications"
 			target="_blank"
 			class="text-accentContrast bg-mail-brand inline-block rounded-[12px] pb-3 pl-4 pr-4 pt-3 text-[14px] font-bold"
 		>
-			Review invitation
+			View invitation
 		</Button>
 
-		<Text class="text-base">
-			If you were not expecting this invitation you should reject it. If you believe this was sent
-			in error or is abusive, please contact support at
-			<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-				>support@shroudedit.com</VLink
-			>.
-		</Text>
+		<CommunityEmailFooter />
 	</StyledEmail>
 </template>

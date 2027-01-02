@@ -9,6 +9,7 @@ use crate::auth::get_user_from_headers;
 use crate::database;
 use crate::database::models::loader_fields::{
 	LoaderField, LoaderFieldEnumValue, VersionField,
+	field_applies_to_project_type,
 };
 use crate::database::models::version_item::{
 	DBLoaderVersion, DependencyBuilder,
@@ -497,13 +498,15 @@ pub async fn version_edit_helper(
 		.wrap_internal_err("fetching version from database")?;
 
 	if let Some(version_item) = result {
-		let managed_mod_package = version_item
-			.loaders
-			.iter()
-			.any(|loader| loader == "shroudforge")
-			&& version_item.files.iter().any(|file| {
+		let managed_mod_package =
+			version_item.project_types.iter().any(|kind| kind == "mod")
+				&& version_item.loaders.iter().any(|loader| {
+					matches!(loader.as_str(), "shroudforge" | "eml" | "kiln")
+				}) && version_item.files.iter().any(|file| {
 				file.primary
-					&& file.filename.to_ascii_lowercase().ends_with(".zip")
+					&& [".zip", ".kiln"].iter().any(|extension| {
+						file.filename.to_ascii_lowercase().ends_with(extension)
+					})
 			});
 		let managed_sfpack = version_item
 			.loaders
@@ -513,19 +516,27 @@ pub async fn version_edit_helper(
 				file.primary
 					&& file.filename.to_ascii_lowercase().ends_with(".sfpack")
 			});
-		if (managed_mod_package || managed_sfpack)
+		let managed_kiln_pack = version_item
+			.project_types
+			.iter()
+			.any(|kind| kind == "modpack")
+			&& version_item.loaders.iter().any(|loader| loader == "kiln");
+		if (managed_mod_package || managed_sfpack || managed_kiln_pack)
 			&& new_version.version_number.as_ref().is_some_and(|number| {
 				number != &version_item.inner.version_number
 			}) {
 			return Err(ApiError::Request(eyre::eyre!(
-				"ShroudForge versions must keep the version declared by their package. Publish a new version with a matching package."
+				"mod versions must keep the version declared by their package; publish a new version with a matching package"
 			)));
 		}
-		if (managed_mod_package || managed_sfpack)
+		if ((managed_mod_package
+			&& version_item.loaders.iter().any(|loader| {
+				matches!(loader.as_str(), "shroudforge" | "eml")
+			})) || managed_sfpack)
 			&& new_version.dependencies.is_some()
 		{
 			return Err(ApiError::Request(eyre::eyre!(
-				"ShroudForge dependencies are taken from the package. Publish a new package to change them."
+				"dependencies are taken from the package; publish a new package to change them"
 			)));
 		}
 		if managed_sfpack
@@ -535,6 +546,59 @@ pub async fn version_edit_helper(
 			return Err(ApiError::Request(eyre::eyre!(
 				"The .sfpack game versions and loader are defined by the package. Publish a new package to change them."
 			)));
+		}
+		let is_blueprint = version_item
+			.project_types
+			.iter()
+			.any(|kind| kind == "blueprint");
+		if managed_kiln_pack
+			&& new_version.loaders.as_ref().is_some_and(|loaders| {
+				!loaders.iter().any(|loader| loader.0 == "kiln")
+			}) {
+			return Err(ApiError::Request(eyre::eyre!(
+				"a Kiln modpack must keep the kiln loader"
+			)));
+		}
+		if is_blueprint {
+			for field in [
+				"blueprint_format_version",
+				"blueprint_width",
+				"blueprint_height",
+				"blueprint_depth",
+			] {
+				if let Some(value) = new_version.fields.get(field)
+					&& version_item
+						.version_fields
+						.iter()
+						.find(|stored| stored.field_name == field)
+						.is_none_or(|stored| {
+							stored.value.serialize_internal() != *value
+						}) {
+					return Err(ApiError::Request(eyre::eyre!(
+						"blueprint format and dimensions are defined by the uploaded file"
+					)));
+				}
+			}
+			if let Some(loaders) = &new_version.loaders {
+				let validators = crate::validate::package_validators_for(
+					"blueprint",
+					loaders,
+				);
+				let extension = version_item
+					.files
+					.iter()
+					.find(|file| file.primary)
+					.and_then(|file| file.filename.rsplit('.').next());
+				if validators.is_empty()
+					|| validators.iter().any(|validator| {
+						!extension
+							.is_some_and(|ext| validator.accepts_extension(ext))
+					}) {
+					return Err(ApiError::Request(eyre::eyre!(
+						"blueprint loaders must support the uploaded file format"
+					)));
+				}
+			}
 		}
 		let team_member =
 			database::models::DBTeamMember::get_from_user_id_project(
@@ -745,7 +809,17 @@ pub async fn version_edit_helper(
 					&redis,
 				)
 				.await
-				.wrap_internal_err("fetching loader field from Redis")?;
+				.wrap_internal_err("fetching loader field from Redis")?
+				.into_iter()
+				.filter(|field| {
+					version_item.project_types.iter().any(|project_type| {
+						field_applies_to_project_type(
+							&field.field,
+							project_type,
+						)
+					})
+				})
+				.collect::<Vec<_>>();
 
 				let mut incompatible_loader_fields = version_fields_names
 					.iter()

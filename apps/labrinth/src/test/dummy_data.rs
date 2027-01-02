@@ -21,7 +21,7 @@ use super::{
 
 use super::{database::USER_USER_ID, get_json_val_str};
 
-pub const DUMMY_DATA_UPDATE: i64 = 12;
+pub const DUMMY_DATA_UPDATE: i64 = 13;
 
 pub const DUMMY_CATEGORIES: &[&str] = &[
 	"combat",
@@ -50,6 +50,45 @@ pub enum TestFile {
 }
 
 impl TestFile {
+	/// Adds a publication manifest to legacy mod fixtures.
+	/// Existing manifests are preserved for validation and mismatch tests.
+	pub fn with_mod_manifest(&self, slug: &str, version: &str) -> Self {
+		self.with_mod_manifest_data(json!({
+			"id": slug.to_ascii_lowercase(),
+			"name": format!("Test Mod {slug}"),
+			"version": version,
+		}))
+	}
+
+	/// Adds the supplied manifest while preserving existing package manifests.
+	pub fn with_mod_manifest_data(&self, manifest: serde_json::Value) -> Self {
+		if matches!(self, Self::BasicZip | Self::BasicModpackRandom { .. }) {
+			return self.clone();
+		}
+		let bytes = self.bytes();
+		let archive = zip::ZipArchive::new(Cursor::new(&bytes)).unwrap();
+		if archive
+			.file_names()
+			.any(|path| path == "mod.json" || path.ends_with("/mod.json"))
+		{
+			return self.clone();
+		}
+		drop(archive);
+		let mut zip = ZipWriter::new_append(Cursor::new(bytes)).unwrap();
+		zip.start_file(
+			"mod.json",
+			FileOptions::<()>::default()
+				.last_modified_time(zip::DateTime::default())
+				.compression_method(CompressionMethod::Stored),
+		)
+		.unwrap();
+		zip.write_all(manifest.to_string().as_bytes()).unwrap();
+		Self::BasicModRandom {
+			filename: self.filename(),
+			bytes: zip.finish().unwrap().into_inner(),
+		}
+	}
+
 	pub fn build_random_mod_zip() -> Self {
 		let filename = format!("random-mod-{}.zip", rand::random::<u64>());
 

@@ -166,13 +166,18 @@ pub async fn loader_list_with_schemas(
 	let mut results = loaders
 		.into_iter()
 		.map(|x| LoaderData {
+			supported_project_types: x
+				.supported_project_types
+				.iter()
+				.filter(|project_type| x.can_publish_project_type(project_type))
+				.cloned()
+				.collect(),
 			icon: x.icon,
 			package_validators: crate::validate::package_validators_for_loader(
 				&x.loader,
 				include_schemas,
 			),
 			name: x.loader,
-			supported_project_types: x.supported_project_types,
 			supported_games: x.supported_games,
 			supported_fields: loader_fields
 				.get(&x.id)

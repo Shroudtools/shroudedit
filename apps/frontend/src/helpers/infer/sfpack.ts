@@ -1,15 +1,17 @@
 import type { Schema } from '@cfworker/json-schema'
-import { type Entry, type FileEntry, TextWriter } from '@zip.js/zip.js'
 import type { Labrinth } from '@shroudedit/api-client'
+import { type Entry, type FileEntry, TextWriter } from '@zip.js/zip.js'
 
-import type { InferredVersionInfo } from './infer'
+import { validateArchiveEntries } from './archive'
 import { UnsupportedPackageValidatorError } from './errors'
+import type { InferredVersionInfo } from './infer'
 import { createSchemaValidator } from './schema-validator'
 
 interface SfpackManifest {
 	id: string
 	name: string
 	version: string
+	description?: string
 	gameVersions: string[]
 	mods: (
 		| { path: string; optional?: boolean }
@@ -20,20 +22,10 @@ interface SfpackManifest {
 
 export class InvalidSfpackError extends Error {}
 
-function getSchema(
-	validator: Labrinth.Tags.v2.PackageValidator,
-	suffix: string,
-): Schema {
+function getSchema(validator: Labrinth.Tags.v2.PackageValidator, suffix: string): Schema {
 	const schema = validator.schemas?.find(({ source }) => source.endsWith(suffix))?.document
 	if (!schema) throw new UnsupportedPackageValidatorError(validator.id)
 	return schema as Schema
-}
-
-function hasControlCharacters(value: string): boolean {
-	return [...value].some((character) => {
-		const codePoint = character.codePointAt(0)!
-		return codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f)
-	})
 }
 
 function isBundled(
@@ -77,10 +69,16 @@ export async function inferSfpackVersion(
 		)
 			return {}
 		return {
-			package_fields: ['name', 'version_number', 'game_versions', 'loaders'],
+			package_fields: [
+				'version_number',
+				'game_versions',
+				'loaders',
+				...(typeof pack.description === 'string' ? ['changelog'] : []),
+			],
+			changelog: typeof pack.description === 'string' ? pack.description : undefined,
 			modpack_contents: Array.isArray(pack.mods) ? pack.mods : undefined,
 			mod_id: pack.id,
-			name: pack.name,
+			project_name: pack.name,
 			version_number: pack.version,
 			game_versions: pack.gameVersions,
 			loaders: ['shroudforge'],
@@ -89,8 +87,7 @@ export async function inferSfpackVersion(
 	const modpackSchema = getSchema(validator, '/modpack.schema.json')
 	const schemaValidator = createSchemaValidator(modpackSchema)
 	if (!schemaValidator(value).valid) {
-		const schemaName =
-			typeof modpackSchema.title === 'string' ? modpackSchema.title : validator.id
+		const schemaName = typeof modpackSchema.title === 'string' ? modpackSchema.title : validator.id
 		throw new InvalidSfpackError(`modpack.json does not match ${schemaName}.`)
 	}
 	const pack = value as SfpackManifest
@@ -115,47 +112,19 @@ export async function inferSfpackVersion(
 			throw new InvalidSfpackError(`External mod ${mod.id} needs an HTTPS URL without credentials.`)
 		}
 	}
-	const names = new Set<string>()
+	validateArchiveEntries(entries)
 	const populated = new Set<string>()
-	let expanded = 0
-	if (entries.length > 10000) {
-		throw new InvalidSfpackError(`The ${formatName} archive contains too many entries.`)
-	}
 	for (const entry of entries) {
 		const name = entry.filename
 		const path = name.replace(/\/$/, '')
 		const owner = roots.find((root) => path === root || path.startsWith(`${root}/`))
 		if (
-			name.startsWith('/') ||
-			name.length > 4096 ||
-			name.includes('\\') ||
-			hasControlCharacters(name) ||
-			/[:<>"?*|]/.test(name) ||
-			path
-				.split('/')
-				.some(
-					(part) =>
-						!part ||
-						part === '.' ||
-						part === '..' ||
-						/[ .]$/.test(part) ||
-						/^(?:con|prn|aux|nul|com[1-9]|lpt[1-9]|conin\$|conout\$)(?:\.|$)/i.test(part),
-				) ||
-			names.has(path.toLowerCase()) ||
-			entry.encrypted ||
-			![0, 8].includes(entry.compressionMethod) ||
-			(entry.unixMode !== undefined && (entry.unixMode & 0o170000) === 0o120000) ||
 			(owner === path && !entry.directory) ||
 			(name !== 'modpack.json' && !owner && !(entry.directory && path === 'mods'))
 		) {
 			throw new InvalidSfpackError(`Invalid or undeclared ${formatName} entry: ${name}`)
 		}
-		names.add(path.toLowerCase())
 		if (!entry.directory) {
-			expanded += (entry as FileEntry).uncompressedSize
-			if (expanded > 512 * 1024 * 1024) {
-				throw new InvalidSfpackError(`The ${formatName} contents exceed 512 MiB.`)
-			}
 			if (owner) populated.add(owner)
 		}
 	}
@@ -191,19 +160,23 @@ export async function inferSfpackVersion(
 			} else {
 				if (!validateExtended(contents).valid) {
 					const schemaName =
-						typeof extendedSchema.title === 'string'
-							? extendedSchema.title
-							: validator.id
+						typeof extendedSchema.title === 'string' ? extendedSchema.title : validator.id
 					throw new InvalidSfpackError(`${path} does not match ${schemaName}.`)
 				}
 			}
 		}
 	}
 	return {
-		package_fields: ['name', 'version_number', 'game_versions', 'loaders'],
+		package_fields: [
+			'version_number',
+			'game_versions',
+			'loaders',
+			...(typeof pack.description === 'string' ? ['changelog'] : []),
+		],
+		changelog: typeof pack.description === 'string' ? pack.description : undefined,
 		modpack_contents: pack.mods,
 		mod_id: pack.id,
-		name: pack.name,
+		project_name: pack.name,
 		version_number: pack.version,
 		game_versions: pack.gameVersions,
 		loaders: ['shroudforge'],

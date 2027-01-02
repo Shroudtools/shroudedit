@@ -7,10 +7,7 @@
 		:close-on-click-outside="false"
 		@hide="() => (modalOpen = false)"
 	/>
-	<DropArea
-		v-if="!modalOpen"
-		@change="handleDropArea"
-	/>
+	<DropArea v-if="!modalOpen" @change="handleDropArea" />
 </template>
 
 <script setup lang="ts">
@@ -52,12 +49,13 @@ async function openEditVersionModal(versionId: string, projectId: string, stageI
 		const draftVersionData: Labrinth.Versions.v3.DraftVersion = {
 			project_id: projectId,
 			version_id: versionId,
-			name: versionData.name ?? '',
+			name: versionData.name?.trim() === versionData.version_number ? '' : (versionData.name ?? ''),
 			version_number: versionData.version_number ?? '',
 			changelog: versionData.changelog ?? '',
 			game_versions: versionData.game_versions ?? [],
 			version_type: versionData.version_type ?? 'release',
 			loaders: versionData.loaders ?? [],
+			modpack_loaders: versionData.modpack_loaders,
 			dependencies: versionData.dependencies ?? [],
 			existing_files: versionData.files ?? [],
 			environment: versionData.environment,

@@ -1,7 +1,8 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+
 import Toggle from '#ui/components/base/Toggle.vue'
 import { useVIntl } from '#ui/composables'
-import { computed } from 'vue'
 
 import AppearanceSettingsThemeSelector from './components/appearance-settings-theme-selector.vue'
 import AppearanceSettingRow from './components/AppearanceSettingRow.vue'

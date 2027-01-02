@@ -95,7 +95,6 @@ import Input from '#ui/components/base/inputs/Input.vue'
 import NewModal from '#ui/components/modal/NewModal.vue'
 import { useModalStack } from '#ui/composables/modal-stack'
 import { injectModalBehavior } from '#ui/providers/modal-behavior'
-import { injectPageContext } from '#ui/providers/page-context'
 import { injectNotificationManager } from '#ui/providers/web-notifications.ts'
 
 import ConsoleActionButtons from './components/ConsoleActionButtons.vue'
@@ -114,7 +113,6 @@ import type { LogLevel, LogLine } from './types'
 
 const ctx = injectConsoleManager()
 const modalBehavior = injectModalBehavior()
-const pageContext = injectPageContext(null)
 const { addNotification } = injectNotificationManager()
 const { hasModal } = useModalStack()
 
@@ -124,8 +122,6 @@ const isDeleting = ref(false)
 const searchQuery = ref('')
 const isFullscreen = ref(false)
 const fullscreenBodyClass = 'shroudedit-console-fullscreen-active'
-const fullscreenIntercomPadding = 20
-const fullscreenIntercomPaddingRequestId = Symbol('console-fullscreen')
 const isApp =
 	typeof window !== 'undefined' && !!(window as Record<string, unknown>).__TAURI_INTERNALS__
 const { activeFilters, toggleFilter, buildFilterPredicate } = useConsoleFilters()
@@ -169,10 +165,6 @@ onBeforeUnmount(() => {
 	if (isFullscreen.value) {
 		document.body.style.overflow = ''
 		document.body.classList.remove(fullscreenBodyClass)
-		pageContext?.intercomBubble?.requestHorizontalPadding?.(
-			fullscreenIntercomPaddingRequestId,
-			null,
-		)
 		modalBehavior?.onHide?.()
 	}
 })
@@ -276,18 +268,10 @@ function toggleFullscreen() {
 	if (isFullscreen.value) {
 		document.body.style.overflow = 'hidden'
 		document.body.classList.add(fullscreenBodyClass)
-		pageContext?.intercomBubble?.requestHorizontalPadding?.(
-			fullscreenIntercomPaddingRequestId,
-			fullscreenIntercomPadding,
-		)
 		modalBehavior?.onShow?.()
 	} else {
 		document.body.style.overflow = ''
 		document.body.classList.remove(fullscreenBodyClass)
-		pageContext?.intercomBubble?.requestHorizontalPadding?.(
-			fullscreenIntercomPaddingRequestId,
-			null,
-		)
 		modalBehavior?.onHide?.()
 	}
 	nextTick(() => {
@@ -396,18 +380,6 @@ async function confirmDelete() {
 </script>
 
 <style>
-.shroudedit-console-fullscreen-active .intercom-lightweight-app,
-.shroudedit-console-fullscreen-active .intercom-lightweight-app-launcher,
-.shroudedit-console-fullscreen-active .intercom-lightweight-app-messenger,
-.shroudedit-console-fullscreen-active .intercom-launcher-frame,
-.shroudedit-console-fullscreen-active .intercom-messenger-frame,
-.shroudedit-console-fullscreen-active #intercom-container,
-.shroudedit-console-fullscreen-active #intercom-frame,
-.shroudedit-console-fullscreen-active iframe[name='intercom-launcher-frame'],
-.shroudedit-console-fullscreen-active iframe[name='intercom-messenger-frame'] {
-	z-index: 14 !important;
-}
-
 .shroudedit-console-fullscreen-active .loading-indicator-container,
 .shroudedit-console-fullscreen-active .app-contents::before {
 	z-index: 14 !important;

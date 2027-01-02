@@ -648,6 +648,7 @@ async fn build_search_documents(
 			&loader_field_definitions,
 			&loader_field_enum_values,
 			true,
+			&project.project_type,
 		);
 		let unvectorized_loader_fields = aggregated_version_fields
 			.iter()
@@ -681,6 +682,7 @@ async fn build_search_documents(
 				&loader_field_definitions,
 				&loader_field_enum_values,
 				false,
+				&project.project_type,
 			);
 			let unvectorized_loader_fields = version_fields
 				.iter()

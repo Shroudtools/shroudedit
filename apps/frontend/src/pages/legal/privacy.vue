@@ -298,14 +298,7 @@
 
 		<h3>File security scanning</h3>
 		<p>
-			If the VirusTotal integration is enabled, uploaded version files may be submitted to
-			VirusTotal for malware analysis. The submission includes the file contents and filename. We
-			use the scan results to protect users and the Service. The standard VirusTotal scanning
-			service may make submitted samples or analysis results available to its security community and
-			commercial users. The legal basis is Article 6(1)(f) GDPR. Further information is available in
-			the
-			<a href="https://www.virustotal.com/gui/privacy">VirusTotal Privacy Policy</a> and its
-			<a href="https://docs.virustotal.com/docs/how-it-works">description of how scanning works</a>.
+			{{ formatMessage(fileScanningMessage) }}
 		</p>
 
 		<h3>Email delivery and mailing lists</h3>
@@ -404,8 +397,8 @@
 			account only with prior authorization from a parent or legal guardian. Where the processing of
 			a user's personal data is based on consent under Article 6(1)(a) GDPR, consent for users under
 			16 must be given or authorized by the holder of parental responsibility in accordance with
-			Article 8 GDPR. If we learn that an account was created by a user under 13 or by a user aged 13
-			to 15 without legally valid parental authorization, we may restrict the account and delete
+			Article 8 GDPR. If we learn that an account was created by a user under 13 or by a user aged
+			13 to 15 without legally valid parental authorization, we may restrict the account and delete
 			associated personal data unless retention is legally required.
 		</p>
 
@@ -435,6 +428,15 @@
 </template>
 
 <script setup>
+import { defineMessage, useVIntl } from '@shroudedit/ui'
+
+const { formatMessage } = useVIntl()
+const fileScanningMessage = defineMessage({
+	id: 'legal.privacy.file-scanning.optional-virustotal',
+	defaultMessage:
+		'Uploaded version files are checked for malware using ClamAV on our own infrastructure. The file contents are sent to our internal scanning service. ClamAV downloads signature updates from its update servers. If the optional VirusTotal integration is enabled, moderators can additionally submit a file and its filename to VirusTotal for malware analysis. VirusTotal reports are shared with its security community, and submitted files may be shared with its partners and premium customers. We use the scan results to protect users and the Service. The legal basis is Article 6(1)(f) GDPR.',
+})
+
 const description = 'Information about personal data processing across the Service.'
 
 useSeoMeta({

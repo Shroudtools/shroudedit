@@ -10,7 +10,7 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	id: 'add-loaders',
 	stageContent: markRaw(LoadersStage),
 	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Loaders'),
-	skip: (ctx) => ctx.editingVersion.value || ctx.projectType.value === 'modpack',
+	skip: (ctx) => ctx.editingVersion.value,
 	hideStageInBreadcrumb: (ctx) => !ctx.primaryFile.value || ctx.handlingNewFiles.value,
 	cannotNavigateForward: (ctx) => ctx.draftVersion.value.loaders.length === 0,
 	leftButtonConfig: (ctx) => ({
@@ -22,7 +22,11 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 		label: ctx.getNextLabel(),
 		icon: RightArrowIcon,
 		iconPosition: 'after',
-		disabled: ctx.draftVersion.value.loaders.length === 0 || ctx.isPreparingPackage.value,
+		disabled:
+			ctx.isSubmitting.value ||
+			ctx.isUpdatingProjectName.value ||
+			ctx.draftVersion.value.loaders.length === 0 ||
+			ctx.isPreparingPackage.value,
 		onClick: async () => {
 			await ctx.preparePackageMetadata()
 			ctx.modal.value?.nextStage()
@@ -38,22 +42,32 @@ export const fromDetailsStageConfig: StageConfigInput<ManageVersionContextValue>
 	leftButtonConfig: (ctx) => ({
 		label: 'Back',
 		icon: LeftArrowIcon,
-		disabled: ctx.draftVersion.value.loaders.length === 0 && ctx.projectType.value !== 'modpack',
-		onClick: () => ctx.modal.value?.setStage('metadata'),
+		disabled:
+			ctx.isSubmitting.value ||
+			ctx.isUpdatingProjectName.value ||
+			ctx.draftVersion.value.loaders.length === 0,
+		onClick: async () => {
+			await ctx.preparePackageMetadata()
+			ctx.modal.value?.setStage('metadata')
+		},
 	}),
 	rightButtonConfig: (ctx) =>
 		ctx.editingVersion.value
 			? {
 					...ctx.saveButtonConfig(),
-					disabled:
-						ctx.draftVersion.value.loaders.length === 0 && ctx.projectType.value !== 'modpack',
+					disabled: ctx.saveButtonConfig().disabled || ctx.draftVersion.value.loaders.length === 0,
 				}
 			: {
 					label: 'Add details',
 					icon: RightArrowIcon,
 					iconPosition: 'after',
 					disabled:
-						ctx.draftVersion.value.loaders.length === 0 && ctx.projectType.value !== 'modpack',
-					onClick: () => ctx.modal.value?.setStage('add-details'),
+						ctx.isSubmitting.value ||
+						ctx.isUpdatingProjectName.value ||
+						ctx.draftVersion.value.loaders.length === 0,
+					onClick: async () => {
+						await ctx.preparePackageMetadata()
+						ctx.modal.value?.setStage('add-details')
+					},
 				},
 }

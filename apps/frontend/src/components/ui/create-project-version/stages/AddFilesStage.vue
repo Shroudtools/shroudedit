@@ -12,11 +12,11 @@
 		>
 			<DropzoneFileInput
 				:aria-label="formatMessage(messages.uploadFileAriaLabel)"
-				:multiple="activePackageValidator?.exact_file_count !== 1"
+				:multiple="projectType !== 'modpack' && activePackageValidator?.exact_file_count !== 1"
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
-						activePackageValidator?.exact_file_count === 1
+						projectType === 'modpack' || activePackageValidator?.exact_file_count === 1
 							? messages.uploadModpackPrompt
 							: messages.uploadPrimaryPrompt,
 					)
@@ -111,6 +111,7 @@ import {
 	type TabsTab,
 	useVIntl,
 } from '@shroudedit/ui'
+
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
 import VersionFileRow from '../components/VersionFileRow.vue'

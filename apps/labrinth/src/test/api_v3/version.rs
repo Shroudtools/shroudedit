@@ -8,7 +8,10 @@ use super::{
 use crate::models::ids::ProjectId;
 use crate::test::asserts::assert_status;
 use crate::test::{
-	api_common::{Api, ApiVersion, AppendsOptionalPat, models::CommonVersion},
+	api_common::{
+		Api, ApiProject, ApiVersion, AppendsOptionalPat, models::CommonVersion,
+	},
+	database::ADMIN_USER_PAT,
 	dummy_data::TestFile,
 };
 use crate::{
@@ -117,8 +120,15 @@ impl ApiVersion for ApiV3 {
 		modify_json: Option<json_patch::Patch>,
 		pat: Option<&str>,
 	) -> ServiceResponse {
+		let project = self
+			.get_project_deserialized_common(
+				&project_id.to_string(),
+				ADMIN_USER_PAT,
+			)
+			.await;
 		let creation_data = get_public_version_creation_data(
 			project_id,
+			project.slug.as_deref().unwrap(),
 			version_number,
 			version_jar,
 			ordering,

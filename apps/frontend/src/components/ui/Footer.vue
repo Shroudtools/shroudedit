@@ -72,7 +72,7 @@ const socialLinks: {
 }[] = [
 	{
 		label: defineMessage({ id: 'layout.footer.social.discord', defaultMessage: 'Discord' }),
-		href: 'https://discord.gg/ppzyYaVqeA',
+		href: 'https://discord.gg/XM3TbqM5GB',
 		icon: DiscordIcon,
 	},
 ]
@@ -135,14 +135,14 @@ const footerLinks: {
 				}),
 			},
 			{
-			href: 'https://github.com/Shroudtools/shroudedit/blob/1.1.0/docs/translations.md',
+				href: 'https://github.com/Shroudtools/shroudedit/blob/1.1.0/docs/translations.md',
 				label: defineMessage({
 					id: 'layout.footer.resources.translate',
 					defaultMessage: 'Translate',
 				}),
 			},
 			{
-			href: 'https://github.com/Shroudtools/shroudedit/issues/new/choose',
+				href: 'https://github.com/Shroudtools/shroudedit/issues/new/choose',
 				label: defineMessage({
 					id: 'layout.footer.resources.report-issues',
 					defaultMessage: 'Report issues',
@@ -267,7 +267,7 @@ function developerModeIncrement() {
 							<IntlFormatted :message-id="messages.openSource">
 								<template #github-link="{ children }">
 									<a
-							href="https://github.com/Shroudtools/shroudedit"
+										href="https://github.com/Shroudtools/shroudedit"
 										class="text-brand hover:underline"
 										target="_blank"
 										rel="noopener"

@@ -29,7 +29,13 @@
 <script lang="ts" setup>
 import type { Labrinth } from '@shroudedit/api-client'
 import { getLoaderIcon } from '@shroudedit/assets'
-import { defineMessages, FormattedTag, TagItem, useVIntl } from '@shroudedit/ui'
+import {
+	DEFAULT_MOD_LOADERS,
+	defineMessages,
+	FormattedTag,
+	TagItem,
+	useVIntl,
+} from '@shroudedit/ui'
 
 const { formatMessage } = useVIntl()
 
@@ -51,7 +57,7 @@ const { loaders } = defineProps<{
 	toggleLoader: (loader: string) => void
 }>()
 
-const loaderOrder = ['shroudtopia', 'shroudforge', 'eml']
+const loaderOrder = DEFAULT_MOD_LOADERS
 
 const sortedLoaders = computed(() =>
 	[...loaders].sort((a, b) => {

@@ -68,8 +68,12 @@ export class LabrinthTechReviewInternalModule extends AbstractModule {
 		})
 	}
 
-	public async runFileScan(fileId: string): Promise<void> {
+	public async runFileScan(
+		fileId: string,
+		scanner: Labrinth.Versions.v3.MalwareScanner = 'clamav',
+	): Promise<void> {
 		return this.client.request<void>(`/virustotal/run/${fileId}`, {
+			params: { scanner },
 			api: 'labrinth',
 			version: 'internal',
 			method: 'POST',

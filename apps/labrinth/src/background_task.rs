@@ -31,7 +31,8 @@ pub enum BackgroundTask {
 	IndexBilling,
 	IndexSubscriptions,
 	IncrementalIndexSearch,
-	VirustotalFileScan,
+	#[value(alias = "virustotal-file-scan")]
+	ClamavFileScan,
 	Migrations,
 	Mail,
 	/// Queries server project analytics (e.g. number of verified plays in last
@@ -111,7 +112,7 @@ impl BackgroundTask {
 				)
 				.await
 			}
-			VirustotalFileScan => {
+			ClamavFileScan => {
 				crate::queue::virustotal_scan::run(
 					pool,
 					kafka_client,

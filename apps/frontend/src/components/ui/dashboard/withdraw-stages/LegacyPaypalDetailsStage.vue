@@ -122,12 +122,15 @@ import { computed, onMounted, ref, watch } from 'vue'
 
 import RevenueInputField from '@/components/ui/dashboard/RevenueInputField.vue'
 import WithdrawFeeBreakdown from '@/components/ui/dashboard/WithdrawFeeBreakdown.vue'
-import { getAuthUrl, removeAuthProvider, useAuth } from '@/composables/auth.ts'
+import { removeAuthProvider, useAuth, useAuthUrl } from '@/composables/auth.ts'
 import { useWithdrawContext } from '@/providers/creator-withdraw.ts'
 
 const { withdrawData, maxWithdrawAmount, availableMethods, calculateFees, saveStateToStorage } =
 	useWithdrawContext()
 const { formatMessage } = useVIntl()
+const getAuthUrl = useAuthUrl()
+const route = useRoute()
+const authToken = useCookie('auth-token')
 const auth = await useAuth()
 
 const isPayPal = computed(() => withdrawData.value.selection.provider === 'paypal')
@@ -148,8 +151,6 @@ const paypalEmail = computed(() => {
 })
 
 const paypalAuthUrl = computed(() => {
-	const route = useRoute()
-	const authToken = useCookie('auth-token')
 	const separator = route.fullPath.includes('?') ? '&' : '?'
 	const returnUrl = `${route.fullPath}${separator}paypal_auth_return=true`
 	return `${getAuthUrl('paypal', returnUrl)}&auth_token=${authToken.value}`

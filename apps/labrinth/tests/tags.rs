@@ -53,7 +53,7 @@ async fn get_tags_v3() {
 				loader_metadata.keys().cloned().collect::<HashSet<String>>();
 			assert_eq!(
 				loader_names,
-				["sfpack", "shroudforge", "shroudtopia", "eml"]
+				["sfpack", "shroudforge", "shroudtopia", "eml", "kiln"]
 					.iter()
 					.map(|s| s.to_string())
 					.collect()
@@ -61,6 +61,7 @@ async fn get_tags_v3() {
 			assert_eq!(loader_metadata["shroudforge"], Some(false));
 			assert_eq!(loader_metadata["shroudtopia"], Some(false));
 			assert_eq!(loader_metadata["eml"], Some(false));
+			assert_eq!(loader_metadata["kiln"], Some(false));
 			assert_eq!(loader_metadata["sfpack"], Some(false));
 		},
 	)

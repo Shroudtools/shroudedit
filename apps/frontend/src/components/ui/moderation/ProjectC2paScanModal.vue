@@ -115,14 +115,12 @@ defineExpose({ openC2paModal, hide })
 
 		<div class="w-full">
 			<div v-if="isScanning" class="flex items-center justify-center">
-				<span class="rounded-xl bg-highlight-blue px-4 py-1"
-					>{{
-						formatMessage(messages.scanning, {
-							checkedFiles,
-							totalFiles,
-						})
-					}}</span
-				>
+				<span class="rounded-xl bg-highlight-blue px-4 py-1">{{
+					formatMessage(messages.scanning, {
+						checkedFiles,
+						totalFiles,
+					})
+				}}</span>
 			</div>
 			<div v-else>
 				<div v-if="scanFailed" class="flex items-center justify-center">
@@ -137,9 +135,9 @@ defineExpose({ openC2paModal, hide })
 				</div>
 
 				<div v-else-if="aiFiles.length > 0" class="flex flex-col gap-1">
-					<span class="ml-2 text-xl font-semibold text-contrast"
-						>{{ formatMessage(messages.aiFiles, { count: aiFiles.length }) }}</span
-					>
+					<span class="ml-2 text-xl font-semibold text-contrast">{{
+						formatMessage(messages.aiFiles, { count: aiFiles.length })
+					}}</span>
 					<div
 						v-for="file in aiFiles"
 						:key="file"

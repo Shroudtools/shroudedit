@@ -3,17 +3,21 @@ import { capitalizeString } from '@shroudedit/utils'
 import { defineMessages, type MessageDescriptor, type VIntlFormatters } from '../composables/i18n'
 
 export const loaderMessages = defineMessages({
+	kiln: {
+		id: 'tag.loader.kiln',
+		defaultMessage: 'Kiln',
+	},
 	eml: {
 		id: 'tag.loader.eml',
 		defaultMessage: 'EML',
 	},
 	sfpack: {
 		id: 'tag.loader.sfpack',
-		defaultMessage: 'ShroudForge Pack',
+		defaultMessage: 'Shroudforge Pack',
 	},
 	shroudforge: {
 		id: 'tag.loader.shroudforge',
-		defaultMessage: 'ShroudForge',
+		defaultMessage: 'Shroudforge',
 	},
 	shroudtopia: {
 		id: 'tag.loader.shroudtopia',
@@ -94,6 +98,10 @@ export const categoryMessages = defineMessages({
 		id: 'tag.category.bosses',
 		defaultMessage: 'Bosses',
 	},
+	bridge: {
+		id: 'tag.category.bridge',
+		defaultMessage: 'Bridge',
+	},
 	cartoon: {
 		id: 'tag.category.cartoon',
 		defaultMessage: 'Cartoon',
@@ -150,6 +158,10 @@ export const categoryMessages = defineMessages({
 		id: 'tag.category.decoration',
 		defaultMessage: 'Decoration',
 	},
+	dungeon: {
+		id: 'tag.category.dungeon',
+		defaultMessage: 'Dungeon',
+	},
 	dungeons: {
 		id: 'tag.category.dungeons',
 		defaultMessage: 'Dungeons',
@@ -194,6 +206,10 @@ export const categoryMessages = defineMessages({
 		id: 'tag.category.game-mechanics',
 		defaultMessage: 'Game Mechanics',
 	},
+	garden: {
+		id: 'tag.category.garden',
+		defaultMessage: 'Garden',
+	},
 	gens: {
 		id: 'tag.category.gens',
 		defaultMessage: 'Gens',
@@ -213,6 +229,10 @@ export const categoryMessages = defineMessages({
 	home: {
 		id: 'tag.category.home',
 		defaultMessage: 'Home',
+	},
+	house: {
+		id: 'tag.category.house',
+		defaultMessage: 'House',
 	},
 	items: {
 		id: 'tag.category.items',
@@ -317,6 +337,10 @@ export const categoryMessages = defineMessages({
 	optimization: {
 		id: 'tag.category.optimization',
 		defaultMessage: 'Optimization',
+	},
+	other: {
+		id: 'tag.category.other',
+		defaultMessage: 'Other',
 	},
 	parkour: {
 		id: 'tag.category.parkour',
@@ -442,9 +466,17 @@ export const categoryMessages = defineMessages({
 		id: 'tag.category.technology',
 		defaultMessage: 'Technology',
 	},
+	terrain: {
+		id: 'tag.category.terrain',
+		defaultMessage: 'Terrain',
+	},
 	themed: {
 		id: 'tag.category.themed',
 		defaultMessage: 'Themed',
+	},
+	tower: {
+		id: 'tag.category.tower',
+		defaultMessage: 'Tower',
 	},
 	towns: {
 		id: 'tag.category.towns',
@@ -466,6 +498,10 @@ export const categoryMessages = defineMessages({
 		id: 'tag.category.vanilla-like',
 		defaultMessage: 'Vanilla Like',
 	},
+	village: {
+		id: 'tag.category.village',
+		defaultMessage: 'Village',
+	},
 	whitelisted: {
 		id: 'tag.category.whitelisted',
 		defaultMessage: 'Whitelisted',
@@ -480,7 +516,7 @@ export const categoryMessages = defineMessages({
 	},
 })
 
-export const DEFAULT_MOD_LOADERS: string[] = ['shroudtopia', 'shroudforge', 'eml']
+export const DEFAULT_MOD_LOADERS: string[] = ['shroudtopia', 'shroudforge', 'eml', 'kiln']
 const DEFAULT_LOADER_NAMES = new Set(DEFAULT_MOD_LOADERS)
 
 // sort by:

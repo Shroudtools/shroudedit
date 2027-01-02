@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "\n\t\tSELECT scan.file_id AS \"file_id!: DBFileId\",\n\t\t\tscan.analysis_id, scan.event_id, scan.poll_attempts, scan.scanner,\n\t\t\tscan.status::text AS \"status!\",\n\t\t\tversion.mod_id AS \"project_id!: crate::database::models::DBProjectId\",\n\t\t\tversion.id AS \"version_id!: DBVersionId\"\n\t\tFROM virustotal_file_scans scan\n\t\tINNER JOIN files ON files.id = scan.file_id\n\t\tINNER JOIN versions version ON version.id = files.version_id\n\t\tWHERE (scan.status = 'submitted' OR (scan.status = 'queued' AND scan.scanner = 'virustotal' AND scan.next_poll_at IS NOT NULL))\n\t\t\tAND scan.next_poll_at <= NOW()\n\t\t\tAND (scan.scanner = 'clamav' OR $2)\n\t\tORDER BY (scan.scanner = 'clamav') DESC, (scan.status = 'submitted') DESC, scan.next_poll_at, scan.file_id\n\t\tLIMIT $1\n\t\t",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "file_id!: DBFileId",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 1,
+        "name": "analysis_id",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 2,
+        "name": "event_id",
+        "type_info": "Uuid"
+      },
+      {
+        "ordinal": 3,
+        "name": "poll_attempts",
+        "type_info": "Int2"
+      },
+      {
+        "ordinal": 4,
+        "name": "scanner",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 5,
+        "name": "status!",
+        "type_info": "Text"
+      },
+      {
+        "ordinal": 6,
+        "name": "project_id!: crate::database::models::DBProjectId",
+        "type_info": "Int8"
+      },
+      {
+        "ordinal": 7,
+        "name": "version_id!: DBVersionId",
+        "type_info": "Int8"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "1a9e0ffcea4d86c2548f6c2902268d7ef66a56294aa6f6993c7db762ba1f5ad9"
+}

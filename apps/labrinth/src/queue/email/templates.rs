@@ -500,48 +500,48 @@ async fn collect_template_variables(
 			};
 			let content_name = version_name
 				.as_ref()
-				.map(|version| format!("version {version} of {}", project.name))
+				.map(|version| format!("Version {version} of {}", project.name))
 				.unwrap_or_else(|| project.name.clone());
 			let (subject, heading, message, details, action_label, action_url) =
 				match status {
 					crate::models::v3::notifications::VirusTotalEmailStatus::Passed => (
-						"Your file check is complete".to_string(),
-						"The automatic file check is complete",
-						format!("ShroudEdit automatically checks uploaded files for possible security problems. The check for {content_name} is complete, and our team does not need to review it further."),
-						"This completes the automatic file check. It does not approve a newly submitted project by itself. The project still follows its normal publication review.",
-						"View project",
+						"Malware check passed! 🎉".to_string(),
+						"Malware check passed! 🎉",
+						format!("Good news! {content_name} passed the malware check."),
+						"Thanks for sharing your work with the Enshrouded community. Now go give your friends another reason to ask, “Wait, you can do that?”",
+						"Back to your project",
 						format!("https://shroudedit.com/project/{project_id_string}/versions"),
 					),
 					crate::models::v3::notifications::VirusTotalEmailStatus::ReviewRequired => (
-						"We’re reviewing a security alert".to_string(),
-						"We’re reviewing a possible security issue",
-						format!("An automated check reported a possible concern in {content_name}. False alerts can happen, so this does not necessarily mean the file is harmful."),
-						"Our moderation team is reviewing the result. Downloads will remain unavailable until the review is complete. We’ll email you when there is an update.",
-						"View project",
+						"We’re taking a closer look at your upload".to_string(),
+						"We’re taking a closer look at your upload",
+						format!("The malware check flagged something in {content_name}. Our moderation team will take a closer look to see what’s going on."),
+						"Downloads of this version are paused for now. There’s nothing you need to do yet. We’ll email you when there’s an update or if we need your help.\n\nThanks for bearing with us while we check things out.",
+						"View your project",
 						format!("https://shroudedit.com/project/{project_id_string}/versions"),
 					),
 					crate::models::v3::notifications::VirusTotalEmailStatus::ManuallyApproved => (
-						"A moderator cleared your file".to_string(),
-						"A moderator reviewed your file",
-						format!("An automated check reported a possible concern in {content_name}. A ShroudEdit moderator reviewed the result and cleared the file for download."),
-						"The blue download button shows that a moderator cleared the file. The project still follows its normal publication review, if that review is not complete yet.",
-						"View project",
+						"Your upload has been cleared! 🎉".to_string(),
+						"Your upload has been cleared! 🎉",
+						format!("Good news! Our moderation team has cleared the malware findings for {content_name}. The security block on this version has been lifted."),
+						"Thanks for hanging in there. That’s enough staring at a status page for one day. There are adventures to get back to!",
+						"Back to your project",
 						format!("https://shroudedit.com/project/{project_id_string}/versions"),
 					),
 					crate::models::v3::notifications::VirusTotalEmailStatus::UnsafeConfirmed => (
-						"A file was confirmed unsafe".to_string(),
-						"Our team confirmed a security issue in a file",
-						format!("Our moderation team reviewed the VirusTotal report for {content_name} and confirmed a security issue in that file."),
-						"The affected version cannot be downloaded. This decision applies to that version and does not reject the entire project. Other versions are reviewed separately.",
-						"View project",
-						format!("https://shroudedit.com/project/{project_id_string}/versions"),
+						"Your upload didn’t pass the malware review".to_string(),
+						"Your upload didn’t pass the malware review",
+						format!("Unfortunately, our moderation team confirmed a security issue in {content_name}. Downloads of this version are blocked."),
+						"This affects this version, not your whole project. Please check your files before uploading a corrected version.\n\nIf you think we’ve got something wrong or need help understanding the decision, reply in your moderation thread. Let’s work through it together.",
+						"Talk to the moderation team",
+						format!("https://shroudedit.com/project/{project_id_string}/moderation"),
 					),
 					crate::models::v3::notifications::VirusTotalEmailStatus::ScanFailed => (
-						"We couldn’t finish checking your file".to_string(),
-						"The automatic security check could not be completed",
-						format!("ShroudEdit could not get a complete result for {content_name}. This does not tell us whether the file is safe or unsafe."),
-						"Downloads will remain unavailable until a complete check is available. Please check your project page for the current status or contact support@shroudedit.com.",
-						"View project",
+						"The malware check hit a snag".to_string(),
+						"The malware check hit a snag",
+						format!("We couldn’t finish the malware check for {content_name} because of a scanning error. This was a failed check, not a malware detection."),
+						"Downloads of this version are on hold. You can check the current status on your project page.\n\nSorry for the hold-up. If you need a hand, reach us at support@shroudedit.com.",
+						"Check your project’s status",
 						format!("https://shroudedit.com/project/{project_id_string}/versions"),
 					),
 				};
@@ -873,7 +873,6 @@ async fn collect_template_variables(
 		NotificationBody::PaymentFailed { amount, service } => {
 			let url = format!("{}/{}", ENV.SITE_URL, ENV.SITE_BILLING_PATH,);
 
-			let mut map = HashMap::new();
 			map.insert(PAYMENTFAILED_AMOUNT, amount.clone());
 			map.insert(PAYMENTFAILED_SERVICE, service.clone());
 			map.insert(BILLING_URL, url);

@@ -39,7 +39,7 @@
 												projectV2.slug ? projectV2.slug : projectV2.id
 											}/version/${encodeURI(version.displayUrlEnding ? version.displayUrlEnding : version.id)}`"
 										>
-											{{ version.name }}
+											{{ formatVersionLabel(version) }}
 										</nuxt-link>
 									</h2>
 									<span v-if="version.author">
@@ -61,7 +61,7 @@
 									:disabled="!canDownloadVersion(version)"
 									:color="canDownloadVersion(version) ? malwareDownloadColor(version) : undefined"
 									:download="getPrimaryFile(version)?.filename"
-									:title="`Download ${version.name}`"
+									:title="`Download ${formatVersionLabel(version)}`"
 								>
 									<DownloadIcon aria-hidden="true" />
 									Download
@@ -93,6 +93,7 @@
 import { DownloadIcon, SpinnerIcon } from '@shroudedit/assets'
 import {
 	ButtonLink,
+	formatVersionLabel,
 	getEnvironmentFilterValue,
 	injectProjectPageContext,
 	injectShroudEditClient,

@@ -663,7 +663,7 @@ async fn can_create_version_with_ordering() {
 				env.api
 					.add_public_version_deserialized_common(
 						alpha_project_id_parsed,
-						"1.2.3.4",
+						"1.2.4",
 						TestFile::BasicMod,
 						Some(1),
 						None,
@@ -725,7 +725,7 @@ async fn version_ordering_for_specified_orderings_orders_lower_order_first() {
 			env.api
 				.add_public_version_deserialized_common(
 					alpha_project_id_parsed,
-					"1.2.3.4",
+					"1.2.4",
 					TestFile::BasicMod,
 					Some(1),
 					None,
@@ -764,7 +764,7 @@ async fn version_ordering_when_unspecified_orders_oldest_first() {
 			env.api
 				.add_public_version_deserialized_common(
 					alpha_project_id_parsed,
-					"1.2.3.4",
+					"1.2.4",
 					TestFile::BasicMod,
 					None,
 					None,
@@ -798,7 +798,7 @@ async fn version_ordering_when_specified_orders_specified_before_unspecified() {
 			env.api
 				.add_public_version_deserialized_common(
 					alpha_project_id_parsed,
-					"1.2.3.4",
+					"1.2.4",
 					TestFile::BasicMod,
 					Some(1000),
 					None,

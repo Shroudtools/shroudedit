@@ -25,6 +25,9 @@ pub fn get_image_ext(content_type: &str) -> Option<&'static str> {
 pub fn project_file_type(ext: &str) -> Option<&str> {
 	match ext {
 		"zip" => Some("application/zip"),
+		"kiln" => Some("application/vnd.kiln.mod+zip"),
+		"kilnpack" => Some("application/vnd.kiln.pack+zip"),
+		"kschem" => Some("application/octet-stream"),
 		"sfpack" => Some(SFPACK_MIME_TYPE),
 		"sfbp" => Some("application/octet-stream"),
 		"asc" | "gpg" | "sig" => Some("application/pgp-signature"),

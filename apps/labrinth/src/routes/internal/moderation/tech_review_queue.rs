@@ -16,7 +16,10 @@ use crate::{
 	env::ENV,
 	models::{
 		notifications::{NotificationBody, VirusTotalEmailStatus},
-		projects::{FileMalwareScan, MalwareStatus, Version, VersionStatus},
+		projects::{
+			FileMalwareCheck, FileMalwareScan, MalwareScanner, MalwareStatus,
+			Version, VersionStatus,
+		},
 		threads::MessageBody,
 	},
 	routes::ApiError,
@@ -150,6 +153,7 @@ pub(crate) struct FileScanResult {
 	pub scan_complete: bool,
 	pub unresolved: bool,
 	pub confirmed: bool,
+	pub report_scanner: MalwareScanner,
 }
 
 pub(crate) async fn file_scan_results<'a>(
@@ -164,7 +168,7 @@ pub(crate) async fn file_scan_results<'a>(
 	let rows = sqlx::query!(
 		r#"
 		SELECT f.id, v.mod_id, f.version_id, v.status AS version_status,
-			s.status::text AS "scan_status?", s.analysis_id AS "analysis_id?",
+			s.status::text AS "scan_status?", s.analysis_id AS "analysis_id?", s.scanner AS "scanner?",
 			s.submitted_at AS "submitted_at?",
 			s.analysis AS "analysis?: sqlx::types::Json<Value>",
 			(
@@ -173,7 +177,7 @@ pub(crate) async fn file_scan_results<'a>(
 					ORDER BY d.engine_name, d.category, d.result, (d.scope = 'local') DESC
 				)
 				FROM virustotal_finding_verdicts d
-				WHERE d.sha256 = s.sha256
+				WHERE d.sha256 = s.sha256 AND d.scanner = s.scanner
 					AND (
 						(d.scope = 'local' AND d.file_id = f.id AND d.updated_at >= s.checked_at)
 						OR d.scope = 'global'
@@ -191,57 +195,157 @@ pub(crate) async fn file_scan_results<'a>(
 	.await
 	.wrap_internal_err("reading file malware scans")?;
 
-	Ok(rows
-		.into_iter()
-		.map(|row| {
-			let mut result = FileScanResult {
-				project_id: DBProjectId(row.mod_id),
-				version_id: DBVersionId(row.version_id),
-				version_status: VersionStatus::from_string(&row.version_status),
-				scan_complete: matches!(
-					row.scan_status.as_deref(),
-					Some("completed" | "failed" | "unknown")
-				),
-				malware: FileMalwareScan {
-					status: MalwareStatus::Pending,
-					analysis_url: row
-						.analysis_id
-						.as_ref()
-						.filter(|_| row.submitted_at.is_some())
-						.map(|id| {
-							format!(
-								"https://www.virustotal.com/gui/file-analysis/{id}"
-							)
-						}),
-					failed: matches!(
-						row.scan_status.as_deref(),
-						Some("failed" | "unknown")
+	let mut results: HashMap<DBFileId, FileScanResult> = HashMap::new();
+	for row in rows {
+		let scanner = if row.scanner.as_deref() == Some("virustotal") {
+			MalwareScanner::Virustotal
+		} else {
+			MalwareScanner::Clamav
+		};
+		let result =
+			results
+				.entry(DBFileId(row.id))
+				.or_insert_with(|| FileScanResult {
+					project_id: DBProjectId(row.mod_id),
+					version_id: DBVersionId(row.version_id),
+					version_status: VersionStatus::from_string(
+						&row.version_status,
 					),
-				},
-				unresolved: false,
-				confirmed: false,
-			};
-			if row.scan_status.as_deref() == Some("completed")
-				&& result.malware.analysis_url.is_some()
-			{
-				let decisions = row
-					.decisions
-					.map(|decisions| decisions.0)
-					.unwrap_or_default();
-				match row.analysis.as_ref().and_then(|analysis| {
-					assess_analysis(&analysis.0, &decisions)
-				}) {
-					Some((status, unresolved, confirmed)) => {
-						result.malware.status = status;
-						result.unresolved = unresolved;
-						result.confirmed = confirmed;
-					}
-					None => result.malware.failed = true,
+					malware: FileMalwareScan::default(),
+					scan_complete: false,
+					unresolved: false,
+					confirmed: false,
+					report_scanner: MalwareScanner::Clamav,
+				});
+		let complete = matches!(
+			row.scan_status.as_deref(),
+			Some("completed" | "failed" | "unknown")
+		);
+		let mut check = FileMalwareCheck {
+			scanner,
+			status: MalwareStatus::Pending,
+			requested: row.scan_status.is_some(),
+			failed: matches!(
+				row.scan_status.as_deref(),
+				Some("failed" | "unknown")
+			),
+			analysis_url: row
+				.analysis_id
+				.as_ref()
+				.filter(|_| {
+					scanner == MalwareScanner::Virustotal
+						&& row.submitted_at.is_some()
+				})
+				.map(|id| {
+					format!("https://www.virustotal.com/gui/file-analysis/{id}")
+				}),
+		};
+		if row.scan_status.as_deref() == Some("completed")
+			&& row.submitted_at.is_some()
+		{
+			let decisions =
+				row.decisions.map(|value| value.0).unwrap_or_default();
+			match row.analysis.as_ref().and_then(|analysis| {
+				assess_analysis(&analysis.0, &decisions, scanner)
+			}) {
+				Some((status, unresolved, confirmed)) => {
+					check.status = status;
+					result.unresolved |= unresolved;
+					result.confirmed |= confirmed;
 				}
+				None => check.failed = true,
 			}
-			(DBFileId(row.id), result)
-		})
-		.collect())
+		}
+		if scanner == MalwareScanner::Clamav {
+			result.scan_complete = complete;
+		}
+		result.malware.checks.push(check);
+	}
+	for result in results.values_mut() {
+		if !result
+			.malware
+			.checks
+			.iter()
+			.any(|check| check.scanner == MalwareScanner::Clamav)
+		{
+			result.malware.checks.push(FileMalwareCheck {
+				scanner: MalwareScanner::Clamav,
+				status: MalwareStatus::Pending,
+				requested: false,
+				failed: false,
+				analysis_url: None,
+			});
+		}
+		if ENV.VIRUSTOTAL_ENABLED
+			&& !result
+				.malware
+				.checks
+				.iter()
+				.any(|check| check.scanner == MalwareScanner::Virustotal)
+		{
+			result.malware.checks.push(FileMalwareCheck {
+				scanner: MalwareScanner::Virustotal,
+				status: MalwareStatus::Pending,
+				requested: false,
+				failed: false,
+				analysis_url: None,
+			});
+		}
+		result
+			.malware
+			.checks
+			.sort_by_key(|check| check.scanner == MalwareScanner::Virustotal);
+		let primary = result
+			.malware
+			.checks
+			.iter()
+			.find(|check| check.scanner == MalwareScanner::Clamav)
+			.expect("primary scan exists");
+		result.malware.status = primary.status;
+		result.malware.failed = primary.failed;
+		if result
+			.malware
+			.checks
+			.iter()
+			.any(|check| check.status == MalwareStatus::Blocked)
+		{
+			result.malware.status = MalwareStatus::Blocked;
+		} else if primary.status.allows_download()
+			&& result
+				.malware
+				.checks
+				.iter()
+				.any(|check| check.status == MalwareStatus::ManuallyApproved)
+		{
+			result.malware.status = MalwareStatus::ManuallyApproved;
+		}
+		let selected = result
+			.malware
+			.checks
+			.iter()
+			.find(|check| check.status == MalwareStatus::Blocked)
+			.or_else(|| {
+				(primary.requested && !primary.status.allows_download())
+					.then_some(primary)
+			})
+			.or_else(|| {
+				result.malware.checks.iter().find(|check| {
+					check.scanner == MalwareScanner::Virustotal
+						&& check.requested
+				})
+			})
+			.unwrap_or(primary);
+		result.report_scanner = selected.scanner;
+		result.malware.analysis_url =
+			selected.analysis_url.clone().or_else(|| {
+				result.malware.checks.iter().find_map(|check| {
+					(check.scanner == MalwareScanner::Virustotal)
+						.then(|| check.analysis_url.clone())
+						.flatten()
+				})
+			});
+	}
+	Ok(results)
 }
 
 pub(crate) async fn version_malware_statuses<'a>(
@@ -392,6 +496,7 @@ async fn project_team_members(
 fn assess_analysis(
 	analysis: &Value,
 	decisions: &[[String; 4]],
+	scanner: MalwareScanner,
 ) -> Option<(MalwareStatus, bool, bool)> {
 	let malicious = analysis["stats"]["malicious"].as_u64()?;
 	let suspicious = analysis["stats"]["suspicious"].as_u64()?;
@@ -399,7 +504,13 @@ fn assess_analysis(
 	if findings.is_empty() {
 		return None;
 	}
-	let threshold = u64::from(ENV.VIRUSTOTAL_DETECTION_THRESHOLD.max(1));
+	let threshold = u64::from(
+		match scanner {
+			MalwareScanner::Clamav => 1,
+			MalwareScanner::Virustotal => ENV.VIRUSTOTAL_DETECTION_THRESHOLD,
+		}
+		.max(1),
+	);
 	let mut unresolved = false;
 	let mut confirmed = false;
 	let mut manually_approved = false;
