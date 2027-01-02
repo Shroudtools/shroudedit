@@ -9,11 +9,4 @@ import { Link as VLink, Text } from '@vue-email/components'
 			>Discord</VLink
 		>,<br />The ShroudEdit team
 	</Text>
-
-	<Text class="text-base">
-		Need a hand? We’re here at
-		<VLink href="mailto:support@shroudedit.com" class="text-mail-brand underline"
-			>support@shroudedit.com</VLink
-		>.
-	</Text>
 </template>
