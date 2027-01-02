@@ -309,7 +309,14 @@
 						color="brand"
 						@click="() => createProjectVersionModal?.openCreateVersionModal()"
 					>
-						<PlusIcon /> Create version
+						<PlusIcon />
+						{{
+							formatMessage(
+								projectV3?.project_types.includes('blueprint')
+									? messages.uploadBlueprint
+									: messages.createVersion,
+							)
+						}}
 					</Button>
 				</div>
 			</div>
@@ -373,6 +380,7 @@ const client = injectShroudEditClient()
 const { addNotification } = injectNotificationManager()
 const { formatMessage } = useVIntl()
 const {
+	projectV3,
 	projectV2: project,
 	currentMember,
 	versions,
@@ -394,6 +402,18 @@ const flags = useFeatureFlags()
 const auth = await useAuth()
 
 const createProjectVersionModal = useTemplateRef('create-project-version-modal')
+watch(
+	[() => route.query.upload, currentMember, createProjectVersionModal],
+	async ([upload, member, modal]) => {
+		if (upload !== '1' || !member || !modal) return
+		await modal.openCreateVersionModal()
+		const query = { ...route.query }
+		delete query.upload
+		await navigateTo({ query }, { replace: true })
+	},
+	{ immediate: true },
+)
+
 const deleteVersionModal = ref<InstanceType<typeof ConfirmModal>>()
 const selectedVersion = ref<string | null>(null)
 
@@ -483,6 +503,8 @@ const withheldVersions = computed(() =>
 )
 
 const messages = defineMessages({
+	uploadBlueprint: { id: 'project.versions.upload-blueprint', defaultMessage: 'Upload blueprint' },
+	createVersion: { id: 'project.versions.create-version', defaultMessage: 'Create version' },
 	withheldVersionsWarningTitle: {
 		id: 'project.versions.withheld-versions-warning.title',
 		defaultMessage:

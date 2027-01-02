@@ -560,12 +560,7 @@ pub async fn version_edit_helper(
 			)));
 		}
 		if is_blueprint {
-			for field in [
-				"blueprint_format_version",
-				"blueprint_width",
-				"blueprint_height",
-				"blueprint_depth",
-			] {
+			for field in ["blueprint_format_version"] {
 				if let Some(value) = new_version.fields.get(field)
 					&& version_item
 						.version_fields
@@ -575,7 +570,7 @@ pub async fn version_edit_helper(
 							stored.value.serialize_internal() != *value
 						}) {
 					return Err(ApiError::Request(eyre::eyre!(
-						"blueprint format and dimensions are defined by the uploaded file"
+						"blueprint format is defined by the uploaded file"
 					)));
 				}
 			}

@@ -18,6 +18,7 @@ static EXTENSION_VALIDATOR: LazyLock<jsonschema::Validator> =
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	super::PackageValidatorInfo {
+		formats: Vec::new(),
 		name: "ShroudForge · Mod".to_string(),
 		schema_version: Some("1.9.0".to_string()),
 		manifest_filename: "mod.json".to_string(),

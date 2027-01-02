@@ -501,7 +501,9 @@ async function createProject() {
 		}
 
 		modal.value?.hide()
-		await router.push(`/project/${slug.value}/settings`)
+		await router.push(
+			`/project/${slug.value}/settings${projectType.value === 'blueprint' ? '/versions?upload=1' : ''}`,
+		)
 	} catch (err: unknown) {
 		const error = err as { data?: { description?: string } }
 		addNotification({

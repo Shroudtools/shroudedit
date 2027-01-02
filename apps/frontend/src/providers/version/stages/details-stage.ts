@@ -9,7 +9,12 @@ import type { ManageVersionContextValue } from '../manage-version-modal'
 export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	id: 'add-details',
 	stageContent: markRaw(DetailsStage),
-	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Details'),
+	title: (ctx) =>
+		ctx.projectType.value === 'blueprint'
+			? 'Blueprint'
+			: ctx.editingVersion.value
+				? 'Edit version'
+				: 'Details',
 	maxWidth: '744px',
 	disableClose: (ctx) => ctx.isUploading.value,
 	cannotNavigateForward: (ctx) => !ctx.versionDetailsValid.value,

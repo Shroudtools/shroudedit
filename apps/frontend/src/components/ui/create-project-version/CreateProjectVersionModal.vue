@@ -38,7 +38,7 @@ provideManageVersionContext(ctx)
 
 const { newDraftVersion, editingVersion, handleNewFiles, loadPackageValidators } = ctx
 
-const { projectV2 } = injectProjectPageContext()
+const { projectV2, projectV3 } = injectProjectPageContext()
 const { addNotification } = injectNotificationManager()
 const { labrinth } = injectShroudEditClient()
 
@@ -67,7 +67,12 @@ async function openEditVersionModal(versionId: string, projectId: string, stageI
 			blueprint_installation: versionData.blueprint_installation,
 		}
 
-		await openCreateVersionModal(draftVersionData, stageId)
+		await openCreateVersionModal(
+			draftVersionData,
+			projectV3.value?.project_types.includes('blueprint') && (!stageId || stageId === 'metadata')
+				? 'add-details'
+				: stageId,
+		)
 	} catch (err: any) {
 		addNotification({
 			title: 'An error occurred',

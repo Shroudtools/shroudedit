@@ -24,7 +24,12 @@ export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 			? ctx.uploadProgress.value.progress >= 1
 				? 'Creating version'
 				: `Uploading ${Math.round(ctx.uploadProgress.value.progress * 100)}%`
-			: 'Create version',
+			: ctx.projectType.value === 'blueprint'
+				? ctx.formatMessage({
+						id: 'project.versions.upload-blueprint',
+						defaultMessage: 'Upload blueprint',
+					})
+				: 'Create version',
 		icon: ctx.isSubmitting.value ? SpinnerIcon : PlusIcon,
 		iconPosition: 'before',
 		iconClass: ctx.isSubmitting.value ? 'animate-spin' : undefined,

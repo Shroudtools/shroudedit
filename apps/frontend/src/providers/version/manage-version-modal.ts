@@ -120,6 +120,12 @@ export interface ManageVersionContextValue {
 	existingFilesToDelete: Ref<Labrinth.Versions.v3.VersionFileHash['sha1'][]>
 	inferredVersionData: Ref<InferredVersionInfo | undefined>
 	projectName: ComputedRef<string>
+	blueprintName: Ref<string>
+	blueprintFileSaved: ComputedRef<boolean>
+	blueprintCoverFile: Ref<File | undefined>
+	blueprintCoverUrl: Ref<string | undefined>
+	blueprintFormats: ComputedRef<ComboboxOption<number>[]>
+	canEditProjectName: ComputedRef<boolean>
 	inferredProjectName: ComputedRef<string | undefined>
 	projectNameDiffers: ComputedRef<boolean>
 	projectNameKept: ComputedRef<boolean>
@@ -171,6 +177,7 @@ export interface ManageVersionContextValue {
 	noDependenciesProject: ComputedRef<boolean>
 
 	// Stage helpers
+	formatMessage: (message: MessageDescriptor, values?: Record<string, unknown>) => string
 	getNextLabel: (currentIndex?: number | null) => string
 	saveButtonConfig: () => StageButtonConfig
 	usePackageValue: (key: ComparableField) => void
@@ -311,11 +318,23 @@ export function createManageVersionContext(
 ): ManageVersionContextValue {
 	const { labrinth } = injectShroudEditClient()
 	const { addNotification } = injectNotificationManager()
-	const { invalidate, projectV2, projectV3, currentMember, patchProjectV3 } =
-		injectProjectPageContext()
+	const {
+		invalidate,
+		projectV2,
+		projectV3,
+		currentMember,
+		patchProjectV3,
+		createGalleryItem,
+		editGalleryItem,
+	} = injectProjectPageContext()
 	const { formatMessage } = useVIntl()
 
 	// State
+	const blueprintName = ref('')
+	const blueprintCoverFile = ref<File>()
+	const blueprintCoverUrl = ref<string>()
+	const uploadedBlueprintId = ref<string>()
+	const blueprintFileSaved = computed(() => Boolean(uploadedBlueprintId.value))
 	const draftVersion = ref<Labrinth.Versions.v3.DraftVersion>(structuredClone(EMPTY_DRAFT_VERSION))
 	const filesToAdd = ref<Labrinth.Versions.v3.DraftVersionFile[]>([])
 	const existingFilesToDelete = ref<Labrinth.Versions.v3.VersionFileHash['sha1'][]>([])
@@ -402,6 +421,16 @@ export function createManageVersionContext(
 		return [...new Map(validators.map((validator) => [validator.id, validator])).values()]
 	})
 	const activePackageValidator = computed(() => activePackageValidators.value[0])
+	const blueprintFormats = computed<ComboboxOption<number>[]>(() =>
+		(activePackageValidator.value?.formats ?? []).map(({ version: value }) => ({
+			value,
+			label: formatMessage(
+				{ id: 'blueprint.upload.format-version', defaultMessage: '{format} · Version {version}' },
+				{ format: activePackageValidator.value?.file_extensions[0]?.toUpperCase(), version: value },
+			),
+		})),
+	)
+
 	const manifestFilename = computed(
 		() => activePackageValidator.value?.manifest_filename ?? 'mod.json',
 	)
@@ -537,22 +566,23 @@ export function createManageVersionContext(
 				? (inferredVersionData.value?.version_number ?? version.version_number)
 				: version.version_number
 		if (
-			!/^[a-zA-Z0-9!@$()`.+,_"-]+$/.test(number) ||
+			(!(projectType.value === 'blueprint' && !number) &&
+				!/^[a-zA-Z0-9!@$()`.+,_"-]+$/.test(number)) ||
 			number.length > 32 ||
 			(version.name?.trim().length ?? 0) > 120
 		)
 			return false
 		if (projectType.value !== 'blueprint') return true
 		const format = version.blueprint_format_version
-		return Boolean(
-			typeof format === 'number' &&
-			Number.isInteger(format) &&
-			format >= 1 &&
-			format <= 2147483647 &&
-			[version.blueprint_width, version.blueprint_height, version.blueprint_depth].every(
-				(value) =>
-					typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 65536,
-			),
+		const nameLength = [...blueprintName.value.trim()].length
+		return (
+			nameLength >= 3 &&
+			nameLength <= 64 &&
+			(editingVersion.value ||
+				Boolean(
+					activePackageValidator.value?.formats?.some((entry) => entry.version === format) &&
+					inferredVersionData.value?.blueprint_format_version === format,
+				))
 		)
 	})
 	const compatibilityReady = computed(() => {
@@ -569,7 +599,9 @@ export function createManageVersionContext(
 			publicationDecisions.value.environment === 'package'
 				? (inferredVersionData.value?.environment ?? draft.environment)
 				: draft.environment
-		return Boolean(loaders.length && games.length && (noEnvironmentProject.value || environment))
+		return projectType.value === 'blueprint'
+			? Boolean(loaders.length && versionDetailsValid.value)
+			: Boolean(loaders.length && games.length && (noEnvironmentProject.value || environment))
 	})
 	const publicationReady = computed(
 		() =>
@@ -622,6 +654,10 @@ export function createManageVersionContext(
 		packageValidationRevision.value++
 		automaticallyFilledFields = {}
 		keptProjectName.value = undefined
+		uploadedBlueprintId.value = undefined
+		blueprintName.value = projectName.value
+		blueprintCoverFile.value = undefined
+		blueprintCoverUrl.value = projectV2.value.gallery?.find((image) => image.featured)?.url
 		draftVersion.value = cloneDraftVersion(version)
 		originalDependencies.value = cloneReactiveValue(draftVersion.value.dependencies ?? [])
 		if (!version && ['mod', 'modpack'].includes(projectType.value)) {
@@ -667,7 +703,10 @@ export function createManageVersionContext(
 						loader.package_validators.some(
 							(validator) =>
 								!Array.isArray(validator.schemas) ||
-								!validator.schemas.length ||
+								(validator.project_type !== 'blueprint' && !validator.schemas.length) ||
+								(projectType.value === 'blueprint' &&
+									validator.project_type === 'blueprint' &&
+									!validator.formats?.length) ||
 								typeof validator.name !== 'string' ||
 								typeof validator.manifest_filename !== 'string' ||
 								!['manifest', 'identity', 'archive', 'blueprint'].includes(validator.check_scope) ||
@@ -689,7 +728,9 @@ export function createManageVersionContext(
 
 	async function handleNewFiles(newFiles: File[]) {
 		if (handlingNewFiles.value || newFiles.length === 0) return
-		const acceptedFiles = newFiles.filter(isFileWithinSizeLimit)
+		const acceptedFiles = (
+			projectType.value === 'blueprint' ? newFiles.slice(0, 1) : newFiles
+		).filter(isFileWithinSizeLimit)
 		if (acceptedFiles.length === 0) return
 		const exactFileCount =
 			projectType.value === 'modpack' ? 1 : activePackageValidator.value?.exact_file_count
@@ -737,6 +778,7 @@ export function createManageVersionContext(
 	}
 
 	async function replacePrimaryFile(file: File) {
+		if (uploadedBlueprintId.value) return
 		if (!editingVersion.value && isFileWithinSizeLimit(file)) {
 			filesToAdd.value[0] = { file }
 			await preparePackageMetadata()
@@ -797,6 +839,7 @@ export function createManageVersionContext(
 
 	// Stage visibility computeds (inlined)
 	const noEnvironmentProject = computed(() => {
+		if (projectType.value === 'blueprint') return true
 		const loaders =
 			publicationDecisions.value.loaders === 'package'
 				? (inferredVersionData.value?.loaders ?? draftVersion.value.loaders)
@@ -806,6 +849,7 @@ export function createManageVersionContext(
 	})
 	const noDependenciesProject = computed(
 		() =>
+			projectType.value === 'blueprint' ||
 			activePackageValidator.value?.id === 'shroudforge-modpack' ||
 			Boolean(
 				inferredVersionData.value?.mod_id &&
@@ -997,6 +1041,10 @@ export function createManageVersionContext(
 		} catch (error) {
 			if (operation.isCurrent()) {
 				applyInferredMetadata({})
+				if (projectType.value === 'blueprint') {
+					packageValidationStatus.value = 'failed'
+					packageValidationErrors.value = [error instanceof Error ? error.message : String(error)]
+				}
 				console.error('Error reading version package metadata', error)
 			}
 		} finally {
@@ -1095,34 +1143,18 @@ export function createManageVersionContext(
 			if (!operation.isCurrent()) return
 			inferredVersionData.value = inferred
 			preparedPackageRevision.value = packageValidationRevision.value
-			if (validator.project_type === 'blueprint') {
-				const blueprintMismatches = (
-					[
-						[
-							'format',
-							inferred.blueprint_format_version,
-							draftVersion.value.blueprint_format_version,
-						],
-						['width', inferred.blueprint_width, draftVersion.value.blueprint_width],
-						['height', inferred.blueprint_height, draftVersion.value.blueprint_height],
-						['depth', inferred.blueprint_depth, draftVersion.value.blueprint_depth],
-					] as const
-				)
-					.filter(([_, packageValue, publicationValue]) => packageValue !== publicationValue)
-					.map(
-						([field, packageValue, publicationValue]) =>
-							`Blueprint ${field} ${packageValue} does not match the published value ${publicationValue}.`,
-					)
-				if (!draftVersion.value.game_versions.length)
-					blueprintMismatches.push('A blueprint needs a game version.')
-				if (
-					validator.id === 'shroudforge-blueprint' &&
-					draftVersion.value.game_versions.length !== 1
-				) {
-					blueprintMismatches.push('SFBP blueprints must target exactly one game version.')
-				}
-				packageValidationErrors.value = blueprintMismatches
+			if (
+				validator.project_type === 'blueprint' &&
+				inferred.blueprint_format_version !== draftVersion.value.blueprint_format_version
+			) {
+				packageValidationErrors.value = [
+					formatMessage({
+						id: 'blueprint.format-mismatch',
+						defaultMessage: 'The selected format does not match the uploaded file.',
+					}),
+				]
 			}
+
 			packageValidationStatus.value = packageValidationErrors.value.length ? 'failed' : 'passed'
 		} catch (error) {
 			if (!operation.isCurrent()) return
@@ -1151,6 +1183,10 @@ export function createManageVersionContext(
 	async function adoptProjectName() {
 		if (!canAdoptProjectName.value) return
 		const name = inferredProjectName.value
+		if (projectType.value === 'blueprint' && name) {
+			blueprintName.value = name
+			return
+		}
 		const previousName = projectName.value
 		const revision = packageValidationRevision.value
 		const projectId = draftVersion.value.project_id
@@ -1328,6 +1364,43 @@ export function createManageVersionContext(
 		{ immediate: true },
 	)
 
+	async function saveBlueprintProjectDetails() {
+		if (projectType.value !== 'blueprint' || !canEditProjectName.value) return
+		if (blueprintName.value.trim() !== projectName.value) {
+			if (!(await patchProjectV3({ name: blueprintName.value.trim() })))
+				throw new Error(
+					formatMessage({
+						id: 'blueprint.name-save-failed',
+						defaultMessage: 'The file was saved. Retry saving the blueprint name.',
+					}),
+				)
+		}
+		if (blueprintCoverFile.value) {
+			if (!(await createGalleryItem(blueprintCoverFile.value, undefined, undefined, true)))
+				throw new Error(
+					formatMessage({
+						id: 'blueprint.cover-save-failed',
+						defaultMessage: 'The file was saved. Retry saving the title image.',
+					}),
+				)
+			blueprintCoverFile.value = undefined
+			blueprintCoverUrl.value = undefined
+		} else if (
+			blueprintCoverUrl.value &&
+			!projectV2.value.gallery?.some(
+				(image) => image.url === blueprintCoverUrl.value && image.featured,
+			)
+		) {
+			if (!(await editGalleryItem(blueprintCoverUrl.value, undefined, undefined, true)))
+				throw new Error(
+					formatMessage({
+						id: 'blueprint.cover-save-failed',
+						defaultMessage: 'The file was saved. Retry saving the title image.',
+					}),
+				)
+		}
+	}
+
 	// Submission handlers
 	async function handleCreateVersion() {
 		if (isSubmitting.value || isUpdatingProjectName.value) return
@@ -1361,19 +1434,19 @@ export function createManageVersionContext(
 		if (noEnvironmentProject.value) version.environment = undefined
 
 		try {
-			const uploadHandle = labrinth.versions_v3.createVersion(
-				version,
-				files,
-				projectType.value ?? null,
-			)
-
-			// Subscribe to progress updates
-			uploadHandle.onProgress((progress) => {
-				uploadProgress.value = progress
-			})
-
-			// Wait for upload to complete
-			await uploadHandle.promise
+			if (projectType.value !== 'blueprint' || !uploadedBlueprintId.value) {
+				const uploadHandle = labrinth.versions_v3.createVersion(
+					version,
+					files,
+					projectType.value ?? null,
+				)
+				uploadHandle.onProgress((progress) => {
+					uploadProgress.value = progress
+				})
+				const created = await uploadHandle.promise
+				if (projectType.value === 'blueprint') uploadedBlueprintId.value = created.id
+			}
+			await saveBlueprintProjectDetails()
 
 			isUploading.value = false
 			await nextTick()
@@ -1448,14 +1521,14 @@ export function createManageVersionContext(
 				version_number: version.version_number,
 				changelog: version.changelog,
 				version_type: version.version_type,
-				game_versions: version.game_versions,
+				game_versions: projectType.value === 'blueprint' ? undefined : version.game_versions,
 				loaders: version.loaders,
 				environment: version.environment,
 				blueprint_format_version: version.blueprint_format_version,
 				world_editor_version: version.world_editor_version?.trim() || undefined,
-				blueprint_width: version.blueprint_width,
-				blueprint_height: version.blueprint_height,
-				blueprint_depth: version.blueprint_depth,
+				blueprint_width: projectType.value === 'blueprint' ? undefined : version.blueprint_width,
+				blueprint_height: projectType.value === 'blueprint' ? undefined : version.blueprint_height,
+				blueprint_depth: projectType.value === 'blueprint' ? undefined : version.blueprint_depth,
 				blueprint_installation: version.blueprint_installation,
 				file_types: version.existing_files
 					?.filter((file) => file.file_type)
@@ -1499,6 +1572,7 @@ export function createManageVersionContext(
 				})
 			}
 
+			await saveBlueprintProjectDetails()
 			modal.value?.hide()
 			addNotification({
 				title: 'Project version saved',
@@ -1571,6 +1645,12 @@ export function createManageVersionContext(
 		existingFilesToDelete,
 		inferredVersionData,
 		projectName,
+		blueprintName,
+		blueprintFileSaved,
+		blueprintCoverFile,
+		blueprintCoverUrl,
+		blueprintFormats,
+		canEditProjectName,
 		inferredProjectName,
 		projectNameDiffers,
 		projectNameKept,
@@ -1622,6 +1702,7 @@ export function createManageVersionContext(
 		noDependenciesProject,
 
 		// Stage helpers
+		formatMessage,
 		getNextLabel,
 		saveButtonConfig,
 		usePackageValue,

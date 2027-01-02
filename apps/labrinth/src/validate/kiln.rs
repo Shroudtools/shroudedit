@@ -14,6 +14,7 @@ static MANIFEST_VALIDATOR: LazyLock<jsonschema::Validator> =
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	super::PackageValidatorInfo {
+		formats: Vec::new(),
 		name: "Kiln · Mod".to_string(),
 		schema_version: Some("2".to_string()),
 		manifest_filename: "kiln.mod.json".to_string(),

@@ -146,18 +146,18 @@ export const contentRuleMessages = defineMessages({
 		defaultMessage: 'ShroudForge Blueprints (.sfbp)',
 	},
 	blueprintsBody: {
-		id: 'legal.rules.blueprints.body',
+		id: 'legal.rules.blueprints.format-body',
 		defaultMessage:
-			'New <code>.sfbp</code> uploads must be genuine <blueprint>Blueprints</blueprint> in JSON format 8 and match the supported Blueprint schema. Select only ShroudForge and exactly one supported game version. Published format version and dimensions must match the file.',
+			'Upload a <code>.sfbp</code> <blueprint>Blueprint</blueprint> in format 7 or 8 for ShroudForge. The selected format must match the file.',
 	},
 	kilnBlueprintsTitle: {
 		id: 'legal.rules.kiln-blueprints.title',
 		defaultMessage: 'Kiln Blueprints (.kschem)',
 	},
 	kilnBlueprintsBody: {
-		id: 'legal.rules.kiln-blueprints.body',
+		id: 'legal.rules.kiln-blueprints.format-body',
 		defaultMessage:
-			'Kiln <blueprint>Blueprints</blueprint> use <code>.kschem</code> format 1 with a valid schematic header and cell data. Select only Kiln and at least one supported game version. Published format version and dimensions must match the file.',
+			'Kiln <blueprint>Blueprints</blueprint> use <code>.kschem</code> format 1. The selected format must match the file.',
 	},
 	blueprintRightsTitle: {
 		id: 'legal.rules.blueprint-rights.title',

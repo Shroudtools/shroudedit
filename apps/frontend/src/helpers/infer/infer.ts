@@ -24,6 +24,7 @@ export type InferredVersionInfo = Partial<
 	>
 > & {
 	project_name?: string
+	blueprint_thumbnail?: string
 	requires_environment_selection?: boolean
 	package_format_version?: number
 	mod_id?: string

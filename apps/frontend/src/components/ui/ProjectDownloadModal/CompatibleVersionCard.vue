@@ -30,10 +30,18 @@
 					class="block min-w-0 text-contrast no-underline hover:underline"
 				>
 					<span ref="versionNumberRef" class="block truncate font-semibold">
-						{{ version.version_number }}
+						{{
+							project.actualProjectType === 'blueprint'
+								? primaryFile?.filename
+								: version.version_number
+						}}
 					</span>
 				</nuxt-link>
-				<VersionChannelTag :channel="version.version_type" class="relative -top-px !py-1" />
+				<VersionChannelTag
+					v-if="project.actualProjectType !== 'blueprint'"
+					:channel="version.version_type"
+					class="relative -top-px !py-1"
+				/>
 			</div>
 			<div class="flex min-w-0 items-center gap-1.5 text-sm text-secondary">
 				<span v-tooltip="publishedTooltip" class="min-w-0 truncate">

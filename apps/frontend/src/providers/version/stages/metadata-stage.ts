@@ -8,6 +8,7 @@ import type { ManageVersionContextValue } from '../manage-version-modal'
 
 export const stageConfig: StageConfigInput<ManageVersionContextValue> = {
 	id: 'metadata',
+	skip: (ctx) => ctx.projectType.value === 'blueprint',
 	stageContent: markRaw(MetadataStage),
 	title: (ctx) => (ctx.editingVersion.value ? 'Edit version' : 'Metadata'),
 	nonProgressStage: (ctx) => ctx.editingVersion.value,

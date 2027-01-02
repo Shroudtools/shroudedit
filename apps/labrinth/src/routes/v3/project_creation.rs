@@ -1170,13 +1170,14 @@ async fn create_initial_version(
 		)));
 	}
 
-	version_data.validate().map_err(|err| {
-		CreateError::ValidationError(validation_errors_to_string(err, None))
-	})?;
-
 	// Randomly generate a new id to be used for the version
 	let version_id: VersionId =
 		models::generate_version_id(transaction).await?.into();
+	let mut version_data = version_data.clone();
+	version_data.normalize_blueprint(project_type, version_id);
+	version_data.validate().map_err(|err| {
+		CreateError::ValidationError(validation_errors_to_string(err, None))
+	})?;
 
 	let loaders = version_data
 		.loaders

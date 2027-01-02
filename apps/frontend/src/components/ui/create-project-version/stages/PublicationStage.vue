@@ -10,11 +10,23 @@
 			</Button>
 		</div>
 		<PackageValidationSummary v-if="packageRulesStatus === 'ready'" show-status />
+		<div
+			v-if="projectType === 'blueprint'"
+			class="flex flex-col gap-2 rounded-xl border border-solid border-surface-5 p-4"
+		>
+			<strong>{{ blueprintName }}</strong>
+			<span>{{ primaryFile?.name }}</span>
+			<span
+				>{{ draftVersion.loaders.join(', ') }} · {{ draftVersion.blueprint_format_version }}</span
+			>
+		</div>
 		<Admonition v-if="!compatibilityReady" type="warning">
 			<p class="m-0">{{ formatMessage(messages.missingCompatibility) }}</p>
-			<Button type="quiet" @click="modal?.setStage('metadata')">{{
-				formatMessage(messages.reviewMetadata)
-			}}</Button>
+			<Button
+				type="quiet"
+				@click="modal?.setStage(projectType === 'blueprint' ? 'add-details' : 'metadata')"
+				>{{ formatMessage(messages.reviewMetadata) }}</Button
+			>
 		</Admonition>
 		<Admonition v-if="!versionDetailsValid" type="warning">
 			<p class="m-0">{{ formatMessage(messages.missingDetails) }}</p>
@@ -316,11 +328,13 @@ const {
 	isUploading,
 	isUpdatingProjectName,
 	projectType,
+	blueprintName,
+	draftVersion,
+	primaryFile,
 	editingVersion,
 	compatibilityReady,
 	versionDetailsValid,
 	modal,
-	primaryFile,
 	usePackageValue,
 	keepPublicationValue,
 	replacePrimaryFile,

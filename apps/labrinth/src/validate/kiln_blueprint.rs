@@ -13,6 +13,10 @@ static VALIDATOR: LazyLock<jsonschema::Validator> =
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	super::PackageValidatorInfo {
+		formats: vec![super::PackageFormat {
+			version: 1,
+			source: SOURCE.into(),
+		}],
 		id: "kiln-blueprint".into(),
 		name: "Kiln · Blueprint".into(),
 		schema_version: Some("1".into()),
@@ -116,35 +120,41 @@ pub async fn validate_file(
 	loaders: Vec<Loader>,
 	fields: Vec<VersionField>,
 ) -> Result<ValidationResult, ValidationError> {
-	let check = move || -> Result<(), String> {
-		if loaders.len() != 1 || loaders[0].0 != "kiln" {
-			return Err("kschem requires the kiln loader".into());
-		}
-		if super::blueprint::game_versions(&fields).is_none_or(|v| v.is_empty())
-		{
-			return Err("a blueprint needs a game version".into());
-		}
-		if super::blueprint::integer_field(&fields, "blueprint_format_version")
+	if loaders.len() != 1 || loaders[0].0 != "kiln" {
+		return Err(ValidationError::InvalidInput(
+			"kschem requires only the kiln loader".into(),
+		));
+	}
+	if data.len() < 20
+		|| !data.starts_with(b"KSCHEM\r\n")
+		|| u32::from_le_bytes(data[8..12].try_into().unwrap()) != 1
+	{
+		return Err(ValidationError::InvalidInput(
+			"unrecognized kschem format".into(),
+		));
+	}
+	let header_len =
+		u32::from_le_bytes(data[12..16].try_into().unwrap()) as usize;
+	if header_len + 20 > data.len() {
+		return Err(ValidationError::InvalidInput(
+			"invalid kschem header length".into(),
+		));
+	}
+	let header: serde_json::Value =
+		serde_json::from_slice(&data[16..16 + header_len])?;
+	if !header.is_object()
+		|| header
+			.get("version")
+			.is_some_and(|version| version.as_f64() != Some(1.0))
+		|| header
+			.get("format")
+			.is_some_and(|format| format.as_str() != Some("kiln.schematic"))
+		|| super::blueprint::integer_field(&fields, "blueprint_format_version")
 			!= Some(1)
-		{
-			return Err("kschem requires format version 1".into());
-		}
-		let dimensions = validate(&data)?;
-		for (field, actual) in
-			["blueprint_width", "blueprint_height", "blueprint_depth"]
-				.iter()
-				.zip(dimensions)
-		{
-			if super::blueprint::integer_field(&fields, field) != Some(actual) {
-				return Err(format!(
-					"kschem dimensions do not match `{field}`"
-				));
-			}
-		}
-		Ok(())
-	};
-	actix_web::web::block(check)
-		.await?
-		.map_err(|e| ValidationError::InvalidInput(e.into()))?;
+	{
+		return Err(ValidationError::InvalidInput(
+			"selected kschem format does not match the file".into(),
+		));
+	}
 	Ok(ValidationResult::Pass)
 }

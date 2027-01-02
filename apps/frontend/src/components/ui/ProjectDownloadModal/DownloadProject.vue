@@ -1,6 +1,15 @@
 <template>
 	<div class="flex w-full gap-2 max-sm:flex-wrap">
 		<Combobox
+			v-if="isBlueprint"
+			:model-value="currentBlueprintFormat"
+			:options="blueprintFormatOptions"
+			:placeholder="formatMessage(messages.blueprintFormat)"
+			class="w-full"
+			@update:model-value="selectedBlueprintFormat = $event"
+		/>
+		<Combobox
+			v-else
 			:model-value="currentGameVersion || undefined"
 			class="w-full"
 			:options="gameVersionOptions"
@@ -225,13 +234,45 @@ const selectedGameVersion = computed<string | null>(() => {
 	return props.project.game_versions.length === 1 ? props.project.game_versions[0] : null
 })
 
+const isBlueprint = computed(
+	() =>
+		props.project.actualProjectType === 'blueprint' || props.project.project_type === 'blueprint',
+)
+const selectedBlueprintFormat = ref<number>()
+const blueprintFormatOptions = computed(() =>
+	[
+		...new Set(
+			props.versions
+				.filter(
+					(version) => !currentPlatform.value || version.loaders.includes(currentPlatform.value),
+				)
+				.map((version) => version.blueprint_format_version ?? 0),
+		),
+	]
+		.sort((a, b) => b - a)
+		.map((value) => ({
+			value,
+			label:
+				value === 0
+					? formatMessage(messages.unknownFormat)
+					: formatMessage(messages.formatVersion, { version: value }),
+		})),
+)
+const currentBlueprintFormat = computed(() =>
+	blueprintFormatOptions.value.some((option) => option.value === selectedBlueprintFormat.value)
+		? selectedBlueprintFormat.value
+		: blueprintFormatOptions.value[0]?.value,
+)
+
 const compatiblePlatforms = computed<string[]>(() => {
 	return props.project.loaders.filter(
 		(platform) =>
 			props.versions.some(
 				(version) =>
 					version.loaders.includes(platform) &&
-					(!selectedGameVersion.value || version.game_versions.includes(selectedGameVersion.value)),
+					(isBlueprint.value ||
+						!selectedGameVersion.value ||
+						version.game_versions.includes(selectedGameVersion.value)),
 			) && !incompatibleLoadersSet.value.has(platform),
 	)
 })
@@ -256,6 +297,7 @@ const compatibleGameVersions = computed<string[]>(() => {
 })
 
 const currentGameVersion = computed<string | null>(() => {
+	if (isBlueprint.value) return null
 	if (selectedGameVersion.value) return selectedGameVersion.value
 	return compatibleGameVersions.value.length === 1 ? compatibleGameVersions.value[0] : null
 })
@@ -339,6 +381,13 @@ const platformOptions = computed<ComboboxOption<string>[]>(() => {
 
 const filteredVersions = computed<Labrinth.Versions.v3.Version[]>(() => {
 	const gameVersion = currentGameVersion.value
+	if (isBlueprint.value)
+		return props.versions.filter(
+			(version) =>
+				(!currentPlatform.value || version.loaders.includes(currentPlatform.value)) &&
+				(currentBlueprintFormat.value === undefined ||
+					(version.blueprint_format_version ?? 0) === currentBlueprintFormat.value),
+		)
 	if (!gameVersion) return []
 
 	const platform = currentPlatform.value
@@ -602,6 +651,15 @@ function platformOptionTooltip(platform: string, platformLabel: string) {
 }
 
 const messages = defineMessages({
+	unknownFormat: {
+		id: 'project.versions.blueprint-format-unknown',
+		defaultMessage: 'Format not recorded',
+	},
+	blueprintFormat: { id: 'blueprint.download.format', defaultMessage: 'Format' },
+	formatVersion: {
+		id: 'blueprint.download.format-version',
+		defaultMessage: 'Format version {version}',
+	},
 	baseGameVersionIncompatibleTooltip: {
 		id: 'project.download.base-game-version-incompatible-tooltip',
 		defaultMessage: 'This game version is incompatible with the base project.',

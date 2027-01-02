@@ -332,7 +332,7 @@
 							</div>
 						</div>
 						<dl class="m-0 grid content-start gap-3 rounded-xl bg-surface-3 p-4">
-							<div>
+							<div v-if="version.world_editor_version">
 								<dt class="text-sm text-secondary">
 									{{ formatMessage(messages.worldEditorVersion) }}
 								</dt>
@@ -340,7 +340,11 @@
 									{{ version.world_editor_version }}
 								</dd>
 							</div>
-							<div>
+							<div
+								v-if="
+									version.blueprint_width && version.blueprint_height && version.blueprint_depth
+								"
+							>
 								<dt class="text-sm text-secondary">
 									{{ formatMessage(messages.blueprintDimensions) }}
 								</dt>
@@ -699,7 +703,11 @@ const blueprintDimensions = computed(() => {
 })
 
 const title = computed(() =>
-	version.value ? ` ${version.value.version_number} - ${project.value.title}` : undefined,
+	version.value
+		? isBlueprint.value
+			? `${primaryFile.value?.filename ?? project.value.title} - ${project.value.title}`
+			: ` ${version.value.version_number} - ${project.value.title}`
+		: undefined,
 )
 
 const description = computed(() => {

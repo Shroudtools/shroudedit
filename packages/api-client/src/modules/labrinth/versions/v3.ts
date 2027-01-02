@@ -157,7 +157,7 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 	 */
 
 	public createVersion(
-		draftVersion: Labrinth.Versions.v3.DraftVersion,
+		draftVersion: Labrinth.Versions.v3.DraftVersion | Labrinth.Versions.v3.BlueprintVersionRequest,
 		versionFiles: Labrinth.Versions.v3.DraftVersionFile[],
 		projectType: Labrinth.Projects.v2.ProjectType | null = null,
 	): UploadHandle<Labrinth.Versions.v3.Version> {
@@ -178,19 +178,26 @@ export class LabrinthVersionsV3Module extends AbstractModule {
 			{},
 		)
 
-		const data: Labrinth.Versions.v3.CreateVersionRequest = {
+		const data:
+			| Labrinth.Versions.v3.CreateVersionRequest
+			| Labrinth.Versions.v3.BlueprintVersionRequest = {
 			project_id: draftVersion.project_id,
-			version_number: draftVersion.version_number,
-			name: draftVersion.name?.trim() || draftVersion.version_number,
+			version_number:
+				projectType === 'blueprint'
+					? draftVersion.version_number || undefined
+					: draftVersion.version_number,
+			name:
+				draftVersion.name?.trim() ||
+				(projectType === 'blueprint' ? undefined : draftVersion.version_number),
 			changelog: draftVersion.changelog,
 			dependencies: draftVersion.dependencies || [],
-			game_versions: draftVersion.game_versions,
+			game_versions: projectType === 'blueprint' ? undefined : draftVersion.game_versions,
 			version_type: draftVersion.version_type,
 			featured: !!draftVersion.featured,
 			file_parts: fileParts,
 			file_types: fileTypeMap,
 			primary_file: fileParts[0],
-			environment: draftVersion.environment,
+			environment: projectType === 'blueprint' ? undefined : draftVersion.environment,
 			loaders: draftVersion.loaders,
 			blueprint_format_version: draftVersion.blueprint_format_version,
 			world_editor_version: draftVersion.world_editor_version?.trim() || undefined,

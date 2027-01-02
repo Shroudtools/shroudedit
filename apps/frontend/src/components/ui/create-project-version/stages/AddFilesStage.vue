@@ -11,8 +11,12 @@
 			v-if="handlingNewFiles || !(filesToAdd.length || draftVersion.existing_files?.length)"
 		>
 			<DropzoneFileInput
+				:accept="projectType === 'blueprint' ? '.sfbp,.kschem' : undefined"
 				:aria-label="formatMessage(messages.uploadFileAriaLabel)"
-				:multiple="projectType !== 'modpack' && activePackageValidator?.exact_file_count !== 1"
+				:multiple="
+					!['modpack', 'blueprint'].includes(projectType ?? '') &&
+					activePackageValidator?.exact_file_count !== 1
+				"
 				:max-size="MAX_VERSION_FILE_SIZE_BYTES"
 				:primary-prompt="
 					formatMessage(
@@ -37,7 +41,7 @@
 						:key="primaryFile.name"
 						:name="primaryFile.name"
 						:is-primary="true"
-						:editing-version="editingVersion"
+						:editing-version="editingVersion || blueprintFileSaved"
 						:on-remove="undefined"
 						@set-primary-file="(file) => file && replacePrimaryFile(file)"
 					/>
@@ -47,7 +51,7 @@
 				</span>
 			</div>
 
-			<div v-if="projectType !== 'modpack'" class="flex flex-col gap-2">
+			<div v-if="!['modpack', 'blueprint'].includes(projectType ?? '')" class="flex flex-col gap-2">
 				<div class="flex flex-col gap-2">
 					<Admonition v-if="hasSupplementaryFiles" type="warning">
 						{{ formatMessage(messages.addFilesAdmonition) }}
@@ -74,7 +78,7 @@
 							:name="versionFile.filename"
 							:is-primary="false"
 							:initial-file-type="versionFile.file_type"
-							:editing-version="editingVersion"
+							:editing-version="editingVersion || blueprintFileSaved"
 							:on-remove="() => handleRemoveExistingFile(versionFile.hashes.sha1 || '')"
 							@set-file-type="(type) => (versionFile.file_type = type)"
 						/>
@@ -84,7 +88,7 @@
 							:name="versionFile.file.name"
 							:is-primary="false"
 							:initial-file-type="versionFile.fileType"
-							:editing-version="editingVersion"
+							:editing-version="editingVersion || blueprintFileSaved"
 							:on-remove="() => handleRemoveFile(idx + (primaryFile?.existing ? 0 : 1))"
 							@set-file-type="(type) => (versionFile.fileType = type)"
 							@set-primary-file="() => swapPrimaryFile(idx + (primaryFile?.existing ? 0 : 1))"
@@ -124,6 +128,7 @@ const {
 	filesToAdd,
 	existingFilesToDelete,
 	handlingNewFiles,
+	blueprintFileSaved,
 	swapPrimaryFile,
 	replacePrimaryFile,
 	editingVersion,
@@ -135,7 +140,9 @@ const {
 } = injectManageVersionContext()
 
 const editTabs = computed<TabsTab[]>(() => [
-	{ label: formatMessage(messages.metadataTab), value: 'metadata' },
+	...(projectType.value === 'blueprint'
+		? []
+		: [{ label: formatMessage(messages.metadataTab), value: 'metadata' }]),
 	{ label: formatMessage(messages.detailsTab), value: 'add-details' },
 	{ label: formatMessage(messages.filesTab), value: 'add-files' },
 ])

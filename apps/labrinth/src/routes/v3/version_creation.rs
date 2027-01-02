@@ -48,6 +48,10 @@ fn default_requested_status() -> VersionStatus {
 	VersionStatus::Listed
 }
 
+fn default_release_channel() -> VersionType {
+	VersionType::Release
+}
+
 #[derive(Serialize, Deserialize, Validate, Clone)]
 pub struct InitialVersionData {
 	#[serde(alias = "mod_id")]
@@ -58,12 +62,13 @@ pub struct InitialVersionData {
         length(min = 1, max = 32),
         regex(path = *crate::util::validate::RE_URL_SAFE_RELAXED)
     )]
+	#[serde(default)]
 	pub version_number: String,
 	#[validate(
 		length(min = 1, max = 120),
 		custom(function = "crate::util::validate::validate_name")
 	)]
-	#[serde(alias = "name")]
+	#[serde(default, alias = "name")]
 	pub version_title: String,
 	#[validate(length(max = 65536))]
 	#[serde(alias = "changelog")]
@@ -72,11 +77,13 @@ pub struct InitialVersionData {
 		length(min = 0, max = 4096),
 		custom(function = "crate::util::validate::validate_deps")
 	)]
+	#[serde(default)]
 	pub dependencies: Vec<Dependency>,
-	#[serde(alias = "version_type")]
+	#[serde(default = "default_release_channel", alias = "version_type")]
 	pub release_channel: VersionType,
 	#[validate(length(min = 1))]
 	pub loaders: Vec<Loader>,
+	#[serde(default)]
 	pub featured: bool,
 	pub primary_file: Option<String>,
 	#[serde(default = "default_requested_status")]
@@ -96,6 +103,40 @@ pub struct InitialVersionData {
 	#[serde(deserialize_with = "skip_nulls")]
 	#[serde(flatten)]
 	pub fields: HashMap<String, serde_json::Value>,
+}
+
+impl InitialVersionData {
+	pub fn normalize_blueprint(
+		&mut self,
+		project_type: &str,
+		version_id: VersionId,
+	) {
+		if project_type != "blueprint" {
+			return;
+		}
+		if self.version_number.trim().is_empty() {
+			self.version_number = version_id.to_string();
+		}
+		if self.version_title.trim().is_empty() {
+			self.version_title = format!("Blueprint {version_id}");
+		}
+		for field in [
+			"game_versions",
+			"environment",
+			"blueprint_width",
+			"blueprint_height",
+			"blueprint_depth",
+			"world_editor_version",
+		] {
+			if self.fields.get(field).is_some_and(|value| {
+				value.is_null()
+					|| value.as_array().is_some_and(Vec::is_empty)
+					|| value.as_str().is_some_and(str::is_empty)
+			}) {
+				self.fields.remove(field);
+			}
+		}
+	}
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -252,16 +293,12 @@ async fn version_create_inner(
 
                 let version_create_data: InitialVersionData = serde_json::from_slice(&data)?;
                 initial_version_data = Some(version_create_data);
-                let version_create_data = initial_version_data.as_ref().unwrap();
+                let version_create_data = initial_version_data.as_mut().unwrap();
                 if version_create_data.project_id.is_none() {
                     return Err(CreateError::MissingValueError(
                         "Missing project id".to_string(),
                     ));
                 }
-
-                version_create_data.validate().map_err(|err| {
-                    CreateError::ValidationError(validation_errors_to_string(err, None))
-                })?;
 
                 if !version_create_data.status.can_be_requested() {
                     return Err(CreateError::InvalidInput(
@@ -346,6 +383,10 @@ async fn version_create_inner(
                 }
 
                 let version_id: VersionId = models::generate_version_id(transaction).await?.into();
+				version_create_data.normalize_blueprint(&project.inner.project_type, version_id);
+				version_create_data.validate().map_err(|err| {
+					CreateError::ValidationError(validation_errors_to_string(err, None))
+				})?;
 
                 let all_loaders =
                     models::loader_fields::Loader::list(&mut *transaction, redis).await?;
@@ -1562,7 +1603,17 @@ pub fn try_create_version_fields(
 		.collect::<Vec<_>>();
 	let mut remaining_mandatory_loader_fields = applicable_loader_fields
 		.iter()
-		.filter(|lf| !lf.optional)
+		.filter(|lf| {
+			!lf.optional
+				&& !(project_type == "blueprint"
+					&& matches!(
+						lf.field.as_str(),
+						"game_versions"
+							| "environment" | "blueprint_width"
+							| "blueprint_height" | "blueprint_depth"
+							| "world_editor_version"
+					))
+		})
 		.map(|lf| lf.field.clone())
 		.collect::<HashSet<_>>();
 	for (key, value) in submitted_fields {

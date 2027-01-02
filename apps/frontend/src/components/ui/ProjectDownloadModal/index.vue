@@ -725,7 +725,13 @@ function getRouteSelectedDownloadSelection(
 	const version = getSelectedRouteVersion(gameVersion, platform, versionList)
 	const primaryFile = version?.files?.find((file) => file.primary) || version?.files?.[0] || null
 
-	if (!gameVersion || !platform || !version || !primaryFile) return null
+	if (
+		(!gameVersion && project.value?.actualProjectType !== 'blueprint') ||
+		!platform ||
+		!version ||
+		!primaryFile
+	)
+		return null
 
 	return {
 		currentGameVersion: gameVersion,
@@ -740,12 +746,21 @@ function getSelectedRouteVersion(
 	platform: string | null,
 	versionList: Labrinth.Versions.v3.Version[],
 ) {
-	if (!gameVersion || !platform || !project.value) return null
+	if (
+		!platform ||
+		!project.value ||
+		(!gameVersion && project.value.actualProjectType !== 'blueprint')
+	)
+		return null
 
 	const filteredVersions = versionList.filter((version) => {
 		const matchesPlatform = !!platform && version.loaders.includes(platform)
 
-		return version.game_versions.includes(gameVersion) && matchesPlatform
+		return (
+			(project.value?.actualProjectType === 'blueprint' ||
+				(!!gameVersion && version.game_versions.includes(gameVersion))) &&
+			matchesPlatform
+		)
 	})
 
 	return (

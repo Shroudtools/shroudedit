@@ -18,6 +18,7 @@ pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 		Vec::new()
 	};
 	super::PackageValidatorInfo {
+		formats: Vec::new(),
 		name: "ShroudForge · Modpack".to_string(),
 		schema_version: Some("1.8.2".to_string()),
 		manifest_filename: "modpack.json".to_string(),

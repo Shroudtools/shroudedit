@@ -6,7 +6,7 @@ use xredis::RedisPool;
 
 pub mod archive;
 mod blueprint;
-mod blueprint_v8;
+pub mod blueprint_v8;
 pub mod eml;
 mod jsonc;
 pub mod kiln;
@@ -30,6 +30,14 @@ pub struct PackageValidatorSchema {
 #[derive(
 	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
 )]
+pub struct PackageFormat {
+	pub version: u32,
+	pub source: String,
+}
+
+#[derive(
+	Clone, Debug, serde::Serialize, serde::Deserialize, utoipa::ToSchema,
+)]
 pub struct PackageValidatorInfo {
 	pub name: String,
 	pub schema_version: Option<String>,
@@ -38,6 +46,8 @@ pub struct PackageValidatorInfo {
 	pub id: String,
 	pub project_type: String,
 	pub file_extensions: Vec<String>,
+	#[serde(default)]
+	pub formats: Vec<PackageFormat>,
 	pub exact_file_count: Option<usize>,
 	pub schemas: Vec<PackageValidatorSchema>,
 }

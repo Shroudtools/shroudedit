@@ -32,6 +32,7 @@ static VALIDATOR: LazyLock<jsonschema::Validator> = LazyLock::new(|| {
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	super::PackageValidatorInfo {
+		formats: Vec::new(),
 		id: "kiln-modpack".into(),
 		name: "Kiln · Modpack".into(),
 		schema_version: None,

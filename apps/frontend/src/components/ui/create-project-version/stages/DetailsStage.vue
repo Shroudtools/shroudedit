@@ -7,7 +7,9 @@
 		@change="setEditTab"
 	/>
 	<div class="flex w-full flex-col gap-6">
+		<BlueprintDetails v-if="projectType === 'blueprint'" />
 		<div
+			v-else
 			class="flex flex-col gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 p-4"
 		>
 			<div class="flex flex-col gap-1">
@@ -48,123 +50,87 @@
 				</Button>
 			</template>
 		</div>
-		<div class="flex flex-col gap-2">
-			<span class="font-semibold text-contrast">
-				{{ formatMessage(messages.versionType) }} <span class="text-red">*</span>
-			</span>
-			<Chips
-				v-model="draftVersion.version_type"
-				:items="['release', 'beta', 'alpha']"
-				:never-empty="true"
-				:capitalize="true"
-				:disabled="isUploading || isUpdatingProjectName"
-				hide-checkmark-icon
-			/>
-		</div>
-		<div class="flex flex-col gap-2">
-			<span class="font-semibold text-contrast">
-				{{ formatMessage(messages.versionNumber) }} <span class="text-red">*</span>
-			</span>
-			<Input
-				id="version-number"
-				v-model="draftVersion.version_number"
-				:disabled="isUploading || isUpdatingProjectName"
-				:placeholder="formatMessage(messages.versionNumberPlaceholder)"
-				autocomplete="off"
-				:maxlength="32"
-			/>
-			<span>{{ formatMessage(messages.versionNumberDescription) }}</span>
-		</div>
-		<div class="flex flex-col gap-2">
-			<span class="font-semibold text-contrast">{{ formatMessage(messages.versionTitle) }}</span>
-			<Input
-				id="version-title"
-				v-model="draftVersion.name"
-				:placeholder="formatMessage(messages.versionTitlePlaceholder)"
-				autocomplete="off"
-				:maxlength="120"
-				:disabled="isUploading || isUpdatingProjectName"
-			/>
-			<span class="text-sm text-secondary">{{
-				formatMessage(messages.versionTitleDescription)
-			}}</span>
-		</div>
-		<div v-if="projectType === 'blueprint'" class="flex flex-col gap-5">
-			<div class="rounded-xl border border-solid border-surface-5 bg-surface-2 p-4">
-				<div class="font-semibold text-contrast">
-					{{ formatMessage(messages.blueprintMetadata) }}
-				</div>
-				<div class="mt-1 text-sm text-secondary">
-					{{ formatMessage(messages.blueprintMetadataDescription) }}
-				</div>
-			</div>
-			<div class="grid gap-4 sm:grid-cols-2">
-				<div class="flex flex-col gap-2">
-					<span class="font-semibold text-contrast">
-						{{ formatMessage(messages.blueprintFormatVersion) }} <span class="text-red">*</span>
-					</span>
-					<Input
-						id="blueprint-format-version"
-						v-model="draftVersion.blueprint_format_version"
-						type="number"
-						:min="1"
-						:disabled="true"
-					/>
-				</div>
-				<div class="flex flex-col gap-2">
-					<span class="font-semibold text-contrast">
-						{{ formatMessage(messages.worldEditorVersion) }}
-					</span>
-					<Input
-						id="world-editor-version"
-						v-model="draftVersion.world_editor_version"
-						:disabled="isUploading || isUpdatingProjectName"
-						:placeholder="formatMessage(messages.worldEditorVersionPlaceholder)"
-						:maxlength="64"
-					/>
-				</div>
-			</div>
-			<div class="grid gap-4 sm:grid-cols-3">
-				<div v-for="dimension in dimensions" :key="dimension.key" class="flex flex-col gap-2">
-					<span class="font-semibold text-contrast">
-						{{ formatMessage(dimension.label) }} <span class="text-red">*</span>
-					</span>
-					<Input
-						:id="`blueprint-${dimension.key}`"
-						v-model="draftVersion[dimension.key]"
-						type="number"
-						:min="1"
-						:max="65536"
-						:disabled="true"
-					/>
-				</div>
+		<Button
+			v-if="projectType === 'blueprint'"
+			type="outlined"
+			@click="showOptional = !showOptional"
+			>{{ formatMessage(messages.optionalDetails) }}</Button
+		>
+		<template v-if="projectType !== 'blueprint' || showOptional">
+			<div class="flex flex-col gap-2">
+				<span class="font-semibold text-contrast">
+					{{ formatMessage(messages.versionType) }}
+					<span v-if="projectType !== 'blueprint'" class="text-red">*</span>
+				</span>
+				<Chips
+					v-model="draftVersion.version_type"
+					:items="['release', 'beta', 'alpha']"
+					:never-empty="true"
+					:capitalize="true"
+					:disabled="isUploading || isUpdatingProjectName || blueprintFileSaved"
+					hide-checkmark-icon
+				/>
 			</div>
 			<div class="flex flex-col gap-2">
-				<span class="font-semibold text-contrast">{{ formatMessage(messages.installation) }}</span>
-				<Textarea
-					id="blueprint-installation"
-					v-model="draftVersion.blueprint_installation"
-					:disabled="isUploading || isUpdatingProjectName"
-					:placeholder="formatMessage(messages.installationPlaceholder)"
-					:maxlength="4096"
+				<span class="font-semibold text-contrast">
+					{{ formatMessage(messages.versionNumber) }}
+					<span v-if="projectType !== 'blueprint'" class="text-red">*</span>
+				</span>
+				<Input
+					id="version-number"
+					v-model="draftVersion.version_number"
+					:disabled="isUploading || isUpdatingProjectName || blueprintFileSaved"
+					:placeholder="formatMessage(messages.versionNumberPlaceholder)"
+					autocomplete="off"
+					:maxlength="32"
 				/>
-				<span>{{ formatMessage(messages.previewDescription) }}</span>
+				<span>{{ formatMessage(messages.versionNumberDescription) }}</span>
 			</div>
-		</div>
-		<div class="flex flex-col gap-2">
-			<span class="font-semibold text-contrast">{{
-				formatMessage(messages.versionChangelog)
-			}}</span>
+			<div class="flex flex-col gap-2">
+				<span class="font-semibold text-contrast">{{ formatMessage(messages.versionTitle) }}</span>
+				<Input
+					id="version-title"
+					v-model="draftVersion.name"
+					:placeholder="formatMessage(messages.versionTitlePlaceholder)"
+					autocomplete="off"
+					:maxlength="120"
+					:disabled="isUploading || isUpdatingProjectName || blueprintFileSaved"
+				/>
+				<span class="text-sm text-secondary">{{
+					formatMessage(messages.versionTitleDescription)
+				}}</span>
+			</div>
+			<div v-if="projectType === 'blueprint'" class="flex flex-col gap-3">
+				<label
+					>{{ formatMessage(messages.worldEditorVersion)
+					}}<Input
+						v-model="draftVersion.world_editor_version"
+						:maxlength="64"
+						:disabled="isUploading"
+				/></label>
+				<label
+					>{{ formatMessage(messages.installation)
+					}}<Textarea
+						v-model="draftVersion.blueprint_installation"
+						:maxlength="4096"
+						:disabled="isUploading"
+				/></label>
+			</div>
+			<div class="flex flex-col gap-2">
+				<span class="font-semibold text-contrast">{{
+					formatMessage(messages.versionChangelog)
+				}}</span>
 
-			<div class="w-full">
-				<MarkdownEditor
-					v-model="draftVersion.changelog"
-					:on-image-upload="onImageUpload"
-					:min-height="150"
-					:disabled="isUploading || isUpdatingProjectName"
-				/>
+				<div class="w-full">
+					<MarkdownEditor
+						v-model="draftVersion.changelog"
+						:on-image-upload="onImageUpload"
+						:min-height="150"
+						:disabled="isUploading || isUpdatingProjectName || blueprintFileSaved"
+					/>
+				</div>
 			</div>
-		</div>
+		</template>
 	</div>
 </template>
 
@@ -181,13 +147,17 @@ import {
 	Textarea,
 	useVIntl,
 } from '@shroudedit/ui'
+import { ref } from 'vue'
 
 import { useImageUpload } from '~/composables/image-upload.ts'
 import { injectManageVersionContext } from '~/providers/version/manage-version-modal'
 
+import BlueprintDetails from './BlueprintDetails.vue'
+
 const {
 	draftVersion,
 	isUploading,
+	blueprintFileSaved,
 	editingVersion,
 	modal,
 	projectType,
@@ -203,8 +173,13 @@ const {
 	packageValidationStatus,
 } = injectManageVersionContext()
 const { formatMessage } = useVIntl()
+const showOptional = ref(false)
 
 const messages = defineMessages({
+	optionalDetails: {
+		id: 'blueprint.upload.optional-details',
+		defaultMessage: 'Version details and additional information (optional)',
+	},
 	projectName: {
 		id: 'create-project-version.project-name',
 		defaultMessage:
@@ -329,14 +304,10 @@ const messages = defineMessages({
 	},
 })
 
-const dimensions = [
-	{ key: 'blueprint_width' as const, label: messages.blueprintWidth },
-	{ key: 'blueprint_height' as const, label: messages.blueprintHeight },
-	{ key: 'blueprint_depth' as const, label: messages.blueprintDepth },
-]
-
 const editTabs = computed<TabsTab[]>(() => [
-	{ label: formatMessage(messages.metadataTab), value: 'metadata' },
+	...(projectType.value === 'blueprint'
+		? []
+		: [{ label: formatMessage(messages.metadataTab), value: 'metadata' }]),
 	{ label: formatMessage(messages.detailsTab), value: 'add-details' },
 	{ label: formatMessage(messages.filesTab), value: 'add-files' },
 ])

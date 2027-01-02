@@ -14,6 +14,7 @@ static IDENTITY_VALIDATOR: LazyLock<jsonschema::Validator> =
 
 pub fn package_validator(include_schemas: bool) -> super::PackageValidatorInfo {
 	super::PackageValidatorInfo {
+		formats: Vec::new(),
 		name: "Shroudtopia · Mod".to_string(),
 		schema_version: None,
 		manifest_filename: "mod.json".to_string(),

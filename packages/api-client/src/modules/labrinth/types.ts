@@ -1703,6 +1703,17 @@ export namespace Labrinth {
 				blueprint_installation?: string
 			}
 
+			export type BlueprintVersionRequest = Omit<
+				CreateVersionRequest,
+				'name' | 'version_number' | 'version_type' | 'changelog' | 'game_versions'
+			> &
+				Partial<
+					Pick<
+						CreateVersionRequest,
+						'name' | 'version_number' | 'version_type' | 'changelog' | 'game_versions'
+					>
+				>
+
 			export type ModifyVersionRequest = Partial<
 				Omit<CreateVersionRequest, 'project_id' | 'file_parts' | 'primary_file' | 'file_types'>
 			> & {
@@ -1948,6 +1959,7 @@ export namespace Labrinth {
 				id: string
 				project_type: string
 				file_extensions: string[]
+				formats?: { version: number; source: string }[]
 				exact_file_count: number | null
 				schemas: PackageValidatorSchema[]
 			}

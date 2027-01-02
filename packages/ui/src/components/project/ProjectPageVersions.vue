@@ -9,13 +9,20 @@
 				@update:query="updateQuery"
 			/>
 
+			<Combobox
+				v-if="isBlueprint"
+				v-model="selectedFormat"
+				:options="formatOptions"
+				class="max-w-64"
+			/>
 			<Button
 				v-if="openModal"
 				:type="createVersionButtonSecondary ? 'base' : 'colored'"
 				:color="createVersionButtonSecondary ? undefined : 'green'"
 				@click="openModal"
 			>
-				<PlusIcon /> Create version
+				<PlusIcon />
+				{{ formatMessage(isBlueprint ? messages.uploadBlueprint : messages.createVersion) }}
 			</Button>
 
 			<Pagination
@@ -84,7 +91,11 @@
 							class="overflow-hidden text-ellipsis font-medium text-contrast"
 							:class="versionLink ? 'version-row-name' : ''"
 						>
-							{{ version.version_number }}
+							{{
+								isBlueprint
+									? (version.files.find((file) => file.primary)?.filename ?? version.name)
+									: version.version_number
+							}}
 						</div>
 						<div
 							v-if="version.files_missing_attribution"
@@ -118,50 +129,53 @@
 		</template>
 
 		<template #cell-gameVersions="{ row: version }">
-			<div class="flex min-w-0 w-full max-w-[12rem] flex-wrap gap-1">
-				<TagItem
-					v-for="gameVersionGroup in getDisplayGameVersions(version).slice(
-						0,
-						MAX_GAME_VERSION_TAGS,
-					)"
-					:key="`version-tag-${gameVersionGroup.label}`"
-					v-tooltip="getFilterTooltip(gameVersionGroup.label)"
-					data-no-row-click
-					class="w-fit max-w-full truncate"
-					:action="() => versionFilters?.toggleFilters('gameVersion', gameVersionGroup.versions)"
-				>
-					<span class="min-w-0 truncate">{{ gameVersionGroup.label }}</span>
-				</TagItem>
-				<FloatingMenu
-					v-if="getDisplayGameVersions(version).length > MAX_GAME_VERSION_TAGS"
-					trigger="hover"
-					placement="bottom"
-					data-no-row-click
-					class="w-full min-w-0 cursor-default"
-				>
-					<TagItem class="w-fit max-w-full truncate" tabindex="0">
-						<span class="min-w-0 truncate">
-							+{{ getDisplayGameVersions(version).length - MAX_GAME_VERSION_TAGS }}
-						</span>
+			<TagItem v-if="isBlueprint">{{ blueprintFormatLabel(version) }}</TagItem>
+			<template v-else>
+				<div class="flex min-w-0 w-full max-w-[12rem] flex-wrap gap-1">
+					<TagItem
+						v-for="gameVersionGroup in getDisplayGameVersions(version).slice(
+							0,
+							MAX_GAME_VERSION_TAGS,
+						)"
+						:key="`version-tag-${gameVersionGroup.label}`"
+						v-tooltip="getFilterTooltip(gameVersionGroup.label)"
+						data-no-row-click
+						class="w-fit max-w-full truncate"
+						:action="() => versionFilters?.toggleFilters('gameVersion', gameVersionGroup.versions)"
+					>
+						<span class="min-w-0 truncate">{{ gameVersionGroup.label }}</span>
 					</TagItem>
-					<template #popper>
-						<div class="flex max-w-[20rem] flex-wrap gap-1">
-							<TagItem
-								v-for="gameVersionGroup in getDisplayGameVersions(version).slice(
-									MAX_GAME_VERSION_TAGS,
-								)"
-								:key="`overflow-version-tag-${gameVersionGroup.label}`"
-								class="w-fit max-w-full truncate"
-								:action="
-									() => versionFilters?.toggleFilters('gameVersion', gameVersionGroup.versions)
-								"
-							>
-								<span class="min-w-0 truncate">{{ gameVersionGroup.label }}</span>
-							</TagItem>
-						</div>
-					</template>
-				</FloatingMenu>
-			</div>
+					<FloatingMenu
+						v-if="getDisplayGameVersions(version).length > MAX_GAME_VERSION_TAGS"
+						trigger="hover"
+						placement="bottom"
+						data-no-row-click
+						class="w-full min-w-0 cursor-default"
+					>
+						<TagItem class="w-fit max-w-full truncate" tabindex="0">
+							<span class="min-w-0 truncate">
+								+{{ getDisplayGameVersions(version).length - MAX_GAME_VERSION_TAGS }}
+							</span>
+						</TagItem>
+						<template #popper>
+							<div class="flex max-w-[20rem] flex-wrap gap-1">
+								<TagItem
+									v-for="gameVersionGroup in getDisplayGameVersions(version).slice(
+										MAX_GAME_VERSION_TAGS,
+									)"
+									:key="`overflow-version-tag-${gameVersionGroup.label}`"
+									class="w-fit max-w-full truncate"
+									:action="
+										() => versionFilters?.toggleFilters('gameVersion', gameVersionGroup.versions)
+									"
+								>
+									<span class="min-w-0 truncate">{{ gameVersionGroup.label }}</span>
+								</TagItem>
+							</div>
+						</template>
+					</FloatingMenu>
+				</div>
+			</template>
 		</template>
 
 		<template #cell-platforms="{ row: version }">
@@ -301,7 +315,11 @@
 							</div>
 
 							<div class="overflow-hidden text-ellipsis font-medium text-base text-contrast">
-								{{ version.version_number }}
+								{{
+									isBlueprint
+										? (version.files.find((file) => file.primary)?.filename ?? version.name)
+										: version.version_number
+								}}
 							</div>
 							<div
 								v-if="version.files_missing_attribution"
@@ -324,6 +342,7 @@
 
 					<div class="flex flex-col justify-center gap-3">
 						<div class="flex flex-row flex-wrap items-center gap-1.5">
+							<TagItem v-if="isBlueprint">{{ blueprintFormatLabel(version) }}</TagItem>
 							<TagItem
 								v-for="gameVersionGroup in getDisplayGameVersions(version).slice(
 									0,
@@ -464,6 +483,7 @@ import {
 } from '@shroudedit/assets'
 import {
 	AutoLink,
+	Combobox,
 	Pagination,
 	SmartClickable,
 	Table,
@@ -550,6 +570,13 @@ const props = withDefaults(
 	},
 )
 
+const isBlueprint = computed(() => props.project.project_type === 'blueprint')
+function blueprintFormatLabel(version: Labrinth.Versions.v3.Version) {
+	return version.blueprint_format_version === undefined
+		? formatMessage(messages.unknownFormat)
+		: formatMessage(messages.formatVersion, { version: version.blueprint_format_version })
+}
+
 const visibleCellClass = '!overflow-visible py-3 align-middle pr-2.5'
 
 const versionColumns = computed<TableColumn<VersionTableColumn>[]>(() => {
@@ -567,7 +594,7 @@ const versionColumns = computed<TableColumn<VersionTableColumn>[]>(() => {
 		},
 		{
 			key: 'gameVersions',
-			label: 'Game version',
+			label: isBlueprint.value ? formatMessage(messages.format) : 'Game version',
 			cellClass: '!overflow-visible py-3 align-middle pr-2.5 min-w-0 max-w-[12rem]',
 		},
 		{
@@ -639,7 +666,9 @@ function hasNoModLoader(loaders: string[]): boolean {
 }
 
 function getDisplayGameVersions(version: DisplayVersion): VersionDisplayGroup[] {
-	return getVersionGroupsForDisplay(version.game_versions, props.gameVersions)
+	return isBlueprint.value
+		? []
+		: getVersionGroupsForDisplay(version.game_versions, props.gameVersions)
 }
 
 function getFilterTooltip(filter: string): string {
@@ -677,13 +706,27 @@ const normalizedVersions = computed<DisplayVersion[]>(() =>
 
 		return {
 			...version,
-			game_versions: gameVersions,
+			game_versions: isBlueprint.value ? [] : gameVersions,
+			environment: isBlueprint.value ? undefined : version.environment,
 			loaders: noModLoader ? [] : loaders,
 			noModLoader,
 		}
 	}),
 )
 
+const selectedFormat = ref('all')
+const formatOptions = computed(() => [
+	{ value: 'all', label: formatMessage(messages.allFormats) },
+	...[...new Set(props.versions.map((version) => version.blueprint_format_version))].map(
+		(format) => ({
+			value: String(format ?? 'unknown'),
+			label:
+				format === undefined
+					? formatMessage(messages.unknownFormat)
+					: formatMessage(messages.formatVersion, { version: format }),
+		}),
+	),
+])
 const currentPage: Ref<number> = ref(1)
 const pageSize: Ref<number> = ref(20)
 const versionFilters: Ref<InstanceType<typeof VersionFilterControl> | null> = ref(null)
@@ -702,13 +745,17 @@ const selectedEnvironments: Ref<string[]> = computed(
 const filteredVersions = computed(() => {
 	return normalizedVersions.value.filter(
 		(version) =>
-			hasAnySelected(version.game_versions, selectedGameVersions.value) &&
+			(isBlueprint.value
+				? selectedFormat.value === 'all' ||
+					String(version.blueprint_format_version ?? 'unknown') === selectedFormat.value
+				: hasAnySelected(version.game_versions, selectedGameVersions.value)) &&
 			hasAnySelected(version.loaders, selectedPlatforms.value) &&
 			isAnySelected(version.version_type, selectedChannels.value) &&
-			isAnySelected(
-				getEnvironmentFilterValue(version.environment) ?? '',
-				selectedEnvironments.value,
-			),
+			(isBlueprint.value ||
+				isAnySelected(
+					getEnvironmentFilterValue(version.environment) ?? '',
+					selectedEnvironments.value,
+				)),
 	)
 })
 
@@ -776,6 +823,18 @@ function updateQuery(newQueries: Record<string, string | string[] | undefined | 
 }
 
 const messages = defineMessages({
+	allFormats: { id: 'project.versions.all-blueprint-formats', defaultMessage: 'All formats' },
+	format: { id: 'project.versions.blueprint-format', defaultMessage: 'Format' },
+	formatVersion: {
+		id: 'project.versions.blueprint-format-version',
+		defaultMessage: 'Format version {version}',
+	},
+	unknownFormat: {
+		id: 'project.versions.blueprint-format-unknown',
+		defaultMessage: 'Format not recorded',
+	},
+	uploadBlueprint: { id: 'project.versions.upload-blueprint', defaultMessage: 'Upload blueprint' },
+	createVersion: { id: 'project.versions.create-version', defaultMessage: 'Create version' },
 	withheld: {
 		id: 'project.versions.version.withheld',
 		defaultMessage: 'Withheld',

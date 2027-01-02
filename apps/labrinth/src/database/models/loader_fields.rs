@@ -15,8 +15,8 @@ use xredis::RedisPool;
 const GAMES_LIST_NAMESPACE: &str = "games:v4";
 const LOADER_ID: &str = "loader_id:v4";
 const LOADERS_LIST_NAMESPACE: &str = "loaders:v4";
-const LOADER_FIELDS_NAMESPACE: &str = "loader_fields:v4";
-const LOADER_FIELDS_NAMESPACE_ALL: &str = "loader_fields_all:v4";
+const LOADER_FIELDS_NAMESPACE: &str = "loader_fields:v5";
+const LOADER_FIELDS_NAMESPACE_ALL: &str = "loader_fields_all:v5";
 const LOADER_FIELD_ENUMS_ID_NAMESPACE: &str = "loader_field_enums:v4";
 pub const LOADER_FIELD_ENUM_VALUES_NAMESPACE: &str =
 	"loader_field_enum_values:v4";
