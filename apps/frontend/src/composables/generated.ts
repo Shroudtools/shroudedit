@@ -78,7 +78,7 @@ const ENSHROUDED_LOADERS: Labrinth.Tags.v2.Loader[] = [
 const getEnshroudedLoaders = (generatedLoaders: Labrinth.Tags.v2.Loader[]) => {
 	return ENSHROUDED_LOADERS.map(
 		(fallback) => generatedLoaders.find((loader) => loader.name === fallback.name) ?? fallback,
-	)
+	).sort((a, b) => a.name.localeCompare(b.name, 'en'))
 }
 
 const filterEnshroudedGameVersions = (versions: Labrinth.Tags.v2.GameVersion[]) =>

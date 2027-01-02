@@ -31,12 +31,7 @@ import {
 	PROJECT_DISCLOSURE_TYPES,
 	TELEMETRY_CONSENT_TYPES,
 } from './disclosures'
-import {
-	DEFAULT_MOD_LOADERS,
-	formatCategory,
-	formatCategoryHeader,
-	formatLoader,
-} from './tag-messages.ts'
+import { formatCategory, formatCategoryHeader, formatLoader } from './tag-messages.ts'
 
 type BaseOption = {
 	id: string
@@ -520,10 +515,9 @@ export function useSearch(
 					}),
 				),
 				supported_project_types: ['mod'],
-				display: 'expandable',
+				display: 'all',
 				query_param: 'g',
 				supports: ['include', 'exclude'],
-				default_values: DEFAULT_MOD_LOADERS,
 				searchable: false,
 				options: tags.value.loaders
 					.filter((loader) => loader.supported_project_types.includes('mod'))
