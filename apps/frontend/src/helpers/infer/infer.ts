@@ -34,6 +34,37 @@ export type InferredVersionInfo = Partial<
 	hasExtendedModManifest?: boolean
 }
 
+export async function detectPackageValidator(
+	file: File,
+	validators: Labrinth.Tags.v2.PackageValidator[],
+): Promise<Labrinth.Tags.v2.PackageValidator | undefined> {
+	const filename = file.name.toLowerCase()
+	const candidates = validators.filter((validator) =>
+		validator.file_extensions.some((extension) => filename.endsWith(`.${extension.toLowerCase()}`)),
+	)
+	if (!candidates.length || candidates[0].project_type === 'blueprint') return candidates[0]
+
+	const { BlobReader, ZipReader } = await import('@zip.js/zip.js')
+	const reader = new ZipReader(new BlobReader(file))
+	try {
+		const entries = await reader.getEntries()
+		const matches = candidates.filter((validator) =>
+			entries.some(
+				(entry) =>
+					!entry.directory &&
+					(entry.filename === validator.manifest_filename ||
+						(validator.project_type === 'mod' &&
+							entry.filename.endsWith(`/${validator.manifest_filename}`))),
+			),
+		)
+		if (new Set(matches.map((validator) => validator.manifest_filename)).size !== 1)
+			return undefined
+		return matches.find((validator) => validator.id === 'shroudforge-mod') ?? matches[0]
+	} finally {
+		await reader.close()
+	}
+}
+
 export async function inferVersionInfo(
 	file: File,
 	validator: Labrinth.Tags.v2.PackageValidator,

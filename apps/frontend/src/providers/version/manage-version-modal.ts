@@ -24,7 +24,7 @@ import {
 	inferVersionInfo,
 	InvalidModManifestError,
 } from '~/helpers/infer'
-import { validateArchive } from '~/helpers/infer/infer'
+import { detectPackageValidator, validateArchive } from '~/helpers/infer/infer'
 import { InvalidSfpackError } from '~/helpers/infer/sfpack'
 
 import { stageConfigs } from './stages'
@@ -662,6 +662,7 @@ export function createManageVersionContext(
 		originalDependencies.value = cloneReactiveValue(draftVersion.value.dependencies ?? [])
 		if (!version && ['mod', 'modpack'].includes(projectType.value)) {
 			draftVersion.value.loaders = ['shroudforge']
+			automaticallyFilledFields.loaders = ['shroudforge']
 		}
 		draftVersion.value.project_id = projectId
 		filesToAdd.value = []
@@ -1017,24 +1018,20 @@ export function createManageVersionContext(
 		packageValidationErrors.value = []
 		publicationDecisions.value = {}
 
-		const validator =
-			projectType.value === 'blueprint'
-				? packageValidatorLoaders.value
-						.flatMap((loader) => loader.package_validators ?? [])
-						.find(
-							(rule) =>
-								rule.project_type === 'blueprint' &&
-								rule.file_extensions.some((extension) =>
-									primaryFileData.name.toLowerCase().endsWith(`.${extension.toLowerCase()}`),
-								),
-						)
-				: activePackageValidator.value
-		if (!validator) {
-			applyInferredMetadata({})
-			return
-		}
 		const operation = beginPackageOperation()
 		try {
+			const validator =
+				(await detectPackageValidator(primaryFileData, [
+					...activePackageValidators.value,
+					...packageValidatorLoaders.value
+						.flatMap((loader) => loader.package_validators ?? [])
+						.filter((rule) => rule.project_type === projectType.value),
+				])) ?? (projectType.value === 'blueprint' ? undefined : activePackageValidator.value)
+			if (!operation.isCurrent()) return
+			if (!validator) {
+				applyInferredMetadata({})
+				return
+			}
 			const inferredData = await setInferredVersionData(primaryFileData, projectV2.value, validator)
 			if (!operation.isCurrent()) return
 			applyInferredMetadata(inferredData)
