@@ -417,6 +417,7 @@ import _TagLoaderForgeIcon from './icons/tags/loaders/forge.svg?component'
 import _TagLoaderGeyserIcon from './icons/tags/loaders/geyser.svg?component'
 import _TagLoaderIrisIcon from './icons/tags/loaders/iris.svg?component'
 import _TagLoaderJavaAgentIcon from './icons/tags/loaders/java-agent.svg?component'
+import _TagLoaderKilnIcon from './icons/tags/loaders/kiln.svg?component'
 import _TagLoaderLegacyFabricIcon from './icons/tags/loaders/legacy-fabric.svg?component'
 import _TagLoaderLiteloaderIcon from './icons/tags/loaders/liteloader.svg?component'
 import _TagLoaderMinecraftIcon from './icons/tags/loaders/minecraft.svg?component'
@@ -893,6 +894,7 @@ export const TagLoaderForgeIcon = _TagLoaderForgeIcon
 export const TagLoaderGeyserIcon = _TagLoaderGeyserIcon
 export const TagLoaderIrisIcon = _TagLoaderIrisIcon
 export const TagLoaderJavaAgentIcon = _TagLoaderJavaAgentIcon
+export const TagLoaderKilnIcon = _TagLoaderKilnIcon
 export const TagLoaderLegacyFabricIcon = _TagLoaderLegacyFabricIcon
 export const TagLoaderLiteloaderIcon = _TagLoaderLiteloaderIcon
 export const TagLoaderMinecraftIcon = _TagLoaderMinecraftIcon
@@ -1085,6 +1087,7 @@ export const loaderIconMap: Record<string, IconComponent> = {
 	geyser: TagLoaderGeyserIcon,
 	iris: TagLoaderIrisIcon,
 	'java-agent': TagLoaderJavaAgentIcon,
+	kiln: TagLoaderKilnIcon,
 	'legacy-fabric': TagLoaderLegacyFabricIcon,
 	liteloader: TagLoaderLiteloaderIcon,
 	minecraft: TagLoaderMinecraftIcon,

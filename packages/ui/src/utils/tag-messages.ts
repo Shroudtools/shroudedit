@@ -3,17 +3,21 @@ import { capitalizeString } from '@shroudedit/utils'
 import { defineMessages, type MessageDescriptor, type VIntlFormatters } from '../composables/i18n'
 
 export const loaderMessages = defineMessages({
+	kiln: {
+		id: 'tag.loader.kiln',
+		defaultMessage: 'Kiln',
+	},
 	eml: {
 		id: 'tag.loader.eml',
 		defaultMessage: 'EML',
 	},
 	sfpack: {
 		id: 'tag.loader.sfpack',
-		defaultMessage: 'ShroudForge Pack',
+		defaultMessage: 'Shroudforge Pack',
 	},
 	shroudforge: {
 		id: 'tag.loader.shroudforge',
-		defaultMessage: 'ShroudForge',
+		defaultMessage: 'Shroudforge',
 	},
 	shroudtopia: {
 		id: 'tag.loader.shroudtopia',
@@ -512,7 +516,7 @@ export const categoryMessages = defineMessages({
 	},
 })
 
-export const DEFAULT_MOD_LOADERS: string[] = ['shroudtopia', 'shroudforge', 'eml']
+export const DEFAULT_MOD_LOADERS: string[] = ['shroudtopia', 'shroudforge', 'eml', 'kiln']
 const DEFAULT_LOADER_NAMES = new Set(DEFAULT_MOD_LOADERS)
 
 // sort by:

@@ -1,8 +1,9 @@
 export const loaderDisplayNames: Record<string, string> = {
-	shroudforge: 'ShroudForge',
+	shroudforge: 'Shroudforge',
 	eml: 'EML',
+	kiln: 'Kiln',
 	shroudtopia: 'Shroudtopia',
-	sfpack: 'ShroudForge Pack',
+	sfpack: 'Shroudforge Pack',
 }
 
 export const formatLoaderLabel = (item: string) =>
